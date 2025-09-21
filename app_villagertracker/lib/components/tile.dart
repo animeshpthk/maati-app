@@ -33,7 +33,13 @@ class Tile extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, size: 250, color: Colors.white30),
+                Icon(
+                  icon,
+                  size: 250,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.15),
+                ),
                 Align(
                   alignment: Alignment.bottomLeft,
                   child: Text(title, style: TextStyle(fontSize: 35)),

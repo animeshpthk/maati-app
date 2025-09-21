@@ -7,22 +7,32 @@ class CustomListTileForMeetings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(meeting.venue.toString()),
-      subtitle: Text(
-        meeting.notes.toString() == "null" ? "None" : meeting.notes.toString(),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 5,
-        children: [
-          Text('By ${meeting.heldBy}'),
-          Text(
-            '${meeting.time.day}/${meeting.time.month}/${meeting.time.year}',
+    return Container(
+      child: Material(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        textStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
+        child: InkWell(
+          child: Padding(
+            padding: EdgeInsetsGeometry.all(10),
+            child: Column(
+              children: [
+                Text(meeting.attendees.toString()),
+                Text(meeting.docs?.toString() ?? "No Documents"),
+                Text(meeting.heldBy.toString()),
+                Text(meeting.meetingId.toString()),
+                Text(meeting.notes?.toString() ?? "No Notes"),
+                Text(meeting.photos?.toString() ?? "No Photos"),
+                Text(meeting.time.toString()),
+                Text(meeting.venue.toString()),
+                Text(meeting.villageId.toString()),
+              ],
+            ),
           ),
-        ],
+          onTap: () {},
+        ),
       ),
-      onTap: () {},
     );
   }
 }

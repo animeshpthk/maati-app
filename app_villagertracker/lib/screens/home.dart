@@ -9,6 +9,7 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
+      drawer: Drawer(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
