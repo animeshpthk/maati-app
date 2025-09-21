@@ -1,23 +1,42 @@
 import 'package:app_villagertracker/screens/login.dart';
+import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Brightness currentbrightness = Brightness.light;
+  void _toggleTheme() {
+    setState(() {
+      currentbrightness = currentbrightness == Brightness.light
+          ? Brightness.dark
+          : Brightness.light;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Village Tracker',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightGreen),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.lightGreen,
+          brightness: currentbrightness,
+        ),
       ),
       routes: {
         '/home': (context) => const MyHomePage(title: 'Home'),
         '/login': (context) => const LoginScreen(),
+        '/welcome': (context) => WelcomeScreen(toggleTheme: _toggleTheme),
       },
 
-      initialRoute: '/login',
+      initialRoute: '/welcome',
     );
   }
 }
