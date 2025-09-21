@@ -1,17 +1,36 @@
 import 'package:json_annotation/json_annotation.dart';
 part 'meeting.g.dart';
 
+class DateTimeConverter implements JsonConverter<DateTime, String> {
+  const DateTimeConverter();
+
+  @override
+  DateTime fromJson(String json) => DateTime.parse(json);
+
+  @override
+  String toJson(DateTime object) {
+    // This removes the seconds, milliseconds, and time zone from the string.
+    return object.toIso8601String().substring(0, 16);
+  }
+}
+
 @JsonSerializable()
 class Meeting {
-  String meetingId;
-  String villageId;
-  String venue;
-  DateTime time;
-  String heldBy;
-  List<String>? photos;
-  List<String>? docs;
-  List<String> attendees;
-  String? notes;
+  @JsonKey(includeIfNull: false)
+  final String? meetingId;
+
+  final String villageId;
+  final String venue;
+  @DateTimeConverter()
+  final DateTime time;
+  final String heldBy;
+  @JsonKey(includeIfNull: false)
+  final List<String>? photos;
+  @JsonKey(includeIfNull: false)
+  final List<String>? docs;
+  final List<String> attendees;
+  @JsonKey(includeIfNull: false)
+  final String? notes;
 
   Meeting({
     required this.meetingId,
@@ -24,6 +43,16 @@ class Meeting {
     this.docs,
     this.notes,
   });
+  Meeting.create({
+    required this.villageId,
+    required this.attendees,
+    required this.venue,
+    required this.time,
+    required this.heldBy,
+    this.photos,
+    this.docs,
+    this.notes,
+  }) : meetingId = null;
 
   factory Meeting.fromJson(Map<String, dynamic> json) =>
       _$MeetingFromJson(json);

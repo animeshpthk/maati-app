@@ -16,38 +16,40 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(title: Text("Login")),
       body: Padding(
         padding: EdgeInsetsGeometry.directional(start: 40, end: 40),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Image(
-              image: AssetImage('assets/Emblem of Chhattisgarh.webp'),
-              width: 200,
-            ),
-            Column(
-              children: [
-                Text(
-                  "ANUGRAH - अनुग्रह",
-                  style: TextStyle(fontSize: 40, fontWeight: FontWeight.w300),
-                ),
-                Text(
-                  "Easy Claims, Timely Relief",
-                  style: TextStyle(color: Colors.blueAccent, fontSize: 30),
-                ),
-              ],
-            ),
-            SizedBox.fromSize(size: Size.fromHeight(40)),
-            FormWidget(),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Image(
+                image: AssetImage('assets/Emblem of Chhattisgarh.webp'),
+                width: 200,
+              ),
+              Column(
+                children: [
+                  Text(
+                    "ANUGRAH - अनुग्रह",
+                    style: TextStyle(fontSize: 40, fontWeight: FontWeight.w300),
+                  ),
+                  Text(
+                    "Easy Claims, Timely Relief",
+                    style: TextStyle(color: Colors.blueAccent, fontSize: 30),
+                  ),
+                ],
+              ),
+              SizedBox.fromSize(size: Size.fromHeight(40)),
+              FormWidget(),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton(onPressed: () {}, child: Text("Forgot Password?")),
-                TextButton(onPressed: () {}, child: Text("Sign Up")),
-              ],
-            ),
-          ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(onPressed: () {}, child: Text("Forgot Password?")),
+                  TextButton(onPressed: () {}, child: Text("Sign Up")),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

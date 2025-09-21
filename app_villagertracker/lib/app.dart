@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
@@ -36,6 +37,8 @@ class _MyAppState extends State<MyApp> {
         '/login': (context) => const LoginScreen(),
         '/welcome': (context) => WelcomeScreen(toggleTheme: _toggleTheme),
         '/meetings': (context) => MeetingScreen(),
+        '/add_meeting': (context) =>
+            AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
       },
 
       initialRoute: '/welcome',
