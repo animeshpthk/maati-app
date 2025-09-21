@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/screens/login.dart';
+import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
@@ -34,6 +35,7 @@ class _MyAppState extends State<MyApp> {
         '/home': (context) => const MyHomePage(title: 'Home'),
         '/login': (context) => const LoginScreen(),
         '/welcome': (context) => WelcomeScreen(toggleTheme: _toggleTheme),
+        '/meetings': (context) => MeetingScreen(),
       },
 
       initialRoute: '/welcome',

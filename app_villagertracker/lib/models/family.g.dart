@@ -10,7 +10,7 @@ Family _$FamilyFromJson(Map<String, dynamic> json) => Family(
   familyId: json['familyId'] as String,
   mukhiyaName: json['mukhiyaName'] as String,
   mukhiyaPhoto: json['mukhiyaPhoto'] as String,
-  relocationOption: (json['relocationOption'] as num).toInt(),
+  relocationOption: json['relocationOption'] as String,
 );
 
 Map<String, dynamic> _$FamilyToJson(Family instance) => <String, dynamic>{

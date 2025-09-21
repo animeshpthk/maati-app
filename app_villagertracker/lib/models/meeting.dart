@@ -8,19 +8,21 @@ class Meeting {
   String venue;
   DateTime time;
   String heldBy;
-  List<String> photos;
-  List<String> docs;
-  String notes;
+  List<String>? photos;
+  List<String>? docs;
+  List<String> attendees;
+  String? notes;
 
   Meeting({
     required this.meetingId,
     required this.villageId,
+    required this.attendees,
     required this.venue,
     required this.time,
     required this.heldBy,
-    required this.photos,
-    required this.docs,
-    required this.notes,
+    this.photos,
+    this.docs,
+    this.notes,
   });
 
   factory Meeting.fromJson(Map<String, dynamic> json) =>
