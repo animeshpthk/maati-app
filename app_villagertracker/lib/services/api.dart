@@ -14,9 +14,23 @@ abstract class ApiClient {
   Future<ApiResponse<List<Meeting>>> getMeetingsByVillageId(
     @Path("id") String id,
   );
+  @GET('/meetings/heldby/{id}')
+  Future<ApiResponse<List<Meeting>>> getMeetingsByHeldBy(@Path("id") String id);
 
   @POST('/meetings/insert')
   Future<ApiResponse<Meeting>> insertMeeting(@Body() Meeting meeting);
+
+  @DELETE('/meetings/{id}')
+  Future<ApiResponse> deleteMeeting(
+    @Path("id") String id,
+    @Body() Map<String, dynamic> heldBy,
+  );
+
+  @PUT('/meetings/{id}')
+  Future<ApiResponse<MeetingUpdateResponse>> updateMeeting(
+    @Path("id") String meetingId,
+    @Body() MeetingUpdate updatedMeeting,
+  );
 }
 
 class SingletonApiClient {
