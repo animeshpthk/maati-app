@@ -4,6 +4,8 @@ import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -14,6 +16,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   Brightness currentbrightness = Brightness.light;
+  Locale _locale = const Locale('en');
   void _toggleTheme() {
     setState(() {
       currentbrightness = currentbrightness == Brightness.light
@@ -22,10 +25,26 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
+  void _toggleLocale() {
+    setState(() {
+      _locale = _locale.languageCode == "en"
+          ? const Locale('hi')
+          : const Locale('en');
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      locale: _locale,
+      supportedLocales: const [Locale('en'), Locale('hi')],
       title: 'Village Tracker',
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        AppLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.lightGreen,
@@ -35,7 +54,10 @@ class _MyAppState extends State<MyApp> {
       routes: {
         '/home': (context) => const MyHomePage(title: 'Home'),
         '/login': (context) => const LoginScreen(),
-        '/welcome': (context) => WelcomeScreen(toggleTheme: _toggleTheme),
+        '/welcome': (context) => WelcomeScreen(
+          toggleTheme: _toggleTheme,
+          toggleLocale: _toggleLocale,
+        ),
         '/meetings': (context) => MeetingScreen(heldBy: "officer123"),
         '/add_meeting': (context) =>
             AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
