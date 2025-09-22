@@ -23,7 +23,11 @@ class CustomListTileForMeetings extends StatelessWidget {
                 Text(meeting.heldBy.toString()),
                 Text(meeting.meetingId.toString()),
                 Text(meeting.notes?.toString() ?? "No Notes"),
-                Text(meeting.photos?.toString() ?? "No Photos"),
+                Text(
+                  (meeting.photos?.toString() ?? "No Photos") == "[]"
+                      ? "No Photos"
+                      : (meeting.photos?.toString() ?? "No Photos"),
+                ),
                 Text(meeting.time.toString()),
                 Text(meeting.venue.toString()),
                 Text(meeting.villageId.toString()),

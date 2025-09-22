@@ -36,60 +36,94 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   final picker = ImagePicker();
 
   final logger = Logger();
+
+  // Store controllers for dynamic fields
+  final List<TextEditingController> _controllers = [TextEditingController()];
+
+  // Add a new field
+  void _addField() {
+    setState(() {
+      _controllers.add(TextEditingController());
+    });
+  }
+
+  // Remove a field
+  void _removeField(int index) {
+    setState(() {
+      _controllers[index].dispose();
+      _controllers.removeAt(index);
+    });
+  }
+
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-    }
-    List<String> images = [];
-    galleryFiles.forEach((file) {
-      images.add("https://cdn.example/${file.path.toString().substring(37)}");
-    });
+      setState(() {
+        _attendees = _controllers
+            .map((controller) => controller.text.trim())
+            .toList();
+      });
+      List<String> images = [];
+      galleryFiles.forEach((file) {
+        images.add("https://cdn.example/${file.path.toString().substring(37)}");
+      });
+      logger.i(images);
 
-    Meeting meeting = Meeting.create(
-      villageId: widget.villageId,
-      attendees: _attendees,
-      venue: _venue,
-      time: DateTime.now(),
-      heldBy: widget.heldBy,
-      notes: _note,
-      photos: images,
-    );
-    logger.i(jsonEncode(meeting.toJson()));
-    await SingletonApiClient.apiClient
-        .insertMeeting(meeting)
-        .then(
-          (response) => {
-            if (mounted)
-              {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "${response.message}, Meeting ID: ${response.result?.meetingId}",
+      Meeting meeting = Meeting.create(
+        villageId: widget.villageId,
+        attendees: _attendees,
+        venue: _venue,
+        time: DateTime.now(),
+        heldBy: widget.heldBy,
+        notes: _note,
+        photos: images.isEmpty ? null : images,
+      );
+      logger.i(jsonEncode(meeting.toJson()));
+      await SingletonApiClient.apiClient
+          .insertMeeting(meeting)
+          .then(
+            (response) => {
+              if (mounted)
+                {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "${response.message}, Meeting ID: ${response.result?.meetingId}",
+                      ),
                     ),
                   ),
-                ),
-                Navigator.pop(context),
-              },
-          },
-        )
-        .catchError((error) {
-          if (error is DioException) {
-            logger.e(error.toString(), error: error);
-            if (mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+                  Navigator.pop(context),
+                },
+            },
+          )
+          .catchError((error) {
+            if (error is DioException) {
+              logger.e(error.toString(), error: error);
+              if (mounted) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+              }
+            } else {
+              logger.e("Unexpected Error", error: error);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Unexpected Error Occured.")),
+                );
+              }
             }
-          } else {
-            logger.e("Unexpected Error", error: error);
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("Unexpected Error Occured.")),
-              );
-            }
-          }
-          throw error;
-        });
+            throw error;
+          });
+    }
+  }
+
+  @override
+  void dispose() {
+    // Clean up all controllers
+    for (var c in _controllers) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -100,21 +134,54 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextFormField(
-            decoration: InputDecoration(
-              hintText: "Enter names of Attendees seperated by commas",
-              border: OutlineInputBorder(),
-            ),
-            validator: (value) {
-              if (value!.isEmpty) {
-                return 'Required';
-              }
-              return null;
-            },
-            onSaved: (value) {
-              _attendees = value!.split(",");
-            },
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                fit: FlexFit.loose,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _controllers.length,
+                  itemBuilder: (context, index) {
+                    return Row(
+                      children: [
+                        Flexible(
+                          child: TextFormField(
+                            controller: _controllers[index],
+                            decoration: InputDecoration(
+                              labelText: "Attendee ${index + 1}",
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return "Required";
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.remove_circle,
+                            color: Colors.red,
+                          ),
+                          onPressed: _controllers.length > 1
+                              ? () => _removeField(index)
+                              : null,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: _addField,
+                icon: const Icon(Icons.add),
+                label: const Text("Add Field"),
+              ),
+            ],
           ),
+          Divider(),
           TextFormField(
             decoration: InputDecoration(
               hintText: "Enter Venue",
@@ -139,7 +206,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
               return null;
             },
             onSaved: (value) {
-              _note = value == "" ? null : value;
+              _note = value?.trim() == "" ? null : value;
             },
           ),
           Divider(),
