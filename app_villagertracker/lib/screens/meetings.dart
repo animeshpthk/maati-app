@@ -1,12 +1,15 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_meetings.dart';
+import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/meeting.dart';
+import 'package:app_villagertracker/screens/edit_meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:logger/web.dart';
 
 class MeetingScreen extends StatefulWidget {
-  const MeetingScreen({super.key});
+  final String heldBy;
+  const MeetingScreen({required this.heldBy, super.key});
 
   @override
   State<MeetingScreen> createState() => _MeetingScreenState();
@@ -14,25 +17,35 @@ class MeetingScreen extends StatefulWidget {
 
 class _MeetingScreenState extends State<MeetingScreen> {
   late List<Meeting> response = <Meeting>[];
+  String selectedCategory = 'village';
   bool isLoading = true;
   bool errorPresent = false;
   final logger = Logger();
+
   void getResponse() async {
     setState(() {
       isLoading = true;
       errorPresent = false;
     });
-    await SingletonApiClient.apiClient
-        .getMeetingsByVillageId("VILL001")
+    Future<ApiResponse<List<Meeting>>> request;
+
+    if (selectedCategory == "village") {
+      request = SingletonApiClient.apiClient.getMeetingsByVillageId("VILL001");
+    } else {
+      request = SingletonApiClient.apiClient.getMeetingsByHeldBy(widget.heldBy);
+    }
+
+    request
         .then((value) {
           setState(() {
-            response = value.result!.toList();
-          });
-          setState(() {
+            response = value.result?.toList() ?? [];
             isLoading = false;
           });
-          value.result!.toList().forEach((meet) => logger.i(meet.heldBy));
+
+          value.result?.forEach((meet) => logger.i(meet.heldBy));
+
           if (mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(value.message.toString())));
@@ -43,6 +56,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
             isLoading = false;
             errorPresent = true;
           });
+
           if (error is DioException) {
             logger.e(error.error.toString(), error: error);
             if (mounted) {
@@ -51,10 +65,12 @@ class _MeetingScreenState extends State<MeetingScreen> {
               ).showSnackBar(SnackBar(content: Text(error.error.toString())));
             }
           } else {
+            logger.e(error: error, "Unknown Error");
             if (mounted) {
-              logger.e(error: error, "Unknown Error");
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("An Unexpected Exception Occured")),
+                const SnackBar(
+                  content: Text("An Unexpected Exception Occured"),
+                ),
               );
             }
           }
@@ -69,35 +85,173 @@ class _MeetingScreenState extends State<MeetingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: Text("Meetings")),
-        body: Center(child: CircularProgressIndicator()),
-      );
-    } else if (errorPresent) {
-      return Scaffold(
-        appBar: AppBar(title: Text("Meetings")),
-        body: Center(
-          child: Icon(
-            Icons.warning,
-            size: 200,
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.15),
-          ),
-        ),
-      );
-    }
     return Scaffold(
       appBar: AppBar(title: Text("Meetings")),
-      body: ListView.separated(
-        itemCount: response.length,
-        itemBuilder: (BuildContext context, int index) {
-          return CustomListTileForMeetings(meeting: response[index]);
-        },
-        separatorBuilder: (BuildContext context, int index) {
-          return SizedBox(height: 10);
-        },
+      body: Column(
+        children: [
+          SegmentedButton<String>(
+            segments: const <ButtonSegment<String>>[
+              ButtonSegment<String>(
+                value: 'village',
+                label: Text('By Village'),
+                icon: Icon(Icons.home),
+              ),
+              ButtonSegment<String>(
+                value: 'your',
+                label: Text('Your Meetings'),
+                icon: Icon(Icons.person),
+              ),
+            ],
+            selected: <String>{selectedCategory},
+            onSelectionChanged: (Set<String> newSelection) {
+              setState(() {
+                selectedCategory = newSelection.first;
+              });
+              getResponse(); // will pick correct API automatically
+            },
+          ),
+          if (isLoading)
+            Expanded(child: Center(child: CircularProgressIndicator())),
+          if (errorPresent)
+            Expanded(
+              child: Center(
+                child: Icon(
+                  Icons.warning,
+                  size: 200,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+
+          if (!isLoading && !errorPresent)
+            Expanded(
+              child: ListView.separated(
+                itemCount: response.length,
+                itemBuilder: (BuildContext context, int index) {
+                  return CustomListTileForMeetings(
+                    meeting: response[index],
+                    heldBy: widget.heldBy,
+                    onEdit: () {
+                      Meeting meeting = response[index];
+                      if (widget.heldBy == meeting.heldBy) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EditMeetingScreen(
+                              meeting: meeting,
+                              authUserId: widget.heldBy,
+                            ),
+                          ),
+                        );
+                      } else {
+                        null;
+                      }
+                    },
+                    onDelete: () {
+                      Meeting meeting = response[index];
+                      if (widget.heldBy == meeting.heldBy) {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              title: Text("Delete Meeting"),
+                              content: Text(
+                                "Are you sure you want to delete this meeting?\nMeeting ID: ${meeting.meetingId}",
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () async {
+                                    setState(() {
+                                      isLoading = true;
+                                      errorPresent = false;
+                                    });
+                                    Navigator.of(context).pop();
+                                    await SingletonApiClient.apiClient
+                                        .deleteMeeting(meeting.meetingId!, {
+                                          "heldBy": widget.heldBy,
+                                        })
+                                        .then((delresponse) {
+                                          logger.i(delresponse.message);
+                                          getResponse();
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                                duration: Duration(seconds: 2),
+                                                content: Text(
+                                                  delresponse.message
+                                                      .toString(),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        })
+                                        .catchError((error) {
+                                          if (error is DioException) {
+                                            logger.e(
+                                              error.error.toString(),
+                                              error: error,
+                                            );
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    error.error.toString(),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          } else {
+                                            if (context.mounted) {
+                                              logger.e(
+                                                error: error,
+                                                "Unknown Error",
+                                              );
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "An Unexpected Exception Occured",
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        });
+                                  },
+                                  child: Text("Delete"),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text("Cancel"),
+                                ),
+                              ],
+                              icon: Icon(Icons.warning),
+                            );
+                          },
+                        );
+                      } else {
+                        null;
+                      }
+                    },
+                  );
+                },
+                separatorBuilder: (BuildContext context, int index) {
+                  return SizedBox(height: 10);
+                },
+              ),
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {

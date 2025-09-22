@@ -59,3 +59,67 @@ class Meeting {
 
   Map<String, dynamic> toJson() => _$MeetingToJson(this);
 }
+
+@JsonSerializable()
+class MeetingUpdate {
+  final String heldBy;
+  @JsonKey(includeIfNull: false)
+  final String? venue;
+  @DateTimeConverter()
+  @JsonKey(includeIfNull: false)
+  final DateTime? time;
+  @JsonKey(includeIfNull: false)
+  final List<String>? photos;
+  @JsonKey(includeIfNull: false)
+  final List<String>? docs;
+  @JsonKey(includeIfNull: false)
+  final List<String>? attendees;
+  @JsonKey(includeIfNull: false)
+  final String? notes;
+
+  MeetingUpdate({
+    required this.heldBy,
+    this.attendees,
+    this.venue,
+    this.time,
+    this.photos,
+    this.docs,
+    this.notes,
+  });
+
+  factory MeetingUpdate.fromJson(Map<String, dynamic> json) =>
+      _$MeetingUpdateFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MeetingUpdateToJson(this);
+}
+
+@JsonSerializable()
+class MeetingUpdateResponse {
+  @JsonKey(includeIfNull: false)
+  final String? venue;
+  @DateTimeConverter()
+  @JsonKey(includeIfNull: false)
+  final DateTime? time;
+  @JsonKey(includeIfNull: false)
+  final List<String>? photos;
+  @JsonKey(includeIfNull: false)
+  final List<String>? docs;
+  @JsonKey(includeIfNull: false)
+  final List<String>? attendees;
+  @JsonKey(includeIfNull: false)
+  final String? notes;
+
+  MeetingUpdateResponse({
+    this.attendees,
+    this.venue,
+    this.time,
+    this.photos,
+    this.docs,
+    this.notes,
+  });
+
+  factory MeetingUpdateResponse.fromJson(Map<String, dynamic> json) =>
+      _$MeetingUpdateResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MeetingUpdateResponseToJson(this);
+}

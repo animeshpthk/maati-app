@@ -36,7 +36,7 @@ class _MyAppState extends State<MyApp> {
         '/home': (context) => const MyHomePage(title: 'Home'),
         '/login': (context) => const LoginScreen(),
         '/welcome': (context) => WelcomeScreen(toggleTheme: _toggleTheme),
-        '/meetings': (context) => MeetingScreen(),
+        '/meetings': (context) => MeetingScreen(heldBy: "officer123"),
         '/add_meeting': (context) =>
             AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
       },
