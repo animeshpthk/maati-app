@@ -1,9 +1,14 @@
-import 'package:app_villagertracker/screens/login.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
-  const WelcomeScreen({required this.toggleTheme, super.key});
+  final VoidCallback toggleLocale;
+  const WelcomeScreen({
+    required this.toggleTheme,
+    required this.toggleLocale,
+    super.key,
+  });
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -28,11 +33,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               Column(
                 children: [
                   Text(
-                    "ANUGRAH - अनुग्रह",
+                    AppLocalizations.of(context)!.anugrah,
                     style: TextStyle(fontSize: 40, fontWeight: FontWeight.w300),
                   ),
                   Text(
-                    "Easy Claims, Timely Relief",
+                    AppLocalizations.of(context)!.easyCTRelief,
                     style: TextStyle(color: Colors.blueAccent, fontSize: 30),
                   ),
                 ],
@@ -61,11 +66,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
               Divider(height: 90, indent: 60, endIndent: 60),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton.icon(
                     icon: Icon(Icons.brightness_4),
                     onPressed: widget.toggleTheme,
                     label: Text("Theme"),
+                  ),
+                  TextButton.icon(
+                    icon: Icon(Icons.translate),
+                    onPressed: widget.toggleLocale,
+                    label: Text(AppLocalizations.of(context)!.languageToggle),
                   ),
                 ],
               ),
