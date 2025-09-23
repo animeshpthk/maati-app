@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/venue_field.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
@@ -141,32 +143,9 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             }),
           ),
           Divider(),
-          TextFormField(
-            decoration: InputDecoration(
-              hintText: "Enter Venue",
-              border: OutlineInputBorder(),
-            ),
-            validator: (value) {
-              if (value!.isEmpty) {
-                return 'Required';
-              }
-              return null;
-            },
-            onSaved: (value) {
-              _venue = value!;
-            },
-          ),
-          TextFormField(
-            decoration: InputDecoration(
-              hintText: "Enter note",
-              border: OutlineInputBorder(),
-            ),
-            validator: (value) {
-              return null;
-            },
-            onSaved: (value) {
-              _note = value?.trim() == "" ? null : value;
-            },
+          VenueField(onSaved: (value) => _venue = value),
+          NoteField(
+            onSaved: (value) => _note = value?.trim() == "" ? null : value,
           ),
           Divider(),
           Text("Add Photos"),
