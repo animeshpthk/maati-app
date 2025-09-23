@@ -25,17 +25,41 @@ class Building {
   final String name;
   final String villageId;
   final bool deleted;
-  final List<Stage> items;
+  final List<Stage> stages;
 
   Building({
     required this.typeId,
     required this.name,
     required this.villageId,
     required this.deleted,
-    required this.items,
+    required this.stages,
   });
 
   factory Building.fromJson(Map<String, dynamic> json) =>
       _$BuildingFromJson(json);
   Map<String, dynamic> toJson() => _$BuildingToJson(this);
+}
+
+@JsonSerializable()
+class Plot {
+  final String typeId;
+  final String name;
+  final String villageId;
+  final String familyId;
+  final bool deleted;
+  final List<String> docs;
+  final List<Stage> stagesCompleted;
+
+  Plot({
+    required this.typeId,
+    required this.name,
+    required this.villageId,
+    required this.deleted,
+    required this.docs,
+    required this.stagesCompleted,
+    required this.familyId,
+  });
+
+  factory Plot.fromJson(Map<String, dynamic> json) => _$PlotFromJson(json);
+  Map<String, dynamic> toJson() => _$PlotToJson(this);
 }
