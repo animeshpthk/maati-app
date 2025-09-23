@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/datetime_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
@@ -76,7 +77,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         villageId: widget.villageId,
         attendees: _attendees,
         venue: _venue,
-        time: DateTime.now(),
+        time: _selectedDateTime ?? DateTime.now(),
         heldBy: widget.heldBy,
         notes: _note,
         photos: images.isEmpty ? null : images,
@@ -150,6 +151,11 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             NoteField(
               onSaved: (value) => _note = value?.trim() == "" ? null : value,
             ),
+            DateTimeField(
+              onSaved: (value) => setState(() {
+                _selectedDateTime = value;
+              }),
+            ),
             Divider(),
             Text("Add Photos"),
             PhotosField(
@@ -171,70 +177,5 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         ),
       ),
     );
-  }
-
-  Future getImage(ImageSource img) async {
-    // pick image from gallary
-    final pickedFile = await picker.pickImage(source: img);
-    // store it in a valid variable
-    XFile? xfilePick = pickedFile;
-    setState(() {
-      if (xfilePick != null) {
-        // store that in global variable galleryFile in the form of File
-        setState(() {
-          galleryFiles = [...galleryFiles, File(pickedFile!.path)];
-        });
-        logger.i(galleryFiles);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          // is this context <<<
-          const SnackBar(content: Text('Nothing is selected')),
-        );
-      }
-    });
-  }
-
-  Future<void> _pickDateTime(BuildContext context) async {
-    final now = DateTime.now();
-
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _selectedDateTime ?? now,
-      firstDate: now, // 🔒 no dates before now
-      lastDate: DateTime(2100),
-    );
-
-    if (pickedDate == null) return;
-
-    if (context.mounted) {
-      final TimeOfDay? pickedTime = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(_selectedDateTime ?? now),
-      );
-
-      if (pickedTime == null) return;
-
-      final newDateTime = DateTime(
-        pickedDate.year,
-        pickedDate.month,
-        pickedDate.day,
-        pickedTime.hour,
-        pickedTime.minute,
-      );
-
-      // extra safety check (in case user picks today's date but an earlier time)
-      if (context.mounted) {
-        if (newDateTime.isBefore(now)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Please select a future time")),
-          );
-          return;
-        }
-      }
-
-      setState(() {
-        _selectedDateTime = newDateTime;
-      });
-    }
   }
 }
