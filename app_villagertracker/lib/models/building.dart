@@ -45,10 +45,11 @@ class Plot {
   final String typeId;
   final String name;
   final String villageId;
-  final String familyId;
+  @JsonKey(includeIfNull: false)
+  final String? familyId;
   final bool deleted;
-  final List<String> docs;
-  final List<Stage> stagesCompleted;
+  final List<Map<String, dynamic>> docs;
+  final List<String> stagesCompleted;
 
   Plot({
     required this.typeId,
@@ -57,9 +58,34 @@ class Plot {
     required this.deleted,
     required this.docs,
     required this.stagesCompleted,
-    required this.familyId,
+    this.familyId,
   });
 
   factory Plot.fromJson(Map<String, dynamic> json) => _$PlotFromJson(json);
   Map<String, dynamic> toJson() => _$PlotToJson(this);
+}
+
+@JsonSerializable(includeIfNull: false)
+class PlotPayload {
+  // Required for both create and update
+  final String name;
+  final String typeId; // validated by backend
+  final String villageId; // validated by backend
+
+  // Optional
+  final String? familyId;
+  final bool? deleted;
+
+  PlotPayload({
+    required this.name,
+    required this.typeId,
+    required this.villageId,
+    this.familyId,
+    this.deleted,
+  });
+
+  factory PlotPayload.fromJson(Map<String, dynamic> json) =>
+      _$PlotPayloadFromJson(json);
+
+  Map<String, dynamic> toJson() => _$PlotPayloadToJson(this);
 }

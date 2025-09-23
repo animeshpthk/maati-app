@@ -48,6 +48,15 @@ abstract class ApiClient {
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     @Path("id") String id,
   );
+
+  @POST('/plots/insert')
+  Future<ApiResponse<Plot>> insertPlot(@Body() PlotPayload newPlot);
+
+  @PUT('/plots/{id}')
+  Future<ApiResponse<PlotPayload>> updatePlot(
+    @Path('id') String plotId,
+    @Body() PlotPayload updatedPlot,
+  );
 }
 
 class SingletonApiClient {
