@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/venue_field.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -130,213 +131,141 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          AttendeesField(
-            controllers: _controllers,
-            onChanged: (attendees) => setState(() {
-              _attendees = attendees;
-            }),
-          ),
-          Divider(),
-          VenueField(onSaved: (value) => _venue = value),
-          NoteField(
-            onSaved: (value) => _note = value?.trim() == "" ? null : value,
-          ),
-          Divider(),
-          Text("Add Photos"),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              IconButton.filled(
-                icon: Icon(Icons.add_a_photo),
-                style: IconButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.all(Radius.circular(10)),
-                  ),
-                ),
-                onPressed: () {
-                  _showPicker(context: context);
-                },
-              ),
-              if (galleryFiles.isNotEmpty) Divider(),
-              if (galleryFiles.isNotEmpty)
+    return SingleChildScrollView(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            AttendeesField(
+              controllers: _controllers,
+              onChanged: (attendees) => setState(() {
+                _attendees = attendees;
+              }),
+            ),
+            Divider(),
+            VenueField(onSaved: (value) => _venue = value),
+            NoteField(
+              onSaved: (value) => _note = value?.trim() == "" ? null : value,
+            ),
+            Divider(),
+            Text("Add Photos"),
+            PhotosField(
+              picker: picker,
+              onChanged: (photos) => setState(() {
+                galleryFiles = photos;
+              }),
+            ),
+            Divider(),
+            Text("Add Documents"),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
                 SizedBox(
-                  height: 200,
-                  child: ListView.builder(
+                  height: 140,
+                  child: ListView(
                     scrollDirection: Axis.horizontal,
-                    itemExtent: 112.5,
-                    itemCount: galleryFiles.length,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: EdgeInsets.only(right: 5),
-                        child: InkWell(
-                          onTap: () {
-                            _dialogBoxShow(index);
-                          },
-                          child: ClipRRect(
-                            child: Image.file(galleryFiles[index]),
+                    children: [
+                      // Add Doc Button
+                      InkWell(
+                        onTap: pickDocs,
+                        child: Container(
+                          width: 120,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade400),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-            ],
-          ),
-          Divider(),
-          Text("Add Documents"),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 140,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    // Add Doc Button
-                    InkWell(
-                      onTap: pickDocs,
-                      child: Container(
-                        width: 120,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade400),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.upload_file,
-                                size: 40,
-                                color: Colors.blueAccent,
-                              ),
-                              SizedBox(height: 8),
-                              Text("Add Doc"),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    // Existing Docs
-                    ...pickedDocs.map((doc) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          onTap: () {
-                            // Confirm delete
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text("Delete Document"),
-                                content: Text("Delete ${doc.name}?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      final newList = List<PlatformFile>.from(
-                                        pickedDocs,
-                                      );
-                                      newList.remove(doc);
-                                      setState(() => pickedDocs = newList);
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text(
-                                      "Delete",
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
-                                    child: const Text("Cancel"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          child: Container(
-                            width: 120,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey.shade400),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                          child: const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.description, size: 40),
-                                const SizedBox(height: 8),
-                                Text(
-                                  doc.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
+                                Icon(
+                                  Icons.upload_file,
+                                  size: 40,
+                                  color: Colors.blueAccent,
                                 ),
+                                SizedBox(height: 8),
+                                Text("Add Doc"),
                               ],
                             ),
                           ),
                         ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-            ],
-          ),
+                      ),
 
-          ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
-        ],
+                      const SizedBox(width: 8),
+
+                      // Existing Docs
+                      ...pickedDocs.map((doc) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InkWell(
+                            onTap: () {
+                              // Confirm delete
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text("Delete Document"),
+                                  content: Text("Delete ${doc.name}?"),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        final newList = List<PlatformFile>.from(
+                                          pickedDocs,
+                                        );
+                                        newList.remove(doc);
+                                        setState(() => pickedDocs = newList);
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text(
+                                        "Delete",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      child: const Text("Cancel"),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 120,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade400),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.description, size: 40),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    doc.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
+          ],
+        ),
       ),
     );
-  }
-
-  void _showPicker({required BuildContext context}) {
-    getImage(ImageSource.camera);
-    //Navigator.of(context).pop();
-  }
-
-  void _dialogBoxShow(int index) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Delete Image"),
-          content: Text("Are you sure you want to delete this image?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                _deletePhoto(index);
-                Navigator.of(context).pop();
-              },
-              child: Text("Delete"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text("Cancel"),
-            ),
-          ],
-          icon: Icon(Icons.warning),
-        );
-      },
-    );
-  }
-
-  void _deletePhoto(int index) {
-    List<File> newList = [...galleryFiles];
-    newList.removeAt(index);
-    setState(() {
-      galleryFiles = newList;
-    });
   }
 
   // Pick documents function
