@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
@@ -35,6 +36,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   List<String> _attendees = [];
   List<File> galleryFiles = <File>[];
   final picker = ImagePicker();
+  DateTime? _selectedDateTime;
 
   final logger = Logger();
 
@@ -42,21 +44,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   final List<TextEditingController> _controllers = [TextEditingController()];
   // Store picked documents
   List<PlatformFile> pickedDocs = [];
-
-  // Add a new field
-  void _addField() {
-    setState(() {
-      _controllers.add(TextEditingController());
-    });
-  }
-
-  // Remove a field
-  void _removeField(int index) {
-    setState(() {
-      _controllers[index].dispose();
-      _controllers.removeAt(index);
-    });
-  }
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
@@ -147,52 +134,11 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                fit: FlexFit.loose,
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _controllers.length,
-                  itemBuilder: (context, index) {
-                    return Row(
-                      children: [
-                        Flexible(
-                          child: TextFormField(
-                            controller: _controllers[index],
-                            decoration: InputDecoration(
-                              labelText: "Attendee ${index + 1}",
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return "Required";
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.remove_circle,
-                            color: Colors.red,
-                          ),
-                          onPressed: _controllers.length > 1
-                              ? () => _removeField(index)
-                              : null,
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                onPressed: _addField,
-                icon: const Icon(Icons.add),
-                label: const Text("Add Field"),
-              ),
-            ],
+          AttendeesField(
+            controllers: _controllers,
+            onChanged: (attendees) => setState(() {
+              _attendees = attendees;
+            }),
           ),
           Divider(),
           TextFormField(
@@ -452,5 +398,49 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         );
       }
     });
+  }
+
+  Future<void> _pickDateTime(BuildContext context) async {
+    final now = DateTime.now();
+
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedDateTime ?? now,
+      firstDate: now, // 🔒 no dates before now
+      lastDate: DateTime(2100),
+    );
+
+    if (pickedDate == null) return;
+
+    if (context.mounted) {
+      final TimeOfDay? pickedTime = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(_selectedDateTime ?? now),
+      );
+
+      if (pickedTime == null) return;
+
+      final newDateTime = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      );
+
+      // extra safety check (in case user picks today's date but an earlier time)
+      if (context.mounted) {
+        if (newDateTime.isBefore(now)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Please select a future time")),
+          );
+          return;
+        }
+      }
+
+      setState(() {
+        _selectedDateTime = newDateTime;
+      });
+    }
   }
 }
