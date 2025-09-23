@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/login_form.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:flutter/material.dart';
 
@@ -29,11 +30,11 @@ class _LoginScreenState extends State<LoginScreen> {
               Column(
                 children: [
                   Text(
-                    "ANUGRAH - अनुग्रह",
+                    AppLocalizations.of(context)!.anugrah,
                     style: TextStyle(fontSize: 40, fontWeight: FontWeight.w300),
                   ),
                   Text(
-                    "Easy Claims, Timely Relief",
+                    AppLocalizations.of(context)!.easyCTRelief,
                     style: TextStyle(color: Colors.blueAccent, fontSize: 30),
                   ),
                 ],
