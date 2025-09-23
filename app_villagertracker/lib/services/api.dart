@@ -44,6 +44,10 @@ abstract class ApiClient {
   );
 
   // NOTE: Plots
+  @GET('/plots/{id}')
+  Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
+    @Path("id") String id,
+  );
 }
 
 class SingletonApiClient {

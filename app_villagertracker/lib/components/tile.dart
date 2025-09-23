@@ -26,7 +26,12 @@ class Tile extends StatelessWidget {
         color: Theme.of(context).colorScheme.primaryContainer,
         child: InkWell(
           onTap: () {
-            Navigator.pushNamed(context, '/meetings');
+            Navigator.pushNamed(
+              context,
+              typeoftile == TileType.communityFacilities
+                  ? '/community_facilities'
+                  : '/meetings',
+            );
           },
           child: Container(
             padding: EdgeInsetsGeometry.all(35),

@@ -25,7 +25,7 @@ Building _$BuildingFromJson(Map<String, dynamic> json) => Building(
   name: json['name'] as String,
   villageId: json['villageId'] as String,
   deleted: json['deleted'] as bool,
-  items: (json['items'] as List<dynamic>)
+  stages: (json['stages'] as List<dynamic>)
       .map((e) => Stage.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
@@ -35,5 +35,27 @@ Map<String, dynamic> _$BuildingToJson(Building instance) => <String, dynamic>{
   'name': instance.name,
   'villageId': instance.villageId,
   'deleted': instance.deleted,
-  'items': instance.items,
+  'stages': instance.stages,
+};
+
+Plot _$PlotFromJson(Map<String, dynamic> json) => Plot(
+  typeId: json['typeId'] as String,
+  name: json['name'] as String,
+  villageId: json['villageId'] as String,
+  deleted: json['deleted'] as bool,
+  docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
+  stagesCompleted: (json['stagesCompleted'] as List<dynamic>)
+      .map((e) => Stage.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  familyId: json['familyId'] as String,
+);
+
+Map<String, dynamic> _$PlotToJson(Plot instance) => <String, dynamic>{
+  'typeId': instance.typeId,
+  'name': instance.name,
+  'villageId': instance.villageId,
+  'familyId': instance.familyId,
+  'deleted': instance.deleted,
+  'docs': instance.docs,
+  'stagesCompleted': instance.stagesCompleted,
 };
