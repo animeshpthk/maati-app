@@ -1,0 +1,23 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'result_with_count.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+ResultWithCount<T> _$ResultWithCountFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) => ResultWithCount<T>(
+  count: (json['count'] as num).toInt(),
+  items: (json['items'] as List<dynamic>).map(fromJsonT).toList(),
+);
+
+Map<String, dynamic> _$ResultWithCountToJson<T>(
+  ResultWithCount<T> instance,
+  Object? Function(T value) toJsonT,
+) => <String, dynamic>{
+  'count': instance.count,
+  'items': instance.items.map(toJsonT).toList(),
+};

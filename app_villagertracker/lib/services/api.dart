@@ -1,5 +1,7 @@
 import 'package:app_villagertracker/models/api_response.dart';
+import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/meeting.dart';
+import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
@@ -9,6 +11,8 @@ part 'api.g.dart';
 @RestApi(baseUrl: 'https://villagerelocation.onrender.com/')
 abstract class ApiClient {
   factory ApiClient(Dio dio, {String? baseUrl}) = _ApiClient;
+
+  // NOTE: Meetings
 
   @GET('/meetings/{id}')
   Future<ApiResponse<List<Meeting>>> getMeetingsByVillageId(
@@ -31,6 +35,15 @@ abstract class ApiClient {
     @Path("id") String meetingId,
     @Body() MeetingUpdate updatedMeeting,
   );
+
+  // NOTE: Buildings
+
+  @GET('/buildings/{id}')
+  Future<ApiResponse<ResultWithCount<Building>>> getBuildingsByVillageId(
+    @Path("id") String id,
+  );
+
+  // NOTE: Plots
 }
 
 class SingletonApiClient {
