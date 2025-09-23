@@ -55,7 +55,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                       ? "No Photos"
                       : meeting.photos!.join(", "),
                 ),
-                _buildRow("Time:", meeting.time.toString()),
+                _buildRow("Time:", meeting.time.toString().substring(0, 16)),
                 _buildRow("Venue:", meeting.venue),
                 _buildRow("Village ID:", meeting.villageId.toString()),
               ],
