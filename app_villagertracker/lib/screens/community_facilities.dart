@@ -1,6 +1,7 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_buildings.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/models/building.dart';
+import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -149,233 +150,108 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                   if (selectedCategory == "buildings") {
                     return CustomListTileForBuildings(
                       building: responseBuildings[index],
-                      //heldBy: widget.heldBy,
-                      onEdit: () {
-                        //Meeting meeting = response[index];
-                        //if (widget.heldBy == meeting.heldBy) {
-                        //  Navigator.push(
-                        //    context,
-                        //    MaterialPageRoute(
-                        //      builder: (context) => EditCommunityFacilitiesScreen(
-                        //        meeting: meeting,
-                        //        authUserId: widget.heldBy,
-                        //      ),
-                        //    ),
-                        //  );
-                        //} else {
-                        //  null;
-                        //}
-                      },
-                      onDelete: () {
-                        //  Meeting meeting = response[index];
-                        //  if (widget.heldBy == meeting.heldBy) {
-                        //    showDialog(
-                        //      context: context,
-                        //      builder: (BuildContext context) {
-                        //        return AlertDialog(
-                        //          title: Text("Delete Meeting"),
-                        //          content: Text(
-                        //            "Are you sure you want to delete this meeting?\nMeeting ID: ${meeting.meetingId}",
-                        //          ),
-                        //          actions: [
-                        //            TextButton(
-                        //              onPressed: () async {
-                        //                setState(() {
-                        //                  isLoading = true;
-                        //                  errorPresent = false;
-                        //                });
-                        //                Navigator.of(context).pop();
-                        //                await SingletonApiClient.apiClient
-                        //                    .deleteMeeting(meeting.meetingId!, {
-                        //                      "heldBy": widget.heldBy,
-                        //                    })
-                        //                    .then((delresponse) {
-                        //                      logger.i(delresponse.message);
-                        //                      getResponse();
-                        //                      if (context.mounted) {
-                        //                        ScaffoldMessenger.of(
-                        //                          context,
-                        //                        ).showSnackBar(
-                        //                          SnackBar(
-                        //                            behavior:
-                        //                                SnackBarBehavior.floating,
-                        //                            duration: Duration(seconds: 2),
-                        //                            content: Text(
-                        //                              delresponse.message
-                        //                                  .toString(),
-                        //                            ),
-                        //                          ),
-                        //                        );
-                        //                      }
-                        //                    })
-                        //                    .catchError((error) {
-                        //                      if (error is DioException) {
-                        //                        logger.e(
-                        //                          error.error.toString(),
-                        //                          error: error,
-                        //                        );
-                        //                        if (context.mounted) {
-                        //                          ScaffoldMessenger.of(
-                        //                            context,
-                        //                          ).showSnackBar(
-                        //                            SnackBar(
-                        //                              content: Text(
-                        //                                error.error.toString(),
-                        //                              ),
-                        //                            ),
-                        //                          );
-                        //                        }
-                        //                      } else {
-                        //                        if (context.mounted) {
-                        //                          logger.e(
-                        //                            error: error,
-                        //                            "Unknown Error",
-                        //                          );
-                        //                          ScaffoldMessenger.of(
-                        //                            context,
-                        //                          ).showSnackBar(
-                        //                            SnackBar(
-                        //                              content: Text(
-                        //                                "An Unexpected Exception Occured",
-                        //                              ),
-                        //                            ),
-                        //                          );
-                        //                        }
-                        //                      }
-                        //                    });
-                        //              },
-                        //              child: Text("Delete"),
-                        //            ),
-                        //            TextButton(
-                        //              onPressed: () {
-                        //                Navigator.of(context).pop();
-                        //              },
-                        //              child: Text("Cancel"),
-                        //            ),
-                        //          ],
-                        //          icon: Icon(Icons.warning),
-                        //        );
-                        //      },
-                        //    );
-                        //  } else {
-                        //    null;
-                        //  }
-                      },
                     );
                   } else {
                     return CustomListTileForPlots(
                       plot: responsePlots[index],
-                      //heldBy: widget.heldBy,
-                      onEdit: () {
-                        //Meeting meeting = response[index];
-                        //if (widget.heldBy == meeting.heldBy) {
-                        //  Navigator.push(
-                        //    context,
-                        //    MaterialPageRoute(
-                        //      builder: (context) => EditCommunityFacilitiesScreen(
-                        //        meeting: meeting,
-                        //        authUserId: widget.heldBy,
-                        //      ),
-                        //    ),
-                        //  );
-                        //} else {
-                        //  null;
-                        //}
+                      onEdit: () async {
+                        Plot plot = responsePlots[index];
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EditPlotScreen(plot: plot),
+                          ),
+                        );
+                        getResponse();
                       },
                       onDelete: () {
-                        //  Meeting meeting = response[index];
-                        //  if (widget.heldBy == meeting.heldBy) {
-                        //    showDialog(
-                        //      context: context,
-                        //      builder: (BuildContext context) {
-                        //        return AlertDialog(
-                        //          title: Text("Delete Meeting"),
-                        //          content: Text(
-                        //            "Are you sure you want to delete this meeting?\nMeeting ID: ${meeting.meetingId}",
-                        //          ),
-                        //          actions: [
-                        //            TextButton(
-                        //              onPressed: () async {
-                        //                setState(() {
-                        //                  isLoading = true;
-                        //                  errorPresent = false;
-                        //                });
-                        //                Navigator.of(context).pop();
-                        //                await SingletonApiClient.apiClient
-                        //                    .deleteMeeting(meeting.meetingId!, {
-                        //                      "heldBy": widget.heldBy,
-                        //                    })
-                        //                    .then((delresponse) {
-                        //                      logger.i(delresponse.message);
-                        //                      getResponse();
-                        //                      if (context.mounted) {
-                        //                        ScaffoldMessenger.of(
-                        //                          context,
-                        //                        ).showSnackBar(
-                        //                          SnackBar(
-                        //                            behavior:
-                        //                                SnackBarBehavior.floating,
-                        //                            duration: Duration(seconds: 2),
-                        //                            content: Text(
-                        //                              delresponse.message
-                        //                                  .toString(),
-                        //                            ),
-                        //                          ),
-                        //                        );
-                        //                      }
-                        //                    })
-                        //                    .catchError((error) {
-                        //                      if (error is DioException) {
-                        //                        logger.e(
-                        //                          error.error.toString(),
-                        //                          error: error,
-                        //                        );
-                        //                        if (context.mounted) {
-                        //                          ScaffoldMessenger.of(
-                        //                            context,
-                        //                          ).showSnackBar(
-                        //                            SnackBar(
-                        //                              content: Text(
-                        //                                error.error.toString(),
-                        //                              ),
-                        //                            ),
-                        //                          );
-                        //                        }
-                        //                      } else {
-                        //                        if (context.mounted) {
-                        //                          logger.e(
-                        //                            error: error,
-                        //                            "Unknown Error",
-                        //                          );
-                        //                          ScaffoldMessenger.of(
-                        //                            context,
-                        //                          ).showSnackBar(
-                        //                            SnackBar(
-                        //                              content: Text(
-                        //                                "An Unexpected Exception Occured",
-                        //                              ),
-                        //                            ),
-                        //                          );
-                        //                        }
-                        //                      }
-                        //                    });
-                        //              },
-                        //              child: Text("Delete"),
-                        //            ),
-                        //            TextButton(
-                        //              onPressed: () {
-                        //                Navigator.of(context).pop();
-                        //              },
-                        //              child: Text("Cancel"),
-                        //            ),
-                        //          ],
-                        //          icon: Icon(Icons.warning),
-                        //        );
-                        //      },
-                        //    );
-                        //  } else {
-                        //    null;
-                        //  }
+                        Plot plot = responsePlots[index];
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              title: Text("Delete Plot"),
+                              content: Text(
+                                "Are you sure you want to delete this plot?\nPlot ID: ${plot.plotId}",
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () async {
+                                    setState(() {
+                                      isLoading = true;
+                                      errorPresent = false;
+                                    });
+                                    Navigator.of(context).pop();
+                                    await SingletonApiClient.apiClient
+                                        .deletePlot(plot.plotId)
+                                        .then((delresponse) {
+                                          logger.i(delresponse.message);
+                                          getResponse();
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                                duration: Duration(seconds: 2),
+                                                content: Text(
+                                                  delresponse.message
+                                                      .toString(),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        })
+                                        .catchError((error) {
+                                          if (error is DioException) {
+                                            logger.e(
+                                              error.error.toString(),
+                                              error: error,
+                                            );
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    error.error.toString(),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          } else {
+                                            if (context.mounted) {
+                                              logger.e(
+                                                error: error,
+                                                "Unknown Error",
+                                              );
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "An Unexpected Exception Occured",
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        });
+                                  },
+                                  child: Text("Delete"),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text("Cancel"),
+                                ),
+                              ],
+                              icon: Icon(Icons.warning),
+                            );
+                          },
+                        );
                       },
                     );
                   }
@@ -387,13 +263,16 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          //await Navigator.pushNamed(context, '/add_meeting');
-          //getResponse();
-        },
-        child: Icon(Icons.add),
-      ),
+      floatingActionButton: selectedCategory == "plots"
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/add_plot');
+                getResponse();
+              },
+              icon: Icon(Icons.add),
+              label: Text("New Plot"),
+            )
+          : null,
     );
   }
 }

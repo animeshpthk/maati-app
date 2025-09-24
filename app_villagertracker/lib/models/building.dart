@@ -50,6 +50,7 @@ class Plot {
   final bool deleted;
   final List<Map<String, dynamic>> docs;
   final List<String> stagesCompleted;
+  final String plotId;
 
   Plot({
     required this.typeId,
@@ -58,6 +59,7 @@ class Plot {
     required this.deleted,
     required this.docs,
     required this.stagesCompleted,
+    required this.plotId,
     this.familyId,
   });
 
@@ -65,7 +67,7 @@ class Plot {
   Map<String, dynamic> toJson() => _$PlotToJson(this);
 }
 
-@JsonSerializable(includeIfNull: false)
+@JsonSerializable()
 class PlotPayload {
   // Required for both create and update
   final String name;
@@ -73,8 +75,13 @@ class PlotPayload {
   final String villageId; // validated by backend
 
   // Optional
+  @JsonKey(includeIfNull: false)
   final String? familyId;
+  @JsonKey(includeIfNull: false)
   final bool? deleted;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool isEdit;
 
   PlotPayload({
     required this.name,
@@ -82,10 +89,17 @@ class PlotPayload {
     required this.villageId,
     this.familyId,
     this.deleted,
+    this.isEdit = false,
   });
 
   factory PlotPayload.fromJson(Map<String, dynamic> json) =>
       _$PlotPayloadFromJson(json);
 
-  Map<String, dynamic> toJson() => _$PlotPayloadToJson(this);
+  Map<String, dynamic> toJson() {
+    final json = _$PlotPayloadToJson(this);
+    if (!isEdit) {
+      json["docs"] = null;
+    }
+    return json;
+  }
 }

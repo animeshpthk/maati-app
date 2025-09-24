@@ -52,6 +52,10 @@ class CustomListTileForPlots extends StatelessWidget {
                 ),
                 _buildRow("Type ID:", plot.typeId),
                 _buildRow("Village ID:", plot.villageId.toString()),
+                _buildRow(
+                  "Family ID:",
+                  plot.familyId?.toString() ?? "Not Assigned",
+                ),
               ],
             ),
           ),

@@ -57,6 +57,8 @@ abstract class ApiClient {
     @Path('id') String plotId,
     @Body() PlotPayload updatedPlot,
   );
+  @DELETE('/plots/{id}')
+  Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
 }
 
 class SingletonApiClient {

@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/screens/add_meeting.dart';
+import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
@@ -64,6 +65,7 @@ class _MyAppState extends State<MyApp> {
             AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
         '/community_facilities': (context) =>
             CommunityFacilitiesScreen(villageId: "V001"),
+        '/add_plot': (context) => AddPlotScreen(villageId: "V001"),
       },
 
       initialRoute: '/welcome',

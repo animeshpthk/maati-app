@@ -3,14 +3,7 @@ import 'package:flutter/material.dart';
 
 class CustomListTileForBuildings extends StatelessWidget {
   final Building building;
-  final VoidCallback onDelete;
-  final VoidCallback onEdit;
-  const CustomListTileForBuildings({
-    required this.building,
-    required this.onDelete,
-    required this.onEdit,
-    super.key,
-  });
+  const CustomListTileForBuildings({required this.building, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,42 +46,6 @@ class CustomListTileForBuildings extends StatelessWidget {
                 _buildRow("Type ID:", building.typeId),
                 _buildRow("Village ID:", building.villageId.toString()),
               ],
-            ),
-          ),
-        ),
-
-        // Delete button in the top-right corner
-        Positioned(
-          right: 25,
-          top: 25,
-          child: GestureDetector(
-            onTap: onDelete,
-            child: Container(
-              decoration: ShapeDecoration(
-                color: Colors.redAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // squircle corners
-                ),
-              ),
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.delete, color: Colors.white, size: 20),
-            ),
-          ),
-        ),
-        Positioned(
-          right: 25,
-          bottom: 25,
-          child: GestureDetector(
-            onTap: onEdit,
-            child: Container(
-              decoration: ShapeDecoration(
-                color: Colors.blueAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // squircle corners
-                ),
-              ),
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.edit, color: Colors.white, size: 20),
             ),
           ),
         ),
