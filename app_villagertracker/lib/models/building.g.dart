@@ -49,6 +49,7 @@ Plot _$PlotFromJson(Map<String, dynamic> json) => Plot(
   stagesCompleted: (json['stagesCompleted'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
+  plotId: json['plotId'] as String,
   familyId: json['familyId'] as String?,
 );
 
@@ -60,6 +61,7 @@ Map<String, dynamic> _$PlotToJson(Plot instance) => <String, dynamic>{
   'deleted': instance.deleted,
   'docs': instance.docs,
   'stagesCompleted': instance.stagesCompleted,
+  'plotId': instance.plotId,
 };
 
 PlotPayload _$PlotPayloadFromJson(Map<String, dynamic> json) => PlotPayload(
