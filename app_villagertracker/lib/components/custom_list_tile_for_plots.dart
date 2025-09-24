@@ -81,6 +81,27 @@ class CustomListTileForPlots extends StatelessWidget {
         ),
         Positioned(
           right: 25,
+          top: 150,
+          child: GestureDetector(
+            onTap: null,
+            child: Container(
+              decoration: ShapeDecoration(
+                color: Colors.orangeAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12), // squircle corners
+                ),
+              ),
+              padding: EdgeInsets.all(8),
+              child: Icon(
+                Icons.assignment_turned_in,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 25,
           bottom: 25,
           child: GestureDetector(
             onTap: onEdit,
