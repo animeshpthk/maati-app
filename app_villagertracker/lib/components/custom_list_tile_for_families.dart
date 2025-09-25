@@ -50,37 +50,58 @@ class CustomListTileForFamilies extends StatelessWidget {
           padding: EdgeInsets.all(16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 20,
             children: [
-              ElevatedButton.icon(
-                onPressed: () {},
-                icon: Icon(
-                  Icons.assignment_turned_in,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orangeAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: Icon(
+                    Icons.assignment_turned_in,
+                    color: Colors.white,
+                    size: 20,
                   ),
-                ),
-                label: Text(
-                  "Verify Updates",
-                  style: TextStyle(color: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orangeAccent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  label: Text(
+                    "Verify Updates",
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ),
-              ElevatedButton.icon(
-                onPressed: onEdit,
-                icon: Icon(Icons.add, color: Colors.white, size: 20),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: Icon(Icons.person, color: Colors.white, size: 20),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepOrangeAccent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  label: Text(
+                    "Update Members",
+                    style: TextStyle(color: Colors.white),
                   ),
                 ),
-                label: Text(
-                  "Add Updates",
-                  style: TextStyle(color: Colors.white),
+              ),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: onEdit,
+                  icon: Icon(Icons.add, color: Colors.white, size: 20),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueAccent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  label: Text(
+                    "Add Updates",
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ),
             ],
