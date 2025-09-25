@@ -10,7 +10,7 @@ FamilySmall _$FamilySmallFromJson(Map<String, dynamic> json) => FamilySmall(
   familyId: json['familyId'] as String,
   mukhiyaName: json['mukhiyaName'] as String,
   mukhiyaPhoto: json['mukhiyaPhoto'] as String,
-  relocationOption: (json['relocationOption'] as num).toInt(),
+  relocationOption: FamilySmall._toString(json['relocationOption']),
 );
 
 Map<String, dynamic> _$FamilySmallToJson(FamilySmall instance) =>
@@ -18,7 +18,7 @@ Map<String, dynamic> _$FamilySmallToJson(FamilySmall instance) =>
       'familyId': instance.familyId,
       'mukhiyaName': instance.mukhiyaName,
       'mukhiyaPhoto': instance.mukhiyaPhoto,
-      'relocationOption': instance.relocationOption,
+      'relocationOption': FamilySmall._fromString(instance.relocationOption),
     };
 
 Family _$FamilyFromJson(Map<String, dynamic> json) => Family(
@@ -30,7 +30,7 @@ Family _$FamilyFromJson(Map<String, dynamic> json) => Family(
   mukhiyaPhoto: json['mukhiyaPhoto'] as String,
   mukhiyaAge: json['mukhiyaAge'] as String,
   mukhiyaHealth: json['mukhiyaHealth'] as String,
-  relocationOption: (json['relocationOption'] as num).toInt(),
+  relocationOption: Family._toString(json['relocationOption']),
   currentOptionStage: (json['currentOptionStage'] as num).toInt(),
   currentOptionSubStage: (json['currentOptionSubStage'] as num).toInt(),
   members: (json['members'] as List<dynamic>)
@@ -53,7 +53,7 @@ Map<String, dynamic> _$FamilyToJson(Family instance) => <String, dynamic>{
   'mukhiyaPhoto': instance.mukhiyaPhoto,
   'mukhiyaAge': instance.mukhiyaAge,
   'mukhiyaHealth': instance.mukhiyaHealth,
-  'relocationOption': instance.relocationOption,
+  'relocationOption': Family._fromString(instance.relocationOption),
   'currentOptionStage': instance.currentOptionStage,
   'currentOptionSubStage': instance.currentOptionSubStage,
   'members': instance.members,

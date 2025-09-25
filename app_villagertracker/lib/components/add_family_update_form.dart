@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:app_villagertracker/components/add_family_update_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
+import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/services/api.dart';
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:logger/web.dart';
+
+class AddFamilyUpdateForm extends StatefulWidget {
+  final String userId;
+  final String familyId;
+  const AddFamilyUpdateForm({
+    required this.userId,
+    required this.familyId,
+    super.key,
+  });
+
+  @override
+  State<AddFamilyUpdateForm> createState() => _AddFamilyUpdateFormState();
+}
+
+class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
+  // A key for managing the form
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  // // Variable to store the entered email
+  String _name = '';
+  String _selectedValue = "Option_1_1";
+  String? _notes;
+  List<PlatformFile> _docsFiles = [];
+
+  final logger = Logger();
+
+  void _submitForm() async {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      final List<String> docs = _docsFiles.isEmpty
+          ? []
+          : _docsFiles.map((file) {
+              final trimmedPath = file.path!.substring(
+                file.path!.lastIndexOf('/') + 1,
+              );
+              return "https://cdn.example/$trimmedPath";
+            }).toList();
+      logger.i(docs);
+      FamilyUpdatePayload family = FamilyUpdatePayload(
+        userId: widget.userId,
+        currentStage: _selectedValue,
+        name: _name,
+        notes: _notes,
+        docs: docs,
+      );
+      logger.i(jsonEncode(family.toJson()));
+      await SingletonApiClient.apiClient
+          .insertFamilyUpdate(widget.familyId, family)
+          .then(
+            (response) => {
+              if (mounted)
+                {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "${response.message}, FamilyUpdate ID: ${response.result?.updateId}",
+                      ),
+                    ),
+                  ),
+                  Navigator.pop(context),
+                },
+            },
+          )
+          .catchError((error) {
+            if (error is DioException) {
+              logger.e(error.toString(), error: error);
+              if (mounted) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+              }
+            } else {
+              logger.e("Unexpected Error", error: error);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Unexpected Error Occured.")),
+                );
+              }
+            }
+            throw error;
+          });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            NameField(
+              onSaved: (name) => setState(() {
+                _name = name;
+              }),
+            ),
+            Divider(),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedValue,
+              decoration: InputDecoration(
+                labelText: "Choose Option Current Stage",
+                border: OutlineInputBorder(),
+              ),
+              items: ["Option_1_1", "Option_1_2", "Option_1_3", "Option_1_4"]
+                  .map(
+                    (option) => DropdownMenuItem(
+                      value: option,
+                      child: Text("Stage ${option.split("_").last}: $option"),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedValue = value ?? "Option_1_1";
+                });
+              },
+              validator: (value) =>
+                  value == null ? "Please select an option" : null,
+            ),
+            Divider(),
+            DocumentsField(
+              onChanged: (pickeddocs) => {
+                setState(() {
+                  _docsFiles = pickeddocs;
+                }),
+              },
+            ),
+            Divider(),
+            NoteField(
+              onSaved: (savedNote) => setState(() {
+                _notes = savedNote;
+              }),
+            ),
+            ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
+          ],
+        ),
+      ),
+    );
+  }
+}

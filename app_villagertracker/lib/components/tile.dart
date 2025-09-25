@@ -30,7 +30,9 @@ class Tile extends StatelessWidget {
               context,
               typeoftile == TileType.communityFacilities
                   ? '/community_facilities'
-                  : '/meetings',
+                  : typeoftile == TileType.meetings
+                  ? '/meetings'
+                  : '/families',
             );
           },
           child: Container(

@@ -68,7 +68,7 @@ abstract class ApiClient {
   @GET('/options')
   Future<ApiResponse<ResultWithCount<Option>>> getOptions();
   @GET('/villages/{id}/beneficiaries')
-  Future<ApiResponse<FamilySmall>> getBeneficiariesByVillageId(
+  Future<ApiResponse<List<FamilySmall>>> getBeneficiariesByVillageId(
     @Path('id') String villageId,
     @Query('optionId') String? optionId,
   );

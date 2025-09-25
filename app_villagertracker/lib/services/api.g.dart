@@ -391,7 +391,7 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<FamilySmall>> getBeneficiariesByVillageId(
+  Future<ApiResponse<List<FamilySmall>>> getBeneficiariesByVillageId(
     String villageId,
     String? optionId,
   ) async {
@@ -400,7 +400,7 @@ class _ApiClient implements ApiClient {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<FamilySmall>>(
+    final _options = _setStreamType<ApiResponse<List<FamilySmall>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -411,11 +411,17 @@ class _ApiClient implements ApiClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<FamilySmall> _value;
+    late ApiResponse<List<FamilySmall>> _value;
     try {
-      _value = ApiResponse<FamilySmall>.fromJson(
+      _value = ApiResponse<List<FamilySmall>>.fromJson(
         _result.data!,
-        (json) => FamilySmall.fromJson(json as Map<String, dynamic>),
+        (json) => json is List<dynamic>
+            ? json
+                  .map<FamilySmall>(
+                    (i) => FamilySmall.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -480,6 +486,40 @@ class _ApiClient implements ApiClient {
       _value = ApiResponse<FamilyUpdate>.fromJson(
         _result.data!,
         (json) => FamilyUpdate.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<MemberUpdate>> insertMemberUpdate(
+    String familyId,
+    MemberUpdatePayload update,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(update.toJson());
+    final _options = _setStreamType<ApiResponse<MemberUpdate>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/member_updates/insert/${familyId}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<MemberUpdate> _value;
+    try {
+      _value = ApiResponse<MemberUpdate>.fromJson(
+        _result.data!,
+        (json) => MemberUpdate.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);

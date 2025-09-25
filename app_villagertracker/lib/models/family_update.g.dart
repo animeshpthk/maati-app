@@ -12,7 +12,7 @@ FamilyUpdatePayload _$FamilyUpdatePayloadFromJson(Map<String, dynamic> json) =>
       currentStage: json['currentStage'] as String,
       name: json['name'] as String,
       docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
-      notes: json['notes'] as String,
+      notes: json['notes'] as String?,
     );
 
 Map<String, dynamic> _$FamilyUpdatePayloadToJson(
@@ -22,7 +22,7 @@ Map<String, dynamic> _$FamilyUpdatePayloadToJson(
   'currentStage': instance.currentStage,
   'name': instance.name,
   'docs': instance.docs,
-  'notes': instance.notes,
+  'notes': ?instance.notes,
 };
 
 FamilyUpdate _$FamilyUpdateFromJson(Map<String, dynamic> json) => FamilyUpdate(
@@ -46,7 +46,7 @@ Map<String, dynamic> _$FamilyUpdateToJson(FamilyUpdate instance) =>
       'currentStage': instance.currentStage,
       'name': instance.name,
       'docs': instance.docs,
-      'notes': instance.notes,
+      'notes': ?instance.notes,
       'status': instance.status,
       'verifiedBy': instance.verifiedBy,
       'insertedBy': instance.insertedBy,
