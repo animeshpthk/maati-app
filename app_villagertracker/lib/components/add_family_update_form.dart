@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_villagertracker/components/add_family_update_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
@@ -12,10 +13,10 @@ import 'package:logger/web.dart';
 
 class AddFamilyUpdateForm extends StatefulWidget {
   final String userId;
-  final String familyId;
+  final FamilySmall family;
   const AddFamilyUpdateForm({
     required this.userId,
-    required this.familyId,
+    required this.family,
     super.key,
   });
 
@@ -32,6 +33,30 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
   String _selectedValue = "Option_1_1";
   String? _notes;
   List<PlatformFile> _docsFiles = [];
+  List<String> _optionsList = [];
+
+  @override
+  void initState() {
+    super.initState();
+    getOptions();
+  }
+
+  getOptions() async {
+    await SingletonApiClient.apiClient.getOptions().then(
+      (options) => setState(() {
+        _optionsList =
+            options.result?.items
+                .firstWhere(
+                  (item) => item.optionId == widget.family.relocationOption,
+                )
+                .stages
+                .map((stage) => stage.stageId)
+                .toList() ??
+            ["Option_1_1", "Option_1_4", "Option_1_2", "Option_1_3"];
+        _selectedValue = _optionsList[0];
+      }),
+    );
+  }
 
   final logger = Logger();
 
@@ -56,7 +81,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
       );
       logger.i(jsonEncode(family.toJson()));
       await SingletonApiClient.apiClient
-          .insertFamilyUpdate(widget.familyId, family)
+          .insertFamilyUpdate(widget.family.familyId, family)
           .then(
             (response) => {
               if (mounted)
@@ -114,7 +139,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 labelText: "Choose Option Current Stage",
                 border: OutlineInputBorder(),
               ),
-              items: ["Option_1_1", "Option_1_2", "Option_1_3", "Option_1_4"]
+              items: _optionsList
                   .map(
                     (option) => DropdownMenuItem(
                       value: option,

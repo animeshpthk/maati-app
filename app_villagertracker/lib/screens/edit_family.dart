@@ -13,10 +13,7 @@ class EditFamilyScreen extends StatelessWidget {
       appBar: AppBar(title: const Text("Add Family Update")),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: AddFamilyUpdateForm(
-          familyId: family.familyId,
-          userId: "user123",
-        ),
+        child: AddFamilyUpdateForm(family: family, userId: "user123"),
       ),
     );
   }
