@@ -23,6 +23,7 @@ jobs:
       # Install dependencies
       - name: Install dependencies
         run: flutter pub get
+        working-directory: app_villagertracker
 
       # Bump minor version (0.x.0)
       - name: Bump Minor Version
@@ -52,7 +53,7 @@ jobs:
           TAG=${{ steps.ensure_tag.outputs.unique_tag }}
           VERSION_NAME="$TAG"
           VERSION_CODE=$(echo $TAG | awk -F. '{printf("%d%02d%02d",$1,$2,$3)}')
-          sed -i "s/^version:.*/version: $VERSION_NAME+${VERSION_CODE}/" pubspec.yaml
+          sed -i "s/^version:.*/version: $VERSION_NAME+${VERSION_CODE}/" app_villagertracker/pubspec.yaml
           echo "Updated pubspec.yaml to version $VERSION_NAME+$VERSION_CODE"
 
       # Commit and push updated pubspec.yaml (skip if triggered by Actions bot)
@@ -61,7 +62,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml
+          git add app_villagertracker/pubspec.yaml
           git commit -m "Bump version to ${{ steps.ensure_tag.outputs.unique_tag }}"
           git push origin main
         continue-on-error: true
@@ -69,6 +70,7 @@ jobs:
       # Build release APK
       - name: Build APK
         run: flutter build apk --release
+        working-directory: app_villagertracker
 
       # Create GitHub Release
       - name: Create Release
@@ -77,6 +79,6 @@ jobs:
           tag_name: ${{ steps.ensure_tag.outputs.unique_tag }}
           name: Release ${{ steps.ensure_tag.outputs.unique_tag }}
           files: |
-            build/app/outputs/flutter-apk/app-release.apk
+            app_villagertracker/build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
