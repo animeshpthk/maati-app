@@ -393,17 +393,18 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<FamilySmall>> getBeneficiariesByVillageId(
     String villageId,
-    String optionId,
+    String? optionId,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'optionId': optionId};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<FamilySmall>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/villages/${villageId}/beneficiaries?optionId={optionId}',
+            '/villages/${villageId}/beneficiaries',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -445,6 +446,40 @@ class _ApiClient implements ApiClient {
       _value = ApiResponse<Family>.fromJson(
         _result.data!,
         (json) => Family.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<FamilyUpdate>> insertFamilyUpdate(
+    String familyId,
+    FamilyUpdatePayload update,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(update.toJson());
+    final _options = _setStreamType<ApiResponse<FamilyUpdate>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/family_updates/insert/${familyId}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<FamilyUpdate> _value;
+    try {
+      _value = ApiResponse<FamilyUpdate>.fromJson(
+        _result.data!,
+        (json) => FamilyUpdate.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
