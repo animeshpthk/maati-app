@@ -1,0 +1,57 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'member_update.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+MemberUpdatePayload _$MemberUpdatePayloadFromJson(Map<String, dynamic> json) =>
+    MemberUpdatePayload(
+      userId: json['userId'] as String,
+      name: json['name'] as String,
+      age: (json['age'] as num).toInt(),
+      gender: json['gender'] as String,
+      nameUpdate: json['nameUpdate'] as String?,
+      currentStage: json['currentStage'] as String,
+      notes: json['notes'] as String?,
+    );
+
+Map<String, dynamic> _$MemberUpdatePayloadToJson(
+  MemberUpdatePayload instance,
+) => <String, dynamic>{
+  'userId': instance.userId,
+  'name': instance.name,
+  'age': instance.age,
+  'gender': instance.gender,
+  'nameUpdate': instance.nameUpdate,
+  'currentStage': instance.currentStage,
+  'notes': instance.notes,
+};
+
+MemberUpdate _$MemberUpdateFromJson(Map<String, dynamic> json) => MemberUpdate(
+  updateId: json['updateId'] as String,
+  currentStage: json['currentStage'] as String,
+  notes: json['notes'] as String?,
+  status: (json['status'] as num).toInt(),
+  name: json['name'] as String,
+  verifiedBy: json['verifiedBy'] as String,
+  insertedBy: json['insertedBy'] as String,
+  verifiedAt: DateTime.parse(json['verifiedAt'] as String),
+  statusHistory: (json['statusHistory'] as List<dynamic>)
+      .map((e) => e as Map<String, dynamic>)
+      .toList(),
+);
+
+Map<String, dynamic> _$MemberUpdateToJson(MemberUpdate instance) =>
+    <String, dynamic>{
+      'updateId': instance.updateId,
+      'currentStage': instance.currentStage,
+      'notes': instance.notes,
+      'status': instance.status,
+      'name': instance.name,
+      'verifiedBy': instance.verifiedBy,
+      'insertedBy': instance.insertedBy,
+      'verifiedAt': instance.verifiedAt.toIso8601String(),
+      'statusHistory': instance.statusHistory,
+    };

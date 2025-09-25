@@ -1,7 +1,9 @@
 import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/meeting.dart';
+import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
@@ -65,13 +67,24 @@ abstract class ApiClient {
   // NOTE: Family
   @GET('/options')
   Future<ApiResponse<ResultWithCount<Option>>> getOptions();
-  @GET('/villages/{id}/beneficiaries?optionId={optionId}')
+  @GET('/villages/{id}/beneficiaries')
   Future<ApiResponse<FamilySmall>> getBeneficiariesByVillageId(
     @Path('id') String villageId,
-    @Query('optionId') String optionId,
+    @Query('optionId') String? optionId,
   );
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);
+
+  @POST('/family_updates/insert/{id}')
+  Future<ApiResponse<FamilyUpdate>> insertFamilyUpdate(
+    @Path('id') String familyId,
+    @Body() FamilyUpdatePayload update,
+  );
+  @POST('/member_updates/insert/{id}')
+  Future<ApiResponse<MemberUpdate>> insertMemberUpdate(
+    @Path('id') String familyId,
+    @Body() MemberUpdatePayload update,
+  );
 }
 
 class SingletonApiClient {
