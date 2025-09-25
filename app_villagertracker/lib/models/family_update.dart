@@ -1,20 +1,20 @@
 import 'package:json_annotation/json_annotation.dart';
 part 'family_update.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class FamilyUpdatePayload {
   String userId;
   String currentStage;
   String name;
   List<String> docs;
-  String notes;
+  String? notes;
 
   FamilyUpdatePayload({
     required this.userId,
     required this.currentStage,
     required this.name,
     required this.docs,
-    required this.notes,
+    this.notes,
   });
 
   factory FamilyUpdatePayload.fromJson(Map<String, dynamic> json) =>
@@ -23,7 +23,7 @@ class FamilyUpdatePayload {
   Map<String, dynamic> toJson() => _$FamilyUpdatePayloadToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class FamilyUpdate {
   final String updateId;
   final String currentStage;

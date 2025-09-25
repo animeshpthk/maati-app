@@ -6,7 +6,8 @@ class FamilySmall {
   String familyId;
   String mukhiyaName;
   String mukhiyaPhoto;
-  int relocationOption;
+  @JsonKey(fromJson: _toString, toJson: _fromString)
+  String relocationOption;
 
   FamilySmall({
     required this.familyId,
@@ -19,6 +20,9 @@ class FamilySmall {
       _$FamilySmallFromJson(json);
 
   Map<String, dynamic> toJson() => _$FamilySmallToJson(this);
+  // Converter
+  static String _toString(dynamic value) => value?.toString() ?? '';
+  static dynamic _fromString(String value) => value;
 }
 
 @JsonSerializable()
@@ -31,7 +35,8 @@ class Family {
   final String mukhiyaPhoto;
   final String mukhiyaAge;
   final String mukhiyaHealth;
-  final int relocationOption;
+  @JsonKey(fromJson: _toString, toJson: _fromString)
+  final String relocationOption;
 
   final int currentOptionStage;
   final int currentOptionSubStage;
@@ -65,6 +70,9 @@ class Family {
   factory Family.fromJson(Map<String, dynamic> json) => _$FamilyFromJson(json);
 
   Map<String, dynamic> toJson() => _$FamilyToJson(this);
+  // Converter
+  static String _toString(dynamic value) => value?.toString() ?? '';
+  static dynamic _fromString(String value) => value;
 }
 
 @JsonSerializable()
