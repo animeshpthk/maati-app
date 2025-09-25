@@ -5,6 +5,7 @@ import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
+import 'package:app_villagertracker/services/app_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,12 +21,14 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Brightness currentbrightness = Brightness.light;
   Locale _locale = const Locale('en');
-  void _toggleTheme() {
+  void _toggleTheme() async {
+    bool dark = currentbrightness == Brightness.dark;
     setState(() {
       currentbrightness = currentbrightness == Brightness.light
           ? Brightness.dark
           : Brightness.light;
     });
+    await AppPreferences.saveDarkMode(!dark);
   }
 
   void _toggleLocale() {
@@ -34,6 +37,31 @@ class _MyAppState extends State<MyApp> {
           ? const Locale('hi')
           : const Locale('en');
     });
+    AppPreferences.saveLocale(_locale.languageCode);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    try {
+      final dark = await AppPreferences.loadDarkMode();
+      final localeCode = await AppPreferences.loadLocale();
+
+      setState(() {
+        currentbrightness = dark ? Brightness.dark : Brightness.light;
+        _locale = Locale(localeCode);
+      });
+    } catch (e) {
+      // If SharedPreferences fails, fallback to defaults
+      setState(() {
+        currentbrightness = Brightness.light;
+        _locale = const Locale('en');
+      });
+    }
   }
 
   @override
