@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
 
@@ -88,7 +88,7 @@ class _FormWidgetState extends State<FormWidget> {
                       setState(() {
                         _obscureText = !_obscureText;
                       });
-                      Logger logger = Logger();
+                      AppLogger logger = AppLogger();
                       logger.i(_obscureText);
                     },
                   ),

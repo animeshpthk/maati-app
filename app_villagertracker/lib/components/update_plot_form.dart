@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/services/api.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class EditPlotForm extends StatefulWidget {
   final Plot plot;
@@ -17,7 +17,7 @@ class EditPlotForm extends StatefulWidget {
 
 class _EditPlotFormState extends State<EditPlotForm> {
   final _formKey = GlobalKey<FormState>();
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   DateTime? time;
   List<File> galleryFiles = [];

@@ -4,7 +4,7 @@ import 'package:app_villagertracker/screens/edit_family.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class FamilyScreen extends StatefulWidget {
   final String villageId;
@@ -18,7 +18,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   late List<FamilySmall> responseFamilys = [];
   bool isLoading = true;
   bool errorPresent = false;
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   Future<void> getResponse() async {
     setState(() {

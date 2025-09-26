@@ -5,7 +5,7 @@ import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class CommunityFacilitiesScreen extends StatefulWidget {
   final String villageId;
@@ -22,7 +22,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   String selectedCategory = 'buildings';
   bool isLoading = true;
   bool errorPresent = false;
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   Future<void> getResponse() async {
     setState(() {

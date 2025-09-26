@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class EditMeetingForm extends StatefulWidget {
   final Meeting meeting;
@@ -22,7 +22,7 @@ class EditMeetingForm extends StatefulWidget {
 
 class _EditMeetingFormState extends State<EditMeetingForm> {
   final _formKey = GlobalKey<FormState>();
-  final logger = Logger();
+  AppLogger logger = AppLogger();
   final picker = ImagePicker();
 
   String? venue;

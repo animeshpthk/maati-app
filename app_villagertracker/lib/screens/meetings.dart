@@ -5,7 +5,7 @@ import 'package:app_villagertracker/screens/edit_meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class MeetingScreen extends StatefulWidget {
   final String heldBy;
@@ -20,7 +20,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
   String selectedCategory = 'village';
   bool isLoading = true;
   bool errorPresent = false;
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   void getResponse() async {
     setState(() {

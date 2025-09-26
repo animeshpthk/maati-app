@@ -12,7 +12,7 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddMeetingForm extends StatefulWidget {
@@ -43,7 +43,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   final picker = ImagePicker();
   DateTime? _selectedDateTime;
 
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   // Store controllers for dynamic fields
   final List<TextEditingController> _controllers = [TextEditingController()];

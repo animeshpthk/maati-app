@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:logger/logger.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class PhotosField extends StatefulWidget {
   final ImagePicker picker;
@@ -14,7 +14,7 @@ class PhotosField extends StatefulWidget {
 }
 
 class _PhotosFieldState extends State<PhotosField> {
-  Logger logger = Logger();
+  AppLogger logger = AppLogger();
   List<File> galleryFiles = [];
   Future<void> _showPicker() async {
     final pickedFile = await widget.picker.pickImage(

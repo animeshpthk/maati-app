@@ -14,7 +14,7 @@ class PhotosField extends StatefulWidget {
 }
 
 class _PhotosFieldState extends State<PhotosField> {
-  Logger logger = Logger();
+  AppLogger logger = AppLogger();
   List<File> galleryFiles = [];
   Future<void> _showPicker() async {
     final pickedFile = await widget.picker.pickImage(
