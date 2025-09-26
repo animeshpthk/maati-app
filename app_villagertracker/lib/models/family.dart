@@ -79,19 +79,23 @@ class Family {
 class Member {
   final String name;
   final String age;
+  final String gender;
   final String healthStatus;
   final String photo;
   final int currentOptionStage;
   final int currentOptionSubStage;
+  final String relocationOption;
   final List<Map<String, dynamic>> updates;
 
   Member({
     required this.name,
     required this.age,
+    required this.gender,
     required this.healthStatus,
     required this.photo,
     required this.currentOptionStage,
     required this.currentOptionSubStage,
+    required this.relocationOption,
     required this.updates,
   });
 
