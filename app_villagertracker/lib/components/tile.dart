@@ -9,17 +9,17 @@ class Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String title = "";
-    IconData icon = Icons.people;
+    IconData icon = Icons.family_restroom_outlined;
     switch (typeoftile) {
       case TileType.meetings:
         title = "Meetings";
-        icon = Icons.meeting_room;
+        icon = Icons.event_note_outlined;
       case TileType.communityFacilities:
         title = "Community Facilities";
-        icon = Icons.account_balance;
+        icon = Icons.home_work_outlined;
       case TileType.families:
         title = "Families";
-        icon = Icons.people;
+        icon = Icons.family_restroom_outlined;
     }
     return Expanded(
       child: Material(
@@ -35,24 +35,40 @@ class Tile extends StatelessWidget {
                   : '/families',
             );
           },
-          child: Container(
-            padding: EdgeInsetsGeometry.all(35),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(
-                  icon,
-                  size: 250,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final iconSize = constraints.maxHeight * 0.65;
+              final fontSize = constraints.maxHeight * 0.1;
+              final textOffset = constraints.maxHeight * 0.05;
+
+              return Padding(
+                padding: EdgeInsets
+                    .zero, //EdgeInsets.all(constraints.maxHeight * 0.05),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: ShaderMask(
+                        shaderCallback: (bounds) => LinearGradient(
+                          colors: [
+                            Theme.of(context).colorScheme.onPrimaryContainer
+                                .withValues(alpha: 0.1),
+                            Theme.of(context).colorScheme.onPrimaryContainer
+                                .withValues(alpha: 0.05),
+                          ],
+                        ).createShader(bounds),
+                        blendMode: BlendMode.srcIn,
+                        child: Icon(icon, size: iconSize),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: textOffset,
+                      left: textOffset,
+                      child: Text(title, style: TextStyle(fontSize: fontSize)),
+                    ),
+                  ],
                 ),
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Text(title, style: TextStyle(fontSize: 35)),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
