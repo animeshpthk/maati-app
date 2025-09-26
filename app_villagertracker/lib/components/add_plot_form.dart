@@ -5,7 +5,7 @@ import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class AddPlotForm extends StatefulWidget {
   final String villageId;
@@ -23,7 +23,7 @@ class _AddPlotFormState extends State<AddPlotForm> {
   String _name = '';
   String _selectedValue = "btype_V001_1";
 
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {

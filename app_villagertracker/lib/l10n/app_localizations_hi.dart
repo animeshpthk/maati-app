@@ -12,7 +12,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get anugrah => 'अनुग्रह';
 
   @override
-  String get easyCTRelief => 'आसान दावे, समय पर राहत';
+  String get meetings => 'बैठकें';
+
+  @override
+  String get cfacilities => 'सामुदायिक सुविधाएँ';
+
+  @override
+  String get families => 'परिवार';
+
+  @override
+  String get home => 'होम';
+
+  @override
+  String get easyCTRelief => 'आसानी से दावे, समय पर राहत';
 
   @override
   String get languageToggle => 'Switch to English';

@@ -5,7 +5,7 @@ import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class CommunityFacilitiesScreen extends StatefulWidget {
   final String villageId;
@@ -22,7 +22,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   String selectedCategory = 'buildings';
   bool isLoading = true;
   bool errorPresent = false;
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   Future<void> getResponse() async {
     setState(() {
@@ -102,26 +102,29 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
       appBar: AppBar(title: Text("Community Facilities")),
       body: Column(
         children: [
-          SegmentedButton<String>(
-            segments: const <ButtonSegment<String>>[
-              ButtonSegment<String>(
-                value: 'buildings',
-                label: Text('Buildings'),
-                icon: Icon(Icons.home_work),
-              ),
-              ButtonSegment<String>(
-                value: 'plots',
-                label: Text('Plots'),
-                icon: Icon(Icons.landscape),
-              ),
-            ],
-            selected: <String>{selectedCategory},
-            onSelectionChanged: (Set<String> newSelection) {
-              setState(() {
-                selectedCategory = newSelection.first;
-              });
-              getResponse(); // will pick correct API automatically
-            },
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: SegmentedButton<String>(
+              segments: const <ButtonSegment<String>>[
+                ButtonSegment<String>(
+                  value: 'buildings',
+                  label: Text('Buildings'),
+                  icon: Icon(Icons.home_work),
+                ),
+                ButtonSegment<String>(
+                  value: 'plots',
+                  label: Text('Plots'),
+                  icon: Icon(Icons.landscape),
+                ),
+              ],
+              selected: <String>{selectedCategory},
+              onSelectionChanged: (Set<String> newSelection) {
+                setState(() {
+                  selectedCategory = newSelection.first;
+                });
+                getResponse(); // will pick correct API automatically
+              },
+            ),
           ),
           if (isLoading)
             Expanded(child: Center(child: CircularProgressIndicator())),

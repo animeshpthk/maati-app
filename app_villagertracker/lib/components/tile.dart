@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 enum TileType { meetings, communityFacilities, families }
@@ -5,57 +6,32 @@ enum TileType { meetings, communityFacilities, families }
 class Tile extends StatelessWidget {
   final TileType typeoftile;
   const Tile({required this.typeoftile, super.key});
-
   @override
   Widget build(BuildContext context) {
-    String title = "";
-    IconData icon = Icons.people;
+    String title;
+    String route;
+    AppLocalizations? localizations = AppLocalizations.of(context);
+
     switch (typeoftile) {
       case TileType.meetings:
-        title = "Meetings";
-        icon = Icons.meeting_room;
+        title = localizations?.meetings ?? "Meetings";
+        route = '/meetings';
+        break;
       case TileType.communityFacilities:
-        title = "Community Facilities";
-        icon = Icons.account_balance;
+        title = localizations?.cfacilities ?? "Community Facilities";
+        route = '/community_facilities';
+        break;
       case TileType.families:
-        title = "Families";
-        icon = Icons.people;
+        title = localizations?.families ?? "Families";
+        route = '/families';
+        break;
     }
-    return Expanded(
-      child: Material(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        child: InkWell(
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              typeoftile == TileType.communityFacilities
-                  ? '/community_facilities'
-                  : typeoftile == TileType.meetings
-                  ? '/meetings'
-                  : '/families',
-            );
-          },
-          child: Container(
-            padding: EdgeInsetsGeometry.all(35),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(
-                  icon,
-                  size: 250,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
-                ),
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Text(title, style: TextStyle(fontSize: 35)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+
+    return ElevatedButton(
+      onPressed: () {
+        Navigator.pushNamed(context, route);
+      },
+      child: Text(title, style: const TextStyle(fontSize: 16)),
     );
   }
 }

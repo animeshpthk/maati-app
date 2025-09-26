@@ -101,6 +101,30 @@ abstract class AppLocalizations {
   /// **'ANUGRAH'**
   String get anugrah;
 
+  /// No description provided for @meetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get meetings;
+
+  /// No description provided for @cfacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Facilities'**
+  String get cfacilities;
+
+  /// No description provided for @families.
+  ///
+  /// In en, this message translates to:
+  /// **'Families'**
+  String get families;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
   /// No description provided for @easyCTRelief.
   ///
   /// In en, this message translates to:

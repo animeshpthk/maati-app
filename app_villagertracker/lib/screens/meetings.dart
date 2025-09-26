@@ -5,7 +5,7 @@ import 'package:app_villagertracker/screens/edit_meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:logger/web.dart';
+import 'package:app_villagertracker/services/logger.dart';
 
 class MeetingScreen extends StatefulWidget {
   final String heldBy;
@@ -20,7 +20,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
   String selectedCategory = 'village';
   bool isLoading = true;
   bool errorPresent = false;
-  final logger = Logger();
+  AppLogger logger = AppLogger();
 
   void getResponse() async {
     setState(() {
@@ -89,26 +89,29 @@ class _MeetingScreenState extends State<MeetingScreen> {
       appBar: AppBar(title: Text("Meetings")),
       body: Column(
         children: [
-          SegmentedButton<String>(
-            segments: const <ButtonSegment<String>>[
-              ButtonSegment<String>(
-                value: 'village',
-                label: Text('By Village'),
-                icon: Icon(Icons.home),
-              ),
-              ButtonSegment<String>(
-                value: 'your',
-                label: Text('Your Meetings'),
-                icon: Icon(Icons.person),
-              ),
-            ],
-            selected: <String>{selectedCategory},
-            onSelectionChanged: (Set<String> newSelection) {
-              setState(() {
-                selectedCategory = newSelection.first;
-              });
-              getResponse(); // will pick correct API automatically
-            },
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: SegmentedButton<String>(
+              segments: const <ButtonSegment<String>>[
+                ButtonSegment<String>(
+                  value: 'village',
+                  label: Text('By Village'),
+                  icon: Icon(Icons.home),
+                ),
+                ButtonSegment<String>(
+                  value: 'your',
+                  label: Text('Your Meetings'),
+                  icon: Icon(Icons.person),
+                ),
+              ],
+              selected: <String>{selectedCategory},
+              onSelectionChanged: (Set<String> newSelection) {
+                setState(() {
+                  selectedCategory = newSelection.first;
+                });
+                getResponse(); // will pick correct API automatically
+              },
+            ),
           ),
           if (isLoading)
             Expanded(child: Center(child: CircularProgressIndicator())),

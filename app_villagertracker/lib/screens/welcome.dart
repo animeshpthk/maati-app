@@ -15,72 +15,99 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
+  double dynamicFontSize(BuildContext context, double base) {
+    final width = MediaQuery.of(context).size.width;
+    // Wider = bigger fonts, narrower = smaller fonts
+    return (base * (width / 400)).clamp(base * 0.8, base * 1.6);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isSquareish = (size.height / size.width) < 1.3;
+
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsetsGeometry.directional(start: 40, end: 40),
-        child: Align(
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Image(
-                image: AssetImage('assets/Emblem of Chhattisgarh.webp'),
-                width: 200,
-              ),
-              Column(
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.anugrah,
-                    style: TextStyle(fontSize: 40, fontWeight: FontWeight.w300),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Logo with max size
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 300,
+                      maxHeight: 300,
+                    ),
+                    child: Image.asset('assets/logo.jpeg', fit: BoxFit.contain),
                   ),
-                  Text(
-                    AppLocalizations.of(context)!.easyCTRelief,
-                    style: TextStyle(color: Colors.blueAccent, fontSize: 30),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Dynamic font scaling
+                Text(
+                  AppLocalizations.of(context)!.anugrah,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: dynamicFontSize(context, isSquareish ? 28 : 40),
+                    fontWeight: FontWeight.w300,
                   ),
-                ],
-              ),
-              SizedBox.fromSize(size: Size.fromHeight(40)),
-              Column(
-                spacing: 30,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  ElevatedButton(
-                    child: Text("Apply For Compensation"),
-                    onPressed: () {},
+                ),
+                Text(
+                  AppLocalizations.of(context)!.easyCTRelief,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.blueAccent,
+                    fontSize: dynamicFontSize(context, isSquareish ? 22 : 30),
                   ),
-                  ElevatedButton(
-                    child: Text("Check Application Status"),
-                    onPressed: () {},
-                  ),
-                  ElevatedButton(
-                    child: Text("Official Login"),
-                    onPressed: () {
-                      Navigator.of(context).pushNamed('/login');
-                    },
-                  ),
-                ],
-              ),
-              Divider(height: 90, indent: 60, endIndent: 60),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton.icon(
-                    icon: Icon(Icons.brightness_4),
-                    onPressed: widget.toggleTheme,
-                    label: Text("Theme"),
-                  ),
-                  TextButton.icon(
-                    icon: Icon(Icons.translate),
-                    onPressed: widget.toggleLocale,
-                    label: Text(AppLocalizations.of(context)!.languageToggle),
-                  ),
-                ],
-              ),
-            ],
+                ),
+
+                const SizedBox(height: 30),
+
+                Column(
+                  spacing: 20,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {},
+                      child: const Text("Apply For Compensation"),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {},
+                      child: const Text("Check Application Status"),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pushNamed('/login');
+                      },
+                      child: const Text("Official Login"),
+                    ),
+                  ],
+                ),
+
+                Divider(height: 60, indent: 40, endIndent: 40),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.brightness_4),
+                      onPressed: widget.toggleTheme,
+                      label: const Text("Theme"),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.translate),
+                      onPressed: widget.toggleLocale,
+                      label: Text(AppLocalizations.of(context)!.languageToggle),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
