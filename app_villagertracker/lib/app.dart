@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
+import 'package:logger/web.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -22,6 +23,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Brightness currentbrightness = Brightness.light;
   Locale _locale = const Locale('en');
+  Logger logger = Logger();
   void _toggleTheme() async {
     bool dark = currentbrightness == Brightness.dark;
     setState(() {
@@ -29,6 +31,7 @@ class _MyAppState extends State<MyApp> {
           ? Brightness.dark
           : Brightness.light;
     });
+    logger.i(currentbrightness);
     await AppPreferences.saveDarkMode(!dark);
   }
 
@@ -79,7 +82,8 @@ class _MyAppState extends State<MyApp> {
       ],
       theme: getAppTheme(brightness: currentbrightness),
       routes: {
-        '/home': (context) => const MyHomePage(title: 'Home'),
+        '/home': (context) =>
+            MyHomePage(toggleTheme: _toggleTheme, toggleLocale: _toggleLocale),
         '/login': (context) => const LoginScreen(),
         '/welcome': (context) => WelcomeScreen(
           toggleTheme: _toggleTheme,

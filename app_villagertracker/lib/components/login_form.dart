@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
 
-enum Rank { forestGuard, rangeGuard, rangeAssistant, rangeOverseer }
+enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
 
 extension RankExtension on Rank {
   String get displayName {
     switch (this) {
       case Rank.forestGuard:
         return 'Forest Guard';
-      case Rank.rangeGuard:
-        return 'Range Guard';
       case Rank.rangeAssistant:
         return 'Range Assistant';
-      case Rank.rangeOverseer:
-        return 'Range Overseer';
+      case Rank.rangeOfficer:
+        return 'Range Officer';
+      case Rank.assistantDirector:
+        return 'Assistant Director';
     }
   }
 }
@@ -26,6 +27,7 @@ class FormWidget extends StatefulWidget {
 
 class _FormWidgetState extends State<FormWidget> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool _obscureText = true;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,7 @@ class _FormWidgetState extends State<FormWidget> {
                   hintText: "Enter your mobile number",
                   border: OutlineInputBorder(),
                 ),
+                keyboardType: TextInputType.phone,
               ),
               SizedBox(height: smallGap),
 
@@ -74,10 +77,24 @@ class _FormWidgetState extends State<FormWidget> {
               SizedBox(height: smallGap),
 
               TextFormField(
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: "Enter your password",
                   border: OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureText ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscureText = !_obscureText;
+                      });
+                      Logger logger = Logger();
+                      logger.i(_obscureText);
+                    },
+                  ),
                 ),
+                obscureText: _obscureText,
+                keyboardType: TextInputType.visiblePassword,
               ),
               SizedBox(height: largeGap),
 

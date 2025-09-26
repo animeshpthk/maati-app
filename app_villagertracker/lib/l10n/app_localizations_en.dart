@@ -12,6 +12,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anugrah => 'ANUGRAH';
 
   @override
+  String get meetings => 'Meetings';
+
+  @override
+  String get cfacilities => 'Community Facilities';
+
+  @override
+  String get families => 'Families';
+
+  @override
+  String get home => 'Home';
+
+  @override
   String get easyCTRelief => 'Easy Claims, Timely Relief';
 
   @override

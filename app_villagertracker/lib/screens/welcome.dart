@@ -42,10 +42,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       maxWidth: 300,
                       maxHeight: 300,
                     ),
-                    child: Image.asset(
-                      'assets/Emblem of Chhattisgarh.webp',
-                      fit: BoxFit.contain,
-                    ),
+                    child: Image.asset('assets/logo.jpeg', fit: BoxFit.contain),
                   ),
                 ),
 
