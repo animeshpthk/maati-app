@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_buildings.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -98,8 +99,9 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text("Community Facilities")),
+      appBar: AppBar(title: Text(loc?.cfacilities ?? "Community Facilities")),
       body: Column(
         children: [
           Padding(

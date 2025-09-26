@@ -98,14 +98,17 @@ class _FormWidgetState extends State<FormWidget> {
               ),
               SizedBox(height: largeGap),
 
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    '/home',
-                    (Route<dynamic> route) => false,
-                  );
-                },
-                child: const Text("Login"),
+              Hero(
+                tag: "loginButton",
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/home',
+                      (Route<dynamic> route) => false,
+                    );
+                  },
+                  child: const Text("Login"),
+                ),
               ),
             ],
           ),

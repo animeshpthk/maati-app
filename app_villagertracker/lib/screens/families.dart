@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_families.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -76,8 +77,9 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text("Families")),
+      appBar: AppBar(title: Text(loc?.families ?? "Families")),
       body: Column(
         children: [
           if (isLoading)

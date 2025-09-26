@@ -9,9 +9,6 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get anugrah => 'अनुग्रह';
-
-  @override
   String get meetings => 'बैठकें';
 
   @override
@@ -24,7 +21,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home => 'होम';
 
   @override
-  String get easyCTRelief => 'आसानी से दावे, समय पर राहत';
+  String get easyCTRelief => 'MAATI';
+
+  @override
+  String get anugrah => 'माटी';
 
   @override
   String get languageToggle => 'Switch to English';

@@ -95,12 +95,6 @@ abstract class AppLocalizations {
     Locale('hi')
   ];
 
-  /// No description provided for @anugrah.
-  ///
-  /// In en, this message translates to:
-  /// **'ANUGRAH'**
-  String get anugrah;
-
   /// No description provided for @meetings.
   ///
   /// In en, this message translates to:
@@ -128,8 +122,14 @@ abstract class AppLocalizations {
   /// No description provided for @easyCTRelief.
   ///
   /// In en, this message translates to:
-  /// **'Easy Claims, Timely Relief'**
+  /// **'MAATI'**
   String get easyCTRelief;
+
+  /// No description provided for @anugrah.
+  ///
+  /// In en, this message translates to:
+  /// **'माटी'**
+  String get anugrah;
 
   /// No description provided for @languageToggle.
   ///

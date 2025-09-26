@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -36,33 +37,59 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Logo with max size
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 300,
-                      maxHeight: 300,
-                    ),
-                    child: Image.asset('assets/logo.jpeg', fit: BoxFit.contain),
-                  ),
-                ),
+                Hero(
+                  tag: "logo",
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 80),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 400,
+                              maxHeight: 400,
+                            ),
+                            child: Image.asset(
+                              'assets/logo-final-cropped-upscaled.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
 
-                const SizedBox(height: 20),
+                      // Dynamic spacer after logo
+                      SizedBox(height: 20),
 
-                // Dynamic font scaling
-                Text(
-                  AppLocalizations.of(context)!.anugrah,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: dynamicFontSize(context, isSquareish ? 28 : 40),
-                    fontWeight: FontWeight.w300,
-                  ),
-                ),
-                Text(
-                  AppLocalizations.of(context)!.easyCTRelief,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontSize: dynamicFontSize(context, isSquareish ? 22 : 30),
+                      // Title & subtitle
+                      Material(
+                        child: Column(
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.anugrah,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: dynamicFontSize(
+                                  context,
+                                  isSquareish ? 28 : 40,
+                                ),
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                            Text(
+                              AppLocalizations.of(context)!.easyCTRelief,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.blueAccent,
+                                fontSize: dynamicFontSize(
+                                  context,
+                                  isSquareish ? 22 : 30,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
@@ -80,11 +107,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       onPressed: () {},
                       child: const Text("Check Application Status"),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushNamed('/login');
-                      },
-                      child: const Text("Official Login"),
+                    Hero(
+                      tag: "loginButton",
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/login');
+                        },
+                        child: const Text("Login"),
+                      ),
                     ),
                   ],
                 ),

@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_meetings.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/screens/edit_meeting.dart';
@@ -85,8 +86,9 @@ class _MeetingScreenState extends State<MeetingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text("Meetings")),
+      appBar: AppBar(title: Text(loc?.meetings ?? "Meetings")),
       body: Column(
         children: [
           Padding(
