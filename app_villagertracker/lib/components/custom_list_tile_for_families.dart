@@ -116,6 +116,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                 _buildRow("Family ID:", widget.family.familyId),
                 _buildRow("Mukhiya Name", widget.family.mukhiyaName.toString()),
                 _buildRow("Mukhiya Photo:", widget.family.mukhiyaPhoto),
+                _buildRow("Mukhiya Choice:", widget.family.relocationOption),
 
                 // Expandable section
                 AnimatedCrossFade(

@@ -41,7 +41,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
     getOptions();
   }
 
-  getOptions() async {
+  Future getOptions() async {
     await SingletonApiClient.apiClient.getOptions().then(
       (options) => setState(() {
         _optionsList =
@@ -145,7 +145,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                   .map(
                     (option) => DropdownMenuItem(
                       value: option.value,
-                      child: Text("Stage ${option.key}: ${option.value}"),
+                      child: Text("Stage ${option.key + 1}: ${option.value}"),
                     ),
                   )
                   .toList(),
@@ -171,7 +171,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 _notes = savedNote;
               }),
             ),
-            SizedBox(height: 40),
+            SizedBox(height: 10),
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
           ],
         ),

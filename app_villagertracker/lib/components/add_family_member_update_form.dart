@@ -217,7 +217,7 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
                 _notes = savedNote;
               }),
             ),
-            SizedBox(height: 40),
+            SizedBox(height: 10),
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
           ],
         ),

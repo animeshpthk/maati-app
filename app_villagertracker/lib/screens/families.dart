@@ -21,6 +21,19 @@ class _FamilyScreenState extends State<FamilyScreen> {
   bool isLoading = true;
   bool errorPresent = false;
   AppLogger logger = AppLogger();
+  List<String> _optionsList = ["All"];
+  String _selectedValue = "All";
+  Future getOptions() async {
+    await SingletonApiClient.apiClient.getOptions().then(
+      (options) => setState(() {
+        _optionsList =
+            ["All"] +
+            (options.result?.items.map((option) => option.optionId).toList() ??
+                ["Option_1"]);
+        _selectedValue = _optionsList[0];
+      }),
+    );
+  }
 
   Future<void> getResponse() async {
     setState(() {
@@ -30,7 +43,10 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
     try {
       final response = await SingletonApiClient.apiClient
-          .getBeneficiariesByVillageId(widget.villageId, null);
+          .getBeneficiariesByVillageId(
+            widget.villageId,
+            _selectedValue == "All" ? null : _selectedValue,
+          );
       logger.i(response.result.runtimeType);
       final items = response.result ?? [];
       responseFamilys = items.whereType<FamilySmall>().toList();
@@ -73,6 +89,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   @override
   void initState() {
     super.initState();
+    getOptions();
     getResponse();
   }
 
@@ -83,6 +100,27 @@ class _FamilyScreenState extends State<FamilyScreen> {
       appBar: AppBar(title: Text(loc?.families ?? "Families")),
       body: Column(
         children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: IntrinsicWidth(
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: _optionsList
+                    .map(
+                      (option) =>
+                          ButtonSegment(value: option, label: Text(option)),
+                    )
+                    .toList(),
+                selected: <String>{_selectedValue},
+                onSelectionChanged: (Set<String> newSelection) {
+                  setState(() {
+                    _selectedValue = newSelection.first;
+                  });
+                  getResponse(); // will pick correct API automatically
+                },
+              ),
+            ),
+          ),
           if (isLoading)
             Expanded(child: Center(child: CircularProgressIndicator())),
           if (errorPresent)
