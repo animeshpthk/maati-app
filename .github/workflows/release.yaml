@@ -13,22 +13,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout code
+      # 1️⃣ Checkout code
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Setup Flutter
+      # 2️⃣ Setup Flutter
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.35.4"
 
-      # Install dependencies
+      # 3️⃣ Install dependencies
       - name: Install dependencies
         run: flutter pub get
         working-directory: app_villagertracker
 
-      # Bump minor version (0.x.0)
+      # 4️⃣ Bump version tag
       - name: Bump Minor Version
         id: bump
         uses: mathieudutour/github-tag-action@v6.2
@@ -37,50 +37,37 @@ jobs:
           default_bump: minor
           tag_prefix: ""
 
-      # Fallback to patch if tag exists
-      - name: Ensure Unique Tag
-        id: ensure_tag
-        run: |
-          TAG=${{ steps.bump.outputs.new_tag }}
-          COUNT=0
-          while git ls-remote --tags origin | grep -q "refs/tags/$TAG"; do
-            COUNT=$((COUNT+1))
-            TAG="${TAG%.*}.$COUNT"
-          done
-          echo "unique_tag=$TAG" >> $GITHUB_OUTPUT
-
-      # Update pubspec.yaml version
+      # 5️⃣ Update pubspec.yaml to match tag
       - name: Update pubspec.yaml version
         id: update_version
         run: |
-          TAG=${{ steps.ensure_tag.outputs.unique_tag }}
+          TAG=${{ steps.bump.outputs.new_tag }}
           VERSION_NAME="$TAG"
           VERSION_CODE=$(echo $TAG | awk -F. '{printf("%d%02d%02d",$1,$2,$3)}')
           sed -i "s/^version:.*/version: $VERSION_NAME+${VERSION_CODE}/" app_villagertracker/pubspec.yaml
           echo "Updated pubspec.yaml to version $VERSION_NAME+$VERSION_CODE"
 
-      # Commit and push updated pubspec.yaml (skip if triggered by Actions bot)
-      - name: Commit version bump
+      # 6️⃣ Commit pubspec.yaml changes (optional)
+      - name: Commit pubspec.yaml
         if: github.actor != 'github-actions[bot]'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add app_villagertracker/pubspec.yaml
-          git commit -m "Bump version to ${{ steps.ensure_tag.outputs.unique_tag }}"
-          git push origin main
-        continue-on-error: true
+          git commit -m "Update pubspec.yaml for ${{ steps.bump.outputs.new_tag }}" || echo "No changes to commit"
+          git push origin main || echo "Push failed"
 
-      # Build release APK
+      # 7️⃣ Build release APK (arm64 only)
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --tree-shake-icons --target-platform android-arm64
         working-directory: app_villagertracker
 
-      # Create GitHub Release
+      # 8️⃣ Create GitHub Release
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.ensure_tag.outputs.unique_tag }}
-          name: Release ${{ steps.ensure_tag.outputs.unique_tag }}
+          tag_name: ${{ steps.bump.outputs.new_tag }}
+          name: Release ${{ steps.bump.outputs.new_tag }}
           files: |
             app_villagertracker/build/app/outputs/flutter-apk/app-release.apk
         env:
