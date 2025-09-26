@@ -10,9 +10,9 @@ MemberUpdatePayload _$MemberUpdatePayloadFromJson(Map<String, dynamic> json) =>
     MemberUpdatePayload(
       userId: json['userId'] as String,
       name: json['name'] as String,
-      age: (json['age'] as num).toInt(),
+      age: json['age'] as String,
       gender: json['gender'] as String,
-      nameUpdate: json['nameUpdate'] as String?,
+      nameUpdate: json['nameUpdate'] as String,
       currentStage: json['currentStage'] as String,
       notes: json['notes'] as String?,
     );
@@ -35,6 +35,7 @@ MemberUpdate _$MemberUpdateFromJson(Map<String, dynamic> json) => MemberUpdate(
   notes: json['notes'] as String?,
   status: (json['status'] as num).toInt(),
   name: json['name'] as String,
+  docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
   verifiedBy: json['verifiedBy'] as String,
   insertedBy: json['insertedBy'] as String,
   verifiedAt: DateTime.parse(json['verifiedAt'] as String),
@@ -48,6 +49,7 @@ Map<String, dynamic> _$MemberUpdateToJson(MemberUpdate instance) =>
       'updateId': instance.updateId,
       'currentStage': instance.currentStage,
       'notes': instance.notes,
+      'docs': instance.docs,
       'status': instance.status,
       'name': instance.name,
       'verifiedBy': instance.verifiedBy,

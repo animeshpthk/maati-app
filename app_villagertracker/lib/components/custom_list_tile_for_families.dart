@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 class CustomListTileForFamilies extends StatelessWidget {
   final FamilySmall family;
   final VoidCallback onEdit;
+  final VoidCallback onMemberEdit;
   const CustomListTileForFamilies({
     required this.family,
     required this.onEdit,
+    required this.onMemberEdit,
     super.key,
   });
 
@@ -76,7 +78,7 @@ class CustomListTileForFamilies extends StatelessWidget {
                 ),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: onMemberEdit,
                     icon: Icon(Icons.person, color: Colors.white, size: 20),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepOrangeAccent,

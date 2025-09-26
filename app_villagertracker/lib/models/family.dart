@@ -79,6 +79,7 @@ class Family {
 class Member {
   final String name;
   final String age;
+  final String gender;
   final String healthStatus;
   final String photo;
   final int currentOptionStage;
@@ -88,6 +89,7 @@ class Member {
   Member({
     required this.name,
     required this.age,
+    required this.gender,
     required this.healthStatus,
     required this.photo,
     required this.currentOptionStage,

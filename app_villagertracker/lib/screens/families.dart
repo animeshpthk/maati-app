@@ -2,6 +2,7 @@ import 'package:app_villagertracker/components/custom_list_tile_for_families.dar
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
+import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -111,6 +112,17 @@ class _FamilyScreenState extends State<FamilyScreen> {
                         MaterialPageRoute(
                           builder: (context) =>
                               EditFamilyScreen(family: family),
+                        ),
+                      );
+                      getResponse();
+                    },
+                    onMemberEdit: () async {
+                      FamilySmall family = responseFamilys[index];
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              EditFamilyMemberScreen(family: family),
                         ),
                       );
                       getResponse();

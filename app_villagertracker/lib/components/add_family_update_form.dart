@@ -133,7 +133,6 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 _name = name;
               }),
             ),
-            Divider(),
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
@@ -172,6 +171,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 _notes = savedNote;
               }),
             ),
+            SizedBox(height: 40),
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
           ],
         ),

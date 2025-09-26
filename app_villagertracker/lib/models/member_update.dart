@@ -5,9 +5,9 @@ part 'member_update.g.dart';
 class MemberUpdatePayload {
   final String userId;
   final String name;
-  final int age;
+  final String age;
   final String gender;
-  final String? nameUpdate;
+  final String nameUpdate;
   final String currentStage;
   final String? notes;
 
@@ -16,7 +16,7 @@ class MemberUpdatePayload {
     required this.name,
     required this.age,
     required this.gender,
-    this.nameUpdate,
+    required this.nameUpdate,
     required this.currentStage,
     this.notes,
   });
@@ -32,6 +32,7 @@ class MemberUpdate {
   final String updateId;
   final String currentStage;
   final String? notes;
+  final List<String> docs;
   final int status;
   final String name;
   final String verifiedBy;
@@ -47,6 +48,7 @@ class MemberUpdate {
     this.notes,
     required this.status,
     required this.name,
+    required this.docs,
     required this.verifiedBy,
     required this.insertedBy,
     required this.verifiedAt,
