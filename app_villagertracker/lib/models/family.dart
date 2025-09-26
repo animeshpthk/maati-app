@@ -84,6 +84,7 @@ class Member {
   final String photo;
   final int currentOptionStage;
   final int currentOptionSubStage;
+  final String relocationOption;
   final List<Map<String, dynamic>> updates;
 
   Member({
@@ -94,6 +95,7 @@ class Member {
     required this.photo,
     required this.currentOptionStage,
     required this.currentOptionSubStage,
+    required this.relocationOption,
     required this.updates,
   });
 
