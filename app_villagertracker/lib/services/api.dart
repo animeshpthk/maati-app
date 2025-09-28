@@ -86,11 +86,11 @@ abstract class ApiClient {
     @Body() MemberUpdatePayload update,
   );
   @POST('/verification/verify')
-  Future<ApiResponse<Map<String, dynamic>>> verifyFamilyUpdate(
+  Future<ApiResponse<dynamic>> verifyFamilyUpdate(
     @Body() FamilyUpdateVerifyPayload verification,
   );
   @POST('/verification/verify')
-  Future<ApiResponse<Map<String, dynamic>>> verifyMemberUpdate(
+  Future<ApiResponse<dynamic>> verifyMemberUpdate(
     @Body() MemberUpdateVerifyPayload verification,
   );
 }
