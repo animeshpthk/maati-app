@@ -154,13 +154,14 @@ class _FamilyScreenState extends State<FamilyScreen> {
                       );
                       getResponse();
                     },
-                    onMemberEdit: () async {
-                      FamilySmall family = responseFamilys[index];
+                    onMemberEdit: (Member member, String familyId) async {
                       await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              EditFamilyMemberScreen(family: family),
+                          builder: (context) => EditFamilyMemberScreen(
+                            member: member,
+                            familyId: familyId,
+                          ),
                         ),
                       );
                       getResponse();
