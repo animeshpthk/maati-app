@@ -57,3 +57,31 @@ Map<String, dynamic> _$MemberUpdateToJson(MemberUpdate instance) =>
       'verifiedAt': instance.verifiedAt.toIso8601String(),
       'statusHistory': instance.statusHistory,
     };
+
+MemberUpdateVerifyPayload _$MemberUpdateVerifyPayloadFromJson(
+  Map<String, dynamic> json,
+) => MemberUpdateVerifyPayload(
+  type: json['type'] as String,
+  name: json['name'] as String,
+  age: json['age'] as String,
+  gender: json['gender'] as String,
+  userId: json['userId'] as String,
+  updateId: json['updateId'] as String,
+  comments: json['comments'] as String,
+  familyId: json['familyId'] as String,
+  status: (json['status'] as num).toInt(),
+);
+
+Map<String, dynamic> _$MemberUpdateVerifyPayloadToJson(
+  MemberUpdateVerifyPayload instance,
+) => <String, dynamic>{
+  'type': instance.type,
+  'name': instance.name,
+  'age': instance.age,
+  'gender': instance.gender,
+  'userId': instance.userId,
+  'updateId': instance.updateId,
+  'comments': instance.comments,
+  'familyId': instance.familyId,
+  'status': instance.status,
+};

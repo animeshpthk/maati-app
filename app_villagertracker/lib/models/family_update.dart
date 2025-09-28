@@ -56,3 +56,25 @@ class FamilyUpdate {
 
   Map<String, dynamic> toJson() => _$FamilyUpdateToJson(this);
 }
+
+@JsonSerializable(includeIfNull: false)
+class FamilyUpdateVerifyPayload {
+  final String type;
+  final String userId;
+  final String updateId;
+  final String comments;
+  final String familyId;
+  final int status;
+  FamilyUpdateVerifyPayload({
+    required this.type,
+    required this.userId,
+    required this.updateId,
+    required this.comments,
+    required this.familyId,
+    required this.status,
+  });
+  factory FamilyUpdateVerifyPayload.fromJson(Map<String, dynamic> json) =>
+      _$FamilyUpdateVerifyPayloadFromJson(json);
+
+  Map<String, dynamic> toJson() => _$FamilyUpdateVerifyPayloadToJson(this);
+}
