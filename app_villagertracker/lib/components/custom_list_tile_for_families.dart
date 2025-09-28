@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
 import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/screens/verify_family_updates.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
@@ -180,7 +181,18 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                       children: [
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () {},
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      VerifyFamilyUpdateScreen(
+                                        userId: "user123",
+                                        familyId: widget.family.familyId,
+                                      ),
+                                ),
+                              );
+                            },
                             icon: const Icon(
                               Icons.assignment_turned_in,
                               color: Colors.white,
