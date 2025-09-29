@@ -358,6 +358,44 @@ class _ApiClient implements ApiClient {
   }
 
   @override
+  Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
+    String plotId,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<ApiResponse<ResultWithCount<PlotVerification>>>(
+          Options(method: 'GET', headers: _headers, extra: _extra)
+              .compose(
+                _dio.options,
+                '/field_verification/${plotId}',
+                queryParameters: queryParameters,
+                data: _data,
+              )
+              .copyWith(
+                baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl),
+              ),
+        );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<ResultWithCount<PlotVerification>> _value;
+    try {
+      _value = ApiResponse<ResultWithCount<PlotVerification>>.fromJson(
+        _result.data!,
+        (json) => ResultWithCount<PlotVerification>.fromJson(
+          json as Map<String, dynamic>,
+          (json) => PlotVerification.fromJson(json as Map<String, dynamic>),
+        ),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<ApiResponse<ResultWithCount<Option>>> getOptions() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

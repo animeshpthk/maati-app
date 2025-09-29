@@ -5,6 +5,7 @@ import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
+import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
@@ -63,6 +64,12 @@ abstract class ApiClient {
   );
   @DELETE('/plots/{id}')
   Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
+
+  // NOTE: Plot Verification
+  @GET('/field_verification/{id}')
+  Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
+    @Path('id') String plotId,
+  );
 
   // NOTE: Family
   @GET('/options')
