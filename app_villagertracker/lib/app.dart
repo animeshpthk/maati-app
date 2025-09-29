@@ -93,8 +93,8 @@ class _MyAppState extends State<MyApp> {
         '/add_meeting': (context) =>
             AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
         '/community_facilities': (context) =>
-            CommunityFacilitiesScreen(villageId: "V001"),
-        '/add_plot': (context) => AddPlotScreen(villageId: "V001"),
+            CommunityFacilitiesScreen(villageId: "VILL001"),
+        '/add_plot': (context) => AddPlotScreen(villageId: "VILL001"),
         '/families': (context) => FamilyScreen(villageId: "V001"),
       },
 

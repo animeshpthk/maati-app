@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'building.g.dart';
 
@@ -48,7 +49,7 @@ class Plot {
   @JsonKey(includeIfNull: false)
   final String? familyId;
   final bool deleted;
-  final List<Map<String, dynamic>> docs;
+  final List<PlotVerification> docs;
   final List<String> stagesCompleted;
   final String plotId;
 

@@ -3,6 +3,7 @@ import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
+import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +102,27 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   Widget build(BuildContext context) {
     AppLocalizations? loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(loc?.cfacilities ?? "Community Facilities")),
+      appBar: AppBar(
+        title: Text(loc?.cfacilities ?? "Community Facilities"),
+        actions: [
+          if (selectedCategory == "plots") ...[
+            TextButton.icon(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/add_plot');
+                getResponse();
+              },
+              icon: Icon(Icons.add),
+              label: Text("New Plot"),
+              style: TextButton.styleFrom(
+                backgroundColor: (Theme.of(
+                  context,
+                ).colorScheme.secondaryContainer),
+              ),
+            ),
+            SizedBox(width: 15),
+          ],
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -165,6 +186,19 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                           context,
                           MaterialPageRoute(
                             builder: (context) => EditPlotScreen(plot: plot),
+                          ),
+                        );
+                        getResponse();
+                      },
+                      onVerify: () async {
+                        Plot plot = responsePlots[index];
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PlotVerificationScreen(
+                              plot: plot,
+                              userId: "user123",
+                            ),
                           ),
                         );
                         getResponse();
@@ -268,16 +302,6 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
             ),
         ],
       ),
-      floatingActionButton: selectedCategory == "plots"
-          ? FloatingActionButton.extended(
-              onPressed: () async {
-                await Navigator.pushNamed(context, '/add_plot');
-                getResponse();
-              },
-              icon: Icon(Icons.add),
-              label: Text("New Plot"),
-            )
-          : null,
     );
   }
 }

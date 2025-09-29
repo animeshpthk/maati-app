@@ -5,6 +5,7 @@ import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
+import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
@@ -63,6 +64,35 @@ abstract class ApiClient {
   );
   @DELETE('/plots/{id}')
   Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
+
+  // NOTE: Plot Verification
+  @GET('/field_verification/{id}')
+  Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
+    @Path('id') String plotId,
+  );
+  @POST('/field_verification/insert/{id}')
+  Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
+    @Path('id') String plotId,
+    @Body() PlotVerificationPayload verification,
+  );
+  @PUT('/field_verification/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updatePlotVerification(
+    @Path('id1') String plotId,
+    @Path('id2') String verificationId,
+    @Body() PlotVerificationPayload verificationUpdate,
+  );
+  @POST('/field_verification/verify/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> verifyPlotVerification(
+    @Path('id1') String plotId,
+    @Path('id2') String verificationId,
+    @Body() PlotVerificationVerification approveordeny,
+  );
+  @DELETE('/field_verification/{plotId}/{verificationId}')
+  Future<ApiResponse<dynamic>> deletePlotVerification(
+    @Path('plotId') String plotId,
+    @Path('verificationId') String verificationId,
+    @Body() PlotVerificationDelete deletionBody,
+  );
 
   // NOTE: Family
   @GET('/options')
