@@ -60,3 +60,31 @@ class MemberUpdate {
 
   Map<String, dynamic> toJson() => _$MemberUpdateToJson(this);
 }
+
+@JsonSerializable(includeIfNull: false)
+class MemberUpdateVerifyPayload {
+  final String type;
+  final String name;
+  final String age;
+  final String gender;
+  final String userId;
+  final String updateId;
+  final String comments;
+  final String familyId;
+  final int status;
+  MemberUpdateVerifyPayload({
+    required this.type,
+    required this.name,
+    required this.age,
+    required this.gender,
+    required this.userId,
+    required this.updateId,
+    required this.comments,
+    required this.familyId,
+    required this.status,
+  });
+  factory MemberUpdateVerifyPayload.fromJson(Map<String, dynamic> json) =>
+      _$MemberUpdateVerifyPayloadFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MemberUpdateVerifyPayloadToJson(this);
+}

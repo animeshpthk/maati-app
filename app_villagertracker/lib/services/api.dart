@@ -75,6 +75,19 @@ abstract class ApiClient {
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);
 
+  @GET('/updates/{id}?type=family')
+  Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getFamilyUpdates(
+    @Path('id') String familyId,
+  );
+  @GET('/updates/{id}')
+  Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getMemberUpdates(
+    @Path('id') String familyId,
+    @Query('name') String name,
+    @Query('age') String age,
+    @Query('gender') String gender, {
+    @Query('type') String type = "member",
+  });
+
   @POST('/family_updates/insert/{id}')
   Future<ApiResponse<FamilyUpdate>> insertFamilyUpdate(
     @Path('id') String familyId,
@@ -84,6 +97,14 @@ abstract class ApiClient {
   Future<ApiResponse<MemberUpdate>> insertMemberUpdate(
     @Path('id') String familyId,
     @Body() MemberUpdatePayload update,
+  );
+  @POST('/verification/verify')
+  Future<ApiResponse<dynamic>> verifyFamilyUpdate(
+    @Body() FamilyUpdateVerifyPayload verification,
+  );
+  @POST('/verification/verify')
+  Future<ApiResponse<dynamic>> verifyMemberUpdate(
+    @Body() MemberUpdateVerifyPayload verification,
   );
 }
 

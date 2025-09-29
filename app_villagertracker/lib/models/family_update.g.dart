@@ -53,3 +53,25 @@ Map<String, dynamic> _$FamilyUpdateToJson(FamilyUpdate instance) =>
       'verifiedAt': instance.verifiedAt.toIso8601String(),
       'statusHistory': instance.statusHistory,
     };
+
+FamilyUpdateVerifyPayload _$FamilyUpdateVerifyPayloadFromJson(
+  Map<String, dynamic> json,
+) => FamilyUpdateVerifyPayload(
+  type: json['type'] as String,
+  userId: json['userId'] as String,
+  updateId: json['updateId'] as String,
+  comments: json['comments'] as String,
+  familyId: json['familyId'] as String,
+  status: (json['status'] as num).toInt(),
+);
+
+Map<String, dynamic> _$FamilyUpdateVerifyPayloadToJson(
+  FamilyUpdateVerifyPayload instance,
+) => <String, dynamic>{
+  'type': instance.type,
+  'userId': instance.userId,
+  'updateId': instance.updateId,
+  'comments': instance.comments,
+  'familyId': instance.familyId,
+  'status': instance.status,
+};

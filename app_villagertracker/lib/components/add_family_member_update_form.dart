@@ -13,10 +13,12 @@ import 'package:app_villagertracker/services/logger.dart';
 
 class AddFamilyMemberUpdateForm extends StatefulWidget {
   final String userId;
-  final FamilySmall family;
+  final Member member;
+  final String familyId;
   const AddFamilyMemberUpdateForm({
     required this.userId,
-    required this.family,
+    required this.member,
+    required this.familyId,
     super.key,
   });
 
@@ -32,18 +34,14 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
   // // Variable to store the entered email
   String _name = '';
   String _selectedValue = "Option_1_1";
-  String _selectedMember = "Ramesh Kumar";
   String? _notes;
   List<PlatformFile> _docsFiles = [];
   List<String> _optionsList = [];
-  List<String> _membersNameList = [];
-  List<Member> _membersList = [];
 
   @override
   void initState() {
     super.initState();
     getOptions();
-    getMembers();
   }
 
   Future getOptions() async {
@@ -52,7 +50,7 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
         _optionsList =
             options.result?.items
                 .firstWhere(
-                  (item) => item.optionId == widget.family.relocationOption,
+                  (item) => item.optionId == widget.member.relocationOption,
                 )
                 .stages
                 .where((stage) => !stage.deleted)
@@ -62,20 +60,6 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
         _selectedValue = _optionsList[0];
       }),
     );
-  }
-
-  Future getMembers() async {
-    await SingletonApiClient.apiClient
-        .getFamily(widget.family.familyId)
-        .then(
-          (family) => setState(() {
-            _membersList = family.result?.members.toList() ?? [];
-            _membersNameList = _membersList
-                .map((member) => member.name.toString())
-                .toList();
-            _selectedMember = _membersNameList[0];
-          }),
-        );
   }
 
   AppLogger logger = AppLogger();
@@ -95,18 +79,18 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
       MemberUpdatePayload memberUpdate = MemberUpdatePayload(
         userId: widget.userId,
         name: _name,
-        age: _membersList[_membersNameList.indexOf(_selectedMember)].age,
-        gender: _membersList[_membersNameList.indexOf(_selectedMember)].gender
-            .toString(),
+        age: widget.member.age,
+        gender: widget.member.gender,
         currentStage: _selectedValue,
-        nameUpdate: _selectedMember,
+        nameUpdate: widget.member.name,
         notes: _notes,
       );
       logger.i(jsonEncode(memberUpdate.toJson()));
       await SingletonApiClient.apiClient
-          .insertMemberUpdate(widget.family.familyId, memberUpdate)
+          .insertMemberUpdate(widget.familyId, memberUpdate)
           .then(
             (response) => {
+              logger.i(response.result!.toJson().toString()),
               if (mounted)
                 {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -154,30 +138,6 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
               onSaved: (name) => setState(() {
                 _name = name;
               }),
-            ),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedMember,
-              decoration: InputDecoration(
-                labelText: "Choose Member Name",
-                border: OutlineInputBorder(),
-              ),
-              items: _membersNameList
-                  .asMap()
-                  .entries
-                  .map(
-                    (option) => DropdownMenuItem(
-                      value: option.value,
-                      child: Text("Member ${option.key + 1}: ${option.value}"),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedMember = value ?? "Ramesh Kumar";
-                });
-              },
-              validator: (value) =>
-                  value == null ? "Please select an option" : null,
             ),
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,

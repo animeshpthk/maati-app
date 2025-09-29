@@ -1,4 +1,6 @@
+import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
 import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/screens/verify_family_updates.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
@@ -7,7 +9,7 @@ import 'package:flutter/material.dart';
 class CustomListTileForFamilies extends StatefulWidget {
   final FamilySmall family;
   final VoidCallback onEdit;
-  final VoidCallback onMemberEdit;
+  final void Function(Member, String) onMemberEdit;
 
   const CustomListTileForFamilies({
     required this.family,
@@ -94,7 +96,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                       icon: Icon(
                         expanded ? Icons.expand_less : Icons.expand_more,
                       ),
-                      label: Text("View More"),
+                      label: Text("View Members"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(
                           context,
@@ -130,21 +132,14 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                               .map(
                                 (member) => Column(
                                   children: [
-                                    Divider(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onTertiaryContainer,
-                                      indent: 80,
-                                      endIndent: 80,
-                                      thickness: 0.2,
-                                      height: 20,
-                                    ),
-                                    _buildRow("Member name:", member.name),
-                                    _buildRow("Member age:", member.age),
-                                    _buildRow("Member gender:", member.gender),
-                                    _buildRow(
-                                      "Member choice:",
-                                      member.relocationOption,
+                                    CustomListTileForMembers(
+                                      member: member,
+                                      onEdit: () {
+                                        widget.onMemberEdit(
+                                          member,
+                                          fullFamily.familyId,
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
@@ -169,79 +164,6 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                             ).colorScheme.onSurface.withValues(alpha: 0.15),
                           ),
                         ),
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: IntrinsicHeight(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: () {},
-                                  icon: const Icon(
-                                    Icons.assignment_turned_in,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.orangeAccent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  label: const Text(
-                                    "Verify Updates",
-                                    style: TextStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: widget.onMemberEdit,
-                                  icon: const Icon(
-                                    Icons.person,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepOrangeAccent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  label: const Text(
-                                    "Update Members",
-                                    style: TextStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: widget.onEdit,
-                                  icon: const Icon(
-                                    Icons.add,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.blueAccent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  label: const Text(
-                                    "Add Updates",
-                                    style: TextStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                       // Add more here...
                     ],
                   ),
@@ -249,6 +171,69 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                       ? CrossFadeState.showSecond
                       : CrossFadeState.showFirst,
                   duration: const Duration(milliseconds: 300),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      VerifyFamilyUpdateScreen(
+                                        userId: "user123",
+                                        familyId: widget.family.familyId,
+                                      ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.assignment_turned_in,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            label: const Text(
+                              "Verify Updates",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: widget.onEdit,
+                            icon: const Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            label: const Text(
+                              "Add Updates",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
