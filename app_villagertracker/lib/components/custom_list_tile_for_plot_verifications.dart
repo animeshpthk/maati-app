@@ -59,6 +59,17 @@ class _CustomListTileForPlotVerificationsState
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    ElevatedButton.icon(
+                      onPressed: () {},
+                      label: Text("Edit"),
+                      icon: Icon(Icons.edit),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.tertiary,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onTertiary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),

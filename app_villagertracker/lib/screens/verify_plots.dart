@@ -120,6 +120,11 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
             ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {},
+        label: Text("New Verification"),
+        icon: Icon(Icons.add),
+      ),
     );
   }
 }
