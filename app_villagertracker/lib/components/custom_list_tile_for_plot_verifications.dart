@@ -1,15 +1,18 @@
 import 'package:app_villagertracker/models/plot_verification.dart';
+import 'package:app_villagertracker/screens/update_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
 
 class CustomListTileForPlotVerifications extends StatefulWidget {
+  final String plotId;
   final PlotVerification plotv;
   final String userId;
   final VoidCallback refresh;
   //final void Function(PlotVerification, int) onMemberEdit;
 
   const CustomListTileForPlotVerifications({
+    required this.plotId,
     required this.plotv,
     required this.userId,
     required this.refresh,
@@ -59,16 +62,53 @@ class _CustomListTileForPlotVerificationsState
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () {},
-                      label: Text("Edit"),
-                      icon: Icon(Icons.edit),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.tertiary,
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onTertiary,
-                      ),
+                    Row(
+                      children: [
+                        IconButton.filled(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    UpdatePlotVerificationScreen(
+                                      plotId: widget.plotId,
+                                      userId: widget.userId,
+                                      plotv: widget.plotv,
+                                    ),
+                              ),
+                            );
+                            widget.refresh();
+                          },
+                          icon: Icon(Icons.edit),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.tertiary,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onTertiary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        IconButton.filled(
+                          onPressed: () {
+                            _deleteAlertBox().then((_) {
+                              widget.refresh();
+                            });
+                          },
+                          icon: Icon(Icons.delete),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -96,7 +136,7 @@ class _CustomListTileForPlotVerificationsState
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              //_verifyAlertBox(true);
+                              _verifyAlertBox(true);
                             },
                             icon: const Icon(
                               Icons.check,
@@ -119,7 +159,7 @@ class _CustomListTileForPlotVerificationsState
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              //_verifyAlertBox(false);
+                              _verifyAlertBox(false);
                             }, //widget.onEdit,
                             icon: const Icon(
                               Icons.clear,
@@ -154,73 +194,141 @@ class _CustomListTileForPlotVerificationsState
 
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
-  //  void _verifyAlertBox(bool approves) {
-  //    showDialog(
-  //      context: context,
-  //      builder: (context) {
-  //        return AlertDialog(
-  //          title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
-  //          content: Form(
-  //            key: _formKey,
-  //            child: TextFormField(
-  //              controller: _controller,
-  //              decoration: InputDecoration(
-  //                hintText: "Enter ${approves ? "Approval" : "Denial"} Message",
-  //              ),
-  //              validator: (value) {
-  //                if (value == null || value.isEmpty) return "Required";
-  //                return null;
-  //              },
-  //            ),
-  //          ),
-  //          actions: [
-  //            TextButton(
-  //              onPressed: () {
-  //                Navigator.pop(context);
-  //              },
-  //              child: Text("Cancel"),
-  //            ),
-  //            ElevatedButton(
-  //              onPressed: () async {
-  //                if (!_formKey.currentState!.validate()) return;
-  //
-  //                final comments = _controller.text;
-  //
-  //                try {
-  //                  final output = await SingletonApiClient.apiClient
-  //                      .verifyPlotVerification(
-  //                        PlotVerificationVerifyPayload(
-  //                          type: "family",
-  //                          userId: widget.userId,
-  //                          updateId: widget.update.updateId,
-  //                          comments: comments,
-  //                          familyId: widget.familyId,
-  //                          status: approves ? 1 : -1,
-  //                        ),
-  //                      );
-  //
-  //                  if (!context.mounted) return; // <-- SAFETY CHECK
-  //
-  //                  ScaffoldMessenger.of(context).showSnackBar(
-  //                    SnackBar(content: Text(output.message.toString())),
-  //                  );
-  //
-  //                  widget.refresh(); // call parent refresh
-  //                  Navigator.pop(context); // close dialog
-  //                } catch (error) {
-  //                  if (!context.mounted) return; // <-- SAFETY CHECK
-  //                  ScaffoldMessenger.of(
-  //                    context,
-  //                  ).showSnackBar(SnackBar(content: Text("Error: $error")));
-  //                } finally {}
-  //              },
-  //              child: Text("Submit"),
-  //            ),
-  //          ],
-  //        );
-  //      },
-  //    );
-  //  }
+  void _verifyAlertBox(bool approves) {
+    _controller.clear();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
+          content: Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _controller,
+              decoration: InputDecoration(
+                hintText: "Enter ${approves ? "Approval" : "Denial"} Message",
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) return "Required";
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (!_formKey.currentState!.validate()) return;
+
+                final comments = _controller.text;
+
+                try {
+                  final output = await SingletonApiClient.apiClient
+                      .verifyPlotVerification(
+                        widget.plotId,
+                        widget.plotv.verificationId,
+                        PlotVerificationVerification(
+                          userId: widget.userId,
+                          comments: comments,
+                          status: approves ? 1 : -1,
+                        ),
+                      );
+
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(output.message.toString())),
+                  );
+
+                  widget.refresh(); // call parent refresh
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+                  Navigator.pop(context); // close dialog
+                } catch (error) {
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text("Error: $error")));
+                } finally {}
+              },
+              child: Text("Submit"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteAlertBox() {
+    _controller.clear();
+    return showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Confirm Deletion"),
+          content: Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _controller,
+              decoration: InputDecoration(hintText: "Enter Deletion Message"),
+              validator: (value) {
+                if (value == null || value.isEmpty) return "Required";
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (!_formKey.currentState!.validate()) return;
+
+                final comments = _controller.text;
+
+                try {
+                  final output = await SingletonApiClient.apiClient
+                      .deletePlotVerification(
+                        widget.plotId,
+                        widget.plotv.verificationId,
+                        PlotVerificationDelete(
+                          userId: widget.userId,
+                          comments: comments,
+                        ),
+                      );
+
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(output.toString())));
+
+                  widget.refresh(); // call parent refresh
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+                  Navigator.pop(context); // close dialog
+                } catch (error) {
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text("Error: $error")));
+                } finally {}
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              child: Text("Delete"),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 Widget _buildRow(String label, String value) {

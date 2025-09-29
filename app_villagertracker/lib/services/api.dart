@@ -75,6 +75,24 @@ abstract class ApiClient {
     @Path('id') String plotId,
     @Body() PlotVerificationPayload verification,
   );
+  @PUT('/field_verification/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updatePlotVerification(
+    @Path('id1') String plotId,
+    @Path('id2') String verificationId,
+    @Body() PlotVerificationPayload verificationUpdate,
+  );
+  @POST('/field_verification/verify/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> verifyPlotVerification(
+    @Path('id1') String plotId,
+    @Path('id2') String verificationId,
+    @Body() PlotVerificationVerification approveordeny,
+  );
+  @DELETE('/field_verification/{plotId}/{verificationId}')
+  Future<ApiResponse<dynamic>> deletePlotVerification(
+    @Path('plotId') String plotId,
+    @Path('verificationId') String verificationId,
+    @Body() PlotVerificationDelete deletionBody,
+  );
 
   // NOTE: Family
   @GET('/options')

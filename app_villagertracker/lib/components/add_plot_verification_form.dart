@@ -151,7 +151,7 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
-                labelText: "Choose Building Type",
+                labelText: "Choose Plot Building Stage",
                 border: OutlineInputBorder(),
               ),
               items: buildingTypeIdList

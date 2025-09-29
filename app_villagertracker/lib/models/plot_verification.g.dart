@@ -62,18 +62,48 @@ PlotVerificationPayload _$PlotVerificationPayloadFromJson(
   Map<String, dynamic> json,
 ) => PlotVerificationPayload(
   userId: json['userId'] as String,
-  currentStage: json['currentStage'] as String,
-  name: json['name'] as String,
+  currentStage: json['currentStage'] as String?,
+  name: json['name'] as String?,
   docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
-  notes: json['notes'] as String,
+  notes: json['notes'] as String?,
 );
 
 Map<String, dynamic> _$PlotVerificationPayloadToJson(
   PlotVerificationPayload instance,
 ) => <String, dynamic>{
   'userId': instance.userId,
-  'currentStage': instance.currentStage,
-  'name': instance.name,
+  'currentStage': ?instance.currentStage,
+  'name': ?instance.name,
   'docs': instance.docs,
-  'notes': instance.notes,
+  'notes': ?instance.notes,
+};
+
+PlotVerificationVerification _$PlotVerificationVerificationFromJson(
+  Map<String, dynamic> json,
+) => PlotVerificationVerification(
+  userId: json['userId'] as String,
+  status: (json['status'] as num).toInt(),
+  comments: json['comments'] as String,
+);
+
+Map<String, dynamic> _$PlotVerificationVerificationToJson(
+  PlotVerificationVerification instance,
+) => <String, dynamic>{
+  'userId': instance.userId,
+  'status': instance.status,
+  'comments': instance.comments,
+};
+
+PlotVerificationDelete _$PlotVerificationDeleteFromJson(
+  Map<String, dynamic> json,
+) => PlotVerificationDelete(
+  userId: json['userId'] as String,
+  comments: json['comments'] as String,
+);
+
+Map<String, dynamic> _$PlotVerificationDeleteToJson(
+  PlotVerificationDelete instance,
+) => <String, dynamic>{
+  'userId': instance.userId,
+  'comments': instance.comments,
 };

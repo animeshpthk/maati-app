@@ -52,21 +52,46 @@ class PlotVerificationStatusHistory {
   Map<String, dynamic> toJson() => _$PlotVerificationStatusHistoryToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class PlotVerificationPayload {
   final String userId;
-  final String currentStage;
-  final String name;
+  final String? currentStage;
+  final String? name;
   final List<String> docs;
-  final String notes;
+  final String? notes;
   PlotVerificationPayload({
     required this.userId,
-    required this.currentStage,
-    required this.name,
+    this.currentStage,
+    this.name,
     required this.docs,
-    required this.notes,
+    this.notes,
   });
   factory PlotVerificationPayload.fromJson(Map<String, dynamic> json) =>
       _$PlotVerificationPayloadFromJson(json);
   Map<String, dynamic> toJson() => _$PlotVerificationPayloadToJson(this);
+}
+
+@JsonSerializable()
+class PlotVerificationVerification {
+  final String userId;
+  final int status;
+  final String comments;
+  PlotVerificationVerification({
+    required this.userId,
+    required this.status,
+    required this.comments,
+  });
+  factory PlotVerificationVerification.fromJson(Map<String, dynamic> json) =>
+      _$PlotVerificationVerificationFromJson(json);
+  Map<String, dynamic> toJson() => _$PlotVerificationVerificationToJson(this);
+}
+
+@JsonSerializable()
+class PlotVerificationDelete {
+  final String userId;
+  final String comments;
+  PlotVerificationDelete({required this.userId, required this.comments});
+  factory PlotVerificationDelete.fromJson(Map<String, dynamic> json) =>
+      _$PlotVerificationDeleteFromJson(json);
+  Map<String, dynamic> toJson() => _$PlotVerificationDeleteToJson(this);
 }

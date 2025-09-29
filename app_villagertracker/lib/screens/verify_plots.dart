@@ -134,6 +134,7 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
                 itemBuilder: (BuildContext context, int index) {
                   return CustomListTileForPlotVerifications(
                     plotv: response[index],
+                    plotId: widget.plot.plotId,
                     userId: widget.userId,
                     refresh: () {
                       getResponse();
