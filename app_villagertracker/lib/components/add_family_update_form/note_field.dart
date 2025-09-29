@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class NoteField extends StatelessWidget {
   final Function(String?) onSaved;
-  const NoteField({required this.onSaved, super.key});
+  final bool required;
+  const NoteField({required this.onSaved, this.required = false, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -12,6 +13,9 @@ class NoteField extends StatelessWidget {
         border: OutlineInputBorder(),
       ),
       validator: (value) {
+        if (required && (value == null || value.trim().isEmpty)) {
+          return "Required";
+        }
         return null;
       },
       onSaved: (value) => onSaved(value!),

@@ -396,6 +396,40 @@ class _ApiClient implements ApiClient {
   }
 
   @override
+  Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
+    String plotId,
+    PlotVerificationPayload verification,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(verification.toJson());
+    final _options = _setStreamType<ApiResponse<PlotVerification>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/field_verification/insert/${plotId}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<PlotVerification> _value;
+    try {
+      _value = ApiResponse<PlotVerification>.fromJson(
+        _result.data!,
+        (json) => PlotVerification.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<ApiResponse<ResultWithCount<Option>>> getOptions() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

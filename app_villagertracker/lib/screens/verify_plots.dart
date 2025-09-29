@@ -1,6 +1,7 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_plot_verifications.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
+import 'package:app_villagertracker/screens/add_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -82,7 +83,33 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Family Updates")),
+      appBar: AppBar(
+        title: Text("Verify Plot"),
+        actions: [
+          TextButton.icon(
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AddPlotVerificationScreen(
+                    plot: widget.plot,
+                    userId: widget.userId,
+                  ),
+                ),
+              );
+              getResponse();
+            },
+            icon: Icon(Icons.add),
+            label: Text("New Verification"),
+            style: TextButton.styleFrom(
+              backgroundColor: (Theme.of(
+                context,
+              ).colorScheme.secondaryContainer),
+            ),
+          ),
+          SizedBox(width: 15),
+        ],
+      ),
       body: Column(
         children: [
           if (isLoading)
@@ -119,11 +146,6 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
               ),
             ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {},
-        label: Text("New Verification"),
-        icon: Icon(Icons.add),
       ),
     );
   }

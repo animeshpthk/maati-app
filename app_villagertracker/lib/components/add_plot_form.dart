@@ -21,16 +21,46 @@ class _AddPlotFormState extends State<AddPlotForm> {
 
   // // Variable to store the entered email
   String _name = '';
-  String _selectedValue = "btype_V001_1";
+  String? _selectedValue;
 
   AppLogger logger = AppLogger();
+
+  List<Map<String, String>> buildingTypeIdList = [];
+
+  void _getTypeIds() async {
+    await SingletonApiClient.apiClient
+        .getBuildingsByVillageId(widget.villageId)
+        .then((response) {
+          setState(() {
+            buildingTypeIdList = response.result!.items
+                .map((building) => {building.typeId: building.name})
+                .toList();
+          });
+        })
+        .catchError((error) {
+          logger.e(error: error, "Error Occured");
+          if (error is DioException) {
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+            }
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Unexpected Error: $error")),
+              );
+            }
+          }
+        });
+  }
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
       PlotPayload plot = PlotPayload(
         villageId: widget.villageId,
-        typeId: _selectedValue,
+        typeId: _selectedValue!,
         name: _name,
         isEdit: false,
       );
@@ -74,6 +104,12 @@ class _AddPlotFormState extends State<AddPlotForm> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _getTypeIds();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Form(
@@ -91,14 +127,16 @@ class _AddPlotFormState extends State<AddPlotForm> {
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
-                labelText: "Choose Building Type",
+                labelText: "Choose Current Stage",
                 border: OutlineInputBorder(),
               ),
-              items: ["btype_V001_1", "btype_V001_2", "btype_V001_3"]
+              items: buildingTypeIdList
                   .map(
                     (option) => DropdownMenuItem(
-                      value: option,
-                      child: Text("Option ${option.split("_").last}: $option"),
+                      value: option.keys.first,
+                      child: Text(
+                        "${option.keys.first}: ${option.values.first}",
+                      ),
                     ),
                   )
                   .toList(),

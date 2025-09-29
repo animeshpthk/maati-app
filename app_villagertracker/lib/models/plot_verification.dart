@@ -12,6 +12,9 @@ class PlotVerification {
   final String notes;
   final int status;
   final List<PlotVerificationStatusHistory> statusHistory;
+  final String verificationId;
+  final DateTime verifiedAt;
+  final String verifiedBy;
 
   PlotVerification({
     required this.currentStage,
@@ -21,6 +24,9 @@ class PlotVerification {
     required this.notes,
     required this.status,
     required this.statusHistory,
+    required this.verificationId,
+    required this.verifiedAt,
+    required this.verifiedBy,
   });
 
   factory PlotVerification.fromJson(Map<String, dynamic> json) =>
@@ -44,4 +50,23 @@ class PlotVerificationStatusHistory {
   factory PlotVerificationStatusHistory.fromJson(Map<String, dynamic> json) =>
       _$PlotVerificationStatusHistoryFromJson(json);
   Map<String, dynamic> toJson() => _$PlotVerificationStatusHistoryToJson(this);
+}
+
+@JsonSerializable()
+class PlotVerificationPayload {
+  final String userId;
+  final String currentStage;
+  final String name;
+  final List<String> docs;
+  final String notes;
+  PlotVerificationPayload({
+    required this.userId,
+    required this.currentStage,
+    required this.name,
+    required this.docs,
+    required this.notes,
+  });
+  factory PlotVerificationPayload.fromJson(Map<String, dynamic> json) =>
+      _$PlotVerificationPayloadFromJson(json);
+  Map<String, dynamic> toJson() => _$PlotVerificationPayloadToJson(this);
 }

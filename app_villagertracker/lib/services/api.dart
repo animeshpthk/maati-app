@@ -70,6 +70,11 @@ abstract class ApiClient {
   Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
     @Path('id') String plotId,
   );
+  @POST('/field_verification/insert/{id}')
+  Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
+    @Path('id') String plotId,
+    @Body() PlotVerificationPayload verification,
+  );
 
   // NOTE: Family
   @GET('/options')

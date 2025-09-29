@@ -21,6 +21,9 @@ PlotVerification _$PlotVerificationFromJson(Map<String, dynamic> json) =>
             ),
           )
           .toList(),
+      verificationId: json['verificationId'] as String,
+      verifiedAt: DateTime.parse(json['verifiedAt'] as String),
+      verifiedBy: json['verifiedBy'] as String,
     );
 
 Map<String, dynamic> _$PlotVerificationToJson(PlotVerification instance) =>
@@ -32,6 +35,9 @@ Map<String, dynamic> _$PlotVerificationToJson(PlotVerification instance) =>
       'notes': instance.notes,
       'status': instance.status,
       'statusHistory': instance.statusHistory,
+      'verificationId': instance.verificationId,
+      'verifiedAt': instance.verifiedAt.toIso8601String(),
+      'verifiedBy': instance.verifiedBy,
     };
 
 PlotVerificationStatusHistory _$PlotVerificationStatusHistoryFromJson(
@@ -50,4 +56,24 @@ Map<String, dynamic> _$PlotVerificationStatusHistoryToJson(
   'status': instance.status,
   'time': instance.time.toIso8601String(),
   'verifier': instance.verifier,
+};
+
+PlotVerificationPayload _$PlotVerificationPayloadFromJson(
+  Map<String, dynamic> json,
+) => PlotVerificationPayload(
+  userId: json['userId'] as String,
+  currentStage: json['currentStage'] as String,
+  name: json['name'] as String,
+  docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
+  notes: json['notes'] as String,
+);
+
+Map<String, dynamic> _$PlotVerificationPayloadToJson(
+  PlotVerificationPayload instance,
+) => <String, dynamic>{
+  'userId': instance.userId,
+  'currentStage': instance.currentStage,
+  'name': instance.name,
+  'docs': instance.docs,
+  'notes': instance.notes,
 };

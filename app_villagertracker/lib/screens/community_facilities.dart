@@ -102,7 +102,27 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   Widget build(BuildContext context) {
     AppLocalizations? loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(loc?.cfacilities ?? "Community Facilities")),
+      appBar: AppBar(
+        title: Text(loc?.cfacilities ?? "Community Facilities"),
+        actions: [
+          if (selectedCategory == "plots") ...[
+            TextButton.icon(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/add_plot');
+                getResponse();
+              },
+              icon: Icon(Icons.add),
+              label: Text("New Plot"),
+              style: TextButton.styleFrom(
+                backgroundColor: (Theme.of(
+                  context,
+                ).colorScheme.secondaryContainer),
+              ),
+            ),
+            SizedBox(width: 15),
+          ],
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -282,16 +302,6 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
             ),
         ],
       ),
-      floatingActionButton: selectedCategory == "plots"
-          ? FloatingActionButton.extended(
-              onPressed: () async {
-                await Navigator.pushNamed(context, '/add_plot');
-                getResponse();
-              },
-              icon: Icon(Icons.add),
-              label: Text("New Plot"),
-            )
-          : null,
     );
   }
 }
