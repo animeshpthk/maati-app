@@ -5,10 +5,12 @@ class CustomListTileForPlots extends StatelessWidget {
   final Plot plot;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final VoidCallback onVerify;
   const CustomListTileForPlots({
     required this.plot,
     required this.onDelete,
     required this.onEdit,
+    required this.onVerify,
     super.key,
   });
 
@@ -74,7 +76,7 @@ class CustomListTileForPlots extends StatelessWidget {
                     ),
                     Expanded(
                       child: IconButton.filled(
-                        onPressed: () {},
+                        onPressed: onVerify,
                         icon: Icon(
                           Icons.assignment_turned_in,
                           color: Colors.white,

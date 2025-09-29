@@ -11,7 +11,7 @@ class PlotVerification {
   final String name;
   final String notes;
   final int status;
-  final PlotVerificationStatusHistory statusHistory;
+  final List<PlotVerificationStatusHistory> statusHistory;
 
   PlotVerification({
     required this.currentStage,

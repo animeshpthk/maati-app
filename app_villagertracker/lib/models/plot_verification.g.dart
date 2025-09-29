@@ -14,9 +14,13 @@ PlotVerification _$PlotVerificationFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       notes: json['notes'] as String,
       status: (json['status'] as num).toInt(),
-      statusHistory: PlotVerificationStatusHistory.fromJson(
-        json['statusHistory'] as Map<String, dynamic>,
-      ),
+      statusHistory: (json['statusHistory'] as List<dynamic>)
+          .map(
+            (e) => PlotVerificationStatusHistory.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
     );
 
 Map<String, dynamic> _$PlotVerificationToJson(PlotVerification instance) =>

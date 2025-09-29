@@ -3,6 +3,7 @@ import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
+import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -165,6 +166,19 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                           context,
                           MaterialPageRoute(
                             builder: (context) => EditPlotScreen(plot: plot),
+                          ),
+                        );
+                        getResponse();
+                      },
+                      onVerify: () async {
+                        Plot plot = responsePlots[index];
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PlotVerificationScreen(
+                              plot: plot,
+                              userId: "user123",
+                            ),
                           ),
                         );
                         getResponse();
