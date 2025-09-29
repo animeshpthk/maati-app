@@ -14,7 +14,7 @@ class CustomListTileForPlots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
       children: [
         Card(
           elevation: 3,
@@ -56,67 +56,62 @@ class CustomListTileForPlots extends StatelessWidget {
                   "Family ID:",
                   plot.familyId?.toString() ?? "Not Assigned",
                 ),
+                SizedBox(height: 20),
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: IconButton.filled(
+                        onPressed: onDelete,
+                        icon: Icon(Icons.delete, color: Colors.white, size: 20),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: IconButton.filled(
+                        onPressed: () {},
+                        icon: Icon(
+                          Icons.assignment_turned_in,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              12,
+                            ), // squircle corners
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: IconButton.filled(
+                        onPressed: onEdit,
+                        icon: Icon(Icons.edit, color: Colors.white, size: 20),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.blueAccent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              12,
+                            ), // squircle corners
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
         ),
 
         // Delete button in the top-right corner
-        Positioned(
-          right: 25,
-          top: 25,
-          child: GestureDetector(
-            onTap: onDelete,
-            child: Container(
-              decoration: ShapeDecoration(
-                color: Colors.redAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // squircle corners
-                ),
-              ),
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.delete, color: Colors.white, size: 20),
-            ),
-          ),
-        ),
-        Positioned(
-          right: 25,
-          top: 150,
-          child: GestureDetector(
-            onTap: null,
-            child: Container(
-              decoration: ShapeDecoration(
-                color: Colors.orangeAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // squircle corners
-                ),
-              ),
-              padding: EdgeInsets.all(8),
-              child: Icon(
-                Icons.assignment_turned_in,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: 25,
-          bottom: 25,
-          child: GestureDetector(
-            onTap: onEdit,
-            child: Container(
-              decoration: ShapeDecoration(
-                color: Colors.blueAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // squircle corners
-                ),
-              ),
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.edit, color: Colors.white, size: 20),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -127,12 +122,13 @@ Widget _buildRow(String label, String value) {
     padding: const EdgeInsets.symmetric(vertical: 4.0),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          flex: 2,
+          flex: 1,
           child: Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
         ),
-        Expanded(flex: 3, child: Text(value)),
+        Expanded(flex: 7, child: Text(value, textAlign: TextAlign.right)),
       ],
     ),
   );
