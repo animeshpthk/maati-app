@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/models/user.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'api_response.g.dart';
@@ -6,9 +7,17 @@ part 'api_response.g.dart';
 class ApiResponse<T> {
   final bool error;
   final String message;
+  final String? token;
+  final User? user;
   final T? result;
 
-  ApiResponse({required this.error, required this.message, this.result});
+  ApiResponse({
+    required this.error,
+    required this.message,
+    this.token,
+    this.user,
+    this.result,
+  });
 
   factory ApiResponse.fromJson(
     Map<String, dynamic> json,

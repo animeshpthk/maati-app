@@ -1,19 +1,76 @@
 import 'package:json_annotation/json_annotation.dart';
 part 'user.g.dart';
 
+enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
+
+extension RankExtension on Rank {
+  String get displayName {
+    switch (this) {
+      case Rank.forestGuard:
+        return 'Forest Guard';
+      case Rank.rangeAssistant:
+        return 'Range Assistant';
+      case Rank.rangeOfficer:
+        return 'Range Officer';
+      case Rank.assistantDirector:
+        return 'Assistant Director';
+    }
+  }
+
+  String get outputName {
+    switch (this) {
+      case Rank.forestGuard:
+        return 'fg';
+      case Rank.rangeAssistant:
+        return 'ra';
+      case Rank.rangeOfficer:
+        return 'ro';
+      case Rank.assistantDirector:
+        return 'ad';
+    }
+  }
+
+  static Rank fromOutputName(String name) {
+    switch (name) {
+      case 'fg':
+        return Rank.forestGuard;
+      case 'ra':
+        return Rank.rangeAssistant;
+      case 'ro':
+        return Rank.rangeOfficer;
+      case 'ad':
+        return Rank.assistantDirector;
+      default:
+        throw ArgumentError('Invalid rank output name: $name');
+    }
+  }
+}
+
+Rank rankFromJson(String str) => RankExtension.fromOutputName(str);
+String rankToJson(Rank rank) => rank.outputName;
+
 @JsonSerializable()
 class User {
-  String sub;
-  String email;
-  String name;
-  String role;
-  String mobile;
+  final bool activated;
+  final bool deleted;
+  final String email;
+  final String mobile;
+  final String name;
+  @JsonKey(fromJson: rankFromJson, toJson: rankToJson)
+  final Rank role;
+  final String userId;
+  final bool verified;
+  final List<String> villageID;
 
   User({
-    required this.sub,
+    required this.activated,
+    required this.deleted,
     required this.email,
+    required this.userId,
     required this.name,
     required this.role,
+    required this.verified,
+    required this.villageID,
     required this.mobile,
   });
 

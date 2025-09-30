@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
@@ -6,6 +7,7 @@ import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:app_villagertracker/services/app_preferences.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/screens/home.dart';
@@ -23,6 +25,8 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Brightness currentbrightness = Brightness.light;
   Locale _locale = const Locale('en');
+  String _initialRoute = '/home'; // default until checked
+
   AppLogger logger = AppLogger();
   void _toggleTheme() async {
     bool dark = currentbrightness == Brightness.dark;
@@ -44,10 +48,20 @@ class _MyAppState extends State<MyApp> {
     AppPreferences.saveLocale(_locale.languageCode);
   }
 
+  Future<void> _checkAuth() async {
+    final token = await AuthStorage.instance.getAccessToken(); // your helper
+    setState(() {
+      _initialRoute = (token != null && token.isNotEmpty)
+          ? '/home'
+          : '/welcome';
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _loadPreferences();
+    _checkAuth();
   }
 
   Future<void> _loadPreferences() async {
@@ -82,23 +96,29 @@ class _MyAppState extends State<MyApp> {
       ],
       theme: getAppTheme(brightness: currentbrightness),
       routes: {
-        '/home': (context) =>
-            MyHomePage(toggleTheme: _toggleTheme, toggleLocale: _toggleLocale),
+        '/home': (context) => AuthGuard(
+          child: MyHomePage(
+            toggleTheme: _toggleTheme,
+            toggleLocale: _toggleLocale,
+          ),
+        ),
         '/login': (context) => const LoginScreen(),
         '/welcome': (context) => WelcomeScreen(
           toggleTheme: _toggleTheme,
           toggleLocale: _toggleLocale,
         ),
-        '/meetings': (context) => MeetingScreen(heldBy: "officer123"),
-        '/add_meeting': (context) =>
-            AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
+        '/meetings': (context) =>
+            AuthGuard(child: MeetingScreen(heldBy: "officer123")),
+        '/add_meeting': (context) => AuthGuard(
+          child: AddMeetingScreen(villageId: "VILL001", heldBy: "officer123"),
+        ),
         '/community_facilities': (context) =>
             CommunityFacilitiesScreen(villageId: "VILL001"),
         '/add_plot': (context) => AddPlotScreen(villageId: "VILL001"),
         '/families': (context) => FamilyScreen(villageId: "V001"),
       },
 
-      initialRoute: '/welcome',
+      initialRoute: _initialRoute,
     );
   }
 }

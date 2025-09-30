@@ -2,11 +2,13 @@ import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
@@ -16,6 +18,10 @@ part 'api.g.dart';
 @RestApi(baseUrl: 'https://villagerelocation.onrender.com/')
 abstract class ApiClient {
   factory ApiClient(Dio dio, {String? baseUrl}) = _ApiClient;
+
+  // NOTE: Authentication
+  @POST('/login')
+  Future<ApiResponse<User>> login(@Body() LoginRequest authparams);
 
   // NOTE: Meetings
 

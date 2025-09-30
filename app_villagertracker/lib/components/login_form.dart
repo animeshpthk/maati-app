@@ -1,35 +1,12 @@
+import 'dart:convert';
+
+import 'package:app_villagertracker/models/login.dart';
+import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
-
-enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
-
-extension RankExtension on Rank {
-  String get displayName {
-    switch (this) {
-      case Rank.forestGuard:
-        return 'Forest Guard';
-      case Rank.rangeAssistant:
-        return 'Range Assistant';
-      case Rank.rangeOfficer:
-        return 'Range Officer';
-      case Rank.assistantDirector:
-        return 'Assistant Director';
-    }
-  }
-
-  String get outputName {
-    switch (this) {
-      case Rank.forestGuard:
-        return 'fg';
-      case Rank.rangeAssistant:
-        return 'ra';
-      case Rank.rangeOfficer:
-        return 'ro';
-      case Rank.assistantDirector:
-        return 'ad';
-    }
-  }
-}
 
 class FormWidget extends StatefulWidget {
   const FormWidget({super.key});
@@ -40,7 +17,43 @@ class FormWidget extends StatefulWidget {
 
 class _FormWidgetState extends State<FormWidget> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  AppLogger logger = AppLogger();
   bool _obscureText = true;
+  Rank _selectedRole = Rank.forestGuard;
+  String _mobilenumber = "";
+  String _officerId = "";
+  String _password = "";
+
+  void onSubmit() async {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      final LoginRequest loginreq = LoginRequest(
+        role: _selectedRole,
+        mobile_number: _mobilenumber,
+        password: _password,
+        emp_id: _officerId,
+      );
+      logger.i(loginreq.toJson());
+      await SingletonApiClient.apiClient
+          .login(loginreq)
+          .then((response) {
+            AuthStorage.instance.setAccessToken(response.token!);
+            AuthStorage.instance.setUser(response.user!);
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text("Successful Login")));
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                '/home',
+                (Route<dynamic> route) => false,
+              );
+            }
+          })
+          .catchError((error) {
+            logger.e(error: error, error is DioException ? error.error : error);
+          });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,69 +74,109 @@ class _FormWidgetState extends State<FormWidget> {
 
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: height),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownMenuFormField(
-                dropdownMenuEntries: dropdownMenuEntries,
-                label: const Text("Select Role"),
-                expandedInsets: EdgeInsets.zero,
-              ),
-              SizedBox(height: mediumGap),
-
-              TextFormField(
-                decoration: const InputDecoration(
-                  hintText: "Enter your mobile number",
-                  border: OutlineInputBorder(),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownMenuFormField(
+                  dropdownMenuEntries: dropdownMenuEntries,
+                  initialSelection: _selectedRole,
+                  label: const Text("Select Role"),
+                  expandedInsets: EdgeInsets.zero,
+                  validator: (value) {
+                    if (value == null) return "Required";
+                    return null;
+                  },
+                  onSelected: (value) {
+                    setState(() {
+                      _selectedRole = value ?? Rank.forestGuard;
+                    });
+                  },
                 ),
-                keyboardType: TextInputType.phone,
-              ),
-              SizedBox(height: smallGap),
+                SizedBox(height: mediumGap),
 
-              TextFormField(
-                decoration: const InputDecoration(
-                  hintText: "Enter your Officer ID",
-                  border: OutlineInputBorder(),
+                TextFormField(
+                  decoration: const InputDecoration(
+                    hintText: "Enter your mobile number",
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.phone,
+                  onSaved: (value) {
+                    setState(() {
+                      _mobilenumber = value!;
+                    });
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Required";
+                    } else if (value.length != 10) {
+                      return "Enter 10-digit Mobile Number";
+                    } else {
+                      return null;
+                    }
+                  },
                 ),
-              ),
-              SizedBox(height: smallGap),
+                SizedBox(height: smallGap),
 
-              TextFormField(
-                decoration: InputDecoration(
-                  hintText: "Enter your password",
-                  border: OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureText ? Icons.visibility_off : Icons.visibility,
+                TextFormField(
+                  decoration: const InputDecoration(
+                    hintText: "Enter your Officer ID",
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) return "Required";
+                    return null;
+                  },
+                  onSaved: (value) {
+                    setState(() {
+                      _officerId = value!;
+                    });
+                  },
+                ),
+                SizedBox(height: smallGap),
+
+                TextFormField(
+                  decoration: InputDecoration(
+                    hintText: "Enter your password",
+                    border: OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscureText ? Icons.visibility_off : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                        AppLogger logger = AppLogger();
+                        logger.i(_obscureText);
+                      },
                     ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureText = !_obscureText;
-                      });
-                      AppLogger logger = AppLogger();
-                      logger.i(_obscureText);
-                    },
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) return "Required";
+                    return null;
+                  },
+                  onSaved: (value) {
+                    setState(() {
+                      _password = value!;
+                    });
+                  },
+                  obscureText: _obscureText,
+                  keyboardType: TextInputType.visiblePassword,
+                ),
+                SizedBox(height: largeGap),
+
+                Hero(
+                  tag: "loginButton",
+                  child: ElevatedButton(
+                    onPressed: onSubmit,
+                    child: const Text("Login"),
                   ),
                 ),
-                obscureText: _obscureText,
-                keyboardType: TextInputType.visiblePassword,
-              ),
-              SizedBox(height: largeGap),
-
-              Hero(
-                tag: "loginButton",
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/home',
-                      (Route<dynamic> route) => false,
-                    );
-                  },
-                  child: const Text("Login"),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
