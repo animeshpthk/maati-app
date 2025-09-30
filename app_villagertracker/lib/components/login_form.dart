@@ -16,6 +16,19 @@ extension RankExtension on Rank {
         return 'Assistant Director';
     }
   }
+
+  String get outputName {
+    switch (this) {
+      case Rank.forestGuard:
+        return 'fg';
+      case Rank.rangeAssistant:
+        return 'ra';
+      case Rank.rangeOfficer:
+        return 'ro';
+      case Rank.assistantDirector:
+        return 'ad';
+    }
+  }
 }
 
 class FormWidget extends StatefulWidget {
