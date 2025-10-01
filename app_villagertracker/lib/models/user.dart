@@ -30,6 +30,19 @@ extension RankExtension on Rank {
     }
   }
 
+  int get status {
+    switch (this) {
+      case Rank.forestGuard:
+        return 1;
+      case Rank.rangeAssistant:
+        return 2;
+      case Rank.rangeOfficer:
+        return 3;
+      case Rank.assistantDirector:
+        return 4;
+    }
+  }
+
   static Rank fromOutputName(String name) {
     switch (name) {
       case 'fg':

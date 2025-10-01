@@ -8,7 +8,6 @@ import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
-import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
@@ -20,8 +19,17 @@ abstract class ApiClient {
   factory ApiClient(Dio dio, {String? baseUrl}) = _ApiClient;
 
   // NOTE: Authentication
+
+  @POST('/register')
+  Future register(@Body() LoginRequest authparams);
+
   @POST('/login')
-  Future<ApiResponse<User>> login(@Body() LoginRequest authparams);
+  Future<ApiResponse> login(@Body() LoginRequest authparams);
+
+  @POST('/refresh')
+  Future<ApiResponse> refresh();
+
+  // WARN: implement otp mechanisms when server is ready
 
   // NOTE: Meetings
 
@@ -171,7 +179,11 @@ class SingletonApiClient {
   // A private constructor.
   SingletonApiClient._internal()
     : _apiClient = ApiClient(
-        Dio()..interceptors.add(ErrorHandlerInterceptor()),
+        Dio()
+          ..interceptors.addAll([
+            TokenInterceptor(excluding: ['/login', '/register']),
+            ErrorHandlerInterceptor(),
+          ]),
       );
 
   // Factory constructor to return the instance.

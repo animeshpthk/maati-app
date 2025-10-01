@@ -3,8 +3,12 @@ import 'dart:convert';
 
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class ProfileDrawer extends StatefulWidget {
@@ -18,6 +22,7 @@ class ProfileDrawer extends StatefulWidget {
 }
 
 class _ProfileDrawerState extends State<ProfileDrawer> {
+  AppLogger logger = AppLogger();
   Widget _buildDetail(BuildContext context, String label, String value) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -162,24 +167,48 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/welcome',
-                  (route) => false,
-                );
-                Navigator.pushNamed(context, '/login');
+              onPressed: () async {
+                await SingletonApiClient.apiClient
+                    .refresh()
+                    .then((response) async {
+                      if (response.token != null &&
+                          response.token!.isNotEmpty) {
+                        await AuthStorage.instance.setAccessToken(
+                          response.token!,
+                        );
+                        await AuthStorage.instance.setUser(response.user!);
+                        if (context.mounted) {
+                          context.pushReplacement(
+                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                          );
+                        }
+                      }
+                    })
+                    .catchError((error) {
+                      if (error is DioException &&
+                          (error.response!.statusCode == 401 ||
+                              error.response!.statusCode == 403)) {
+                        AuthStorage.instance.clearAll();
+                      } else if (error is DioException) {
+                        logger.e(error: error, error.error);
+                      } else {
+                        logger.e(error, error: error);
+                      }
+                      if (context.mounted) {
+                        context.pushReplacement("/home");
+                      }
+                    });
               },
               child: const Text("Re-Authenticate Employee"),
             ),
             const SizedBox(height: 10),
             ElevatedButton(
               onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/welcome',
-                  (route) => false,
-                );
+                AuthStorage.instance.clearAll();
+                context.go('/welcome');
+                Future.microtask(() {
+                  if (context.mounted) context.push('/welcome/login');
+                });
               },
               child: const Text("Logout"),
             ),

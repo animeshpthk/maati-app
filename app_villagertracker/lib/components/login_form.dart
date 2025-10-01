@@ -5,9 +5,11 @@ import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:go_router/go_router.dart';
 
 class FormWidget extends StatefulWidget {
-  const FormWidget({super.key});
+  final Function(bool) isLoading;
+  const FormWidget({super.key, required this.isLoading});
 
   @override
   State<FormWidget> createState() => _FormWidgetState();
@@ -24,6 +26,7 @@ class _FormWidgetState extends State<FormWidget> {
 
   void onSubmit() async {
     if (_formKey.currentState!.validate()) {
+      widget.isLoading(true);
       _formKey.currentState!.save();
       final LoginRequest loginreq = LoginRequest(
         role: _selectedRole,
@@ -31,23 +34,21 @@ class _FormWidgetState extends State<FormWidget> {
         password: _password,
         emp_id: _officerId,
       );
-      logger.i(loginreq.toJson());
       await SingletonApiClient.apiClient
           .login(loginreq)
           .then((response) {
             AuthStorage.instance.setAccessToken(response.token!);
             AuthStorage.instance.setUser(response.user!);
             if (mounted) {
+              widget.isLoading(false);
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text("Successful Login")));
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                '/home',
-                (Route<dynamic> route) => false,
-              );
+              context.go('/home');
             }
           })
           .catchError((error) {
+            widget.isLoading(false);
             logger.e(error: error, error is DioException ? error.error : error);
           });
     }

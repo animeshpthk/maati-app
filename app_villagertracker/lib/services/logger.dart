@@ -12,7 +12,7 @@ class AppLogger {
           colors: true,
           lineLength: 120,
         ),
-        level: kReleaseMode ? Level.nothing : Level.debug,
+        level: kReleaseMode ? Level.off : Level.debug,
       );
 
   void d(dynamic message) => _logger.d(message);
