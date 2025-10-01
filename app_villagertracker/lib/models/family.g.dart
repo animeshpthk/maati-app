@@ -84,3 +84,41 @@ Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
   'currentOptionSubStage': instance.currentOptionSubStage,
   'relocationOption': instance.relocationOption,
 };
+
+UpdateDelete _$UpdateDeleteFromJson(Map<String, dynamic> json) => UpdateDelete(
+  name: json['name'] as String?,
+  age: json['age'] as String?,
+  gender: json['gender'] as String?,
+  type: json['type'] as String,
+  userId: json['userId'] as String,
+  familyId: json['familyId'] as String,
+  updateId: json['updateId'] as String,
+);
+
+Map<String, dynamic> _$UpdateDeleteToJson(UpdateDelete instance) =>
+    <String, dynamic>{
+      'type': instance.type,
+      'name': ?instance.name,
+      'age': ?instance.age,
+      'gender': ?instance.gender,
+      'userId': instance.userId,
+      'familyId': instance.familyId,
+      'updateId': instance.updateId,
+    };
+
+UpdateUpdate _$UpdateUpdateFromJson(Map<String, dynamic> json) => UpdateUpdate(
+  name: json['name'] as String?,
+  userId: json['userId'] as String,
+  docs: (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  notes: json['notes'] as String?,
+  nameUpdate: json['nameUpdate'] as String?,
+);
+
+Map<String, dynamic> _$UpdateUpdateToJson(UpdateUpdate instance) =>
+    <String, dynamic>{
+      'name': ?instance.name,
+      'docs': ?instance.docs,
+      'userId': instance.userId,
+      'notes': ?instance.notes,
+      'nameUpdate': ?instance.nameUpdate,
+    };

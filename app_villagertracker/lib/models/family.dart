@@ -123,3 +123,51 @@ class Member {
 
   Map<String, dynamic> toJson() => _$MemberToJson(this);
 }
+
+@JsonSerializable(includeIfNull: false)
+class UpdateDelete {
+  final String type;
+  final String? name;
+  final String? age;
+  final String? gender;
+  final String userId;
+  final String familyId;
+  final String updateId;
+
+  UpdateDelete({
+    this.name,
+    this.age,
+    this.gender,
+    required this.type,
+    required this.userId,
+    required this.familyId,
+    required this.updateId,
+  });
+
+  factory UpdateDelete.fromJson(Map<String, dynamic> json) =>
+      _$UpdateDeleteFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UpdateDeleteToJson(this);
+}
+
+@JsonSerializable(includeIfNull: false)
+class UpdateUpdate {
+  final String? name;
+  final List<String>? docs;
+  final String userId;
+  final String? notes;
+  final String? nameUpdate;
+
+  UpdateUpdate({
+    this.name,
+    required this.userId,
+    this.docs,
+    this.notes,
+    this.nameUpdate,
+  });
+
+  factory UpdateUpdate.fromJson(Map<String, dynamic> json) =>
+      _$UpdateUpdateFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UpdateUpdateToJson(this);
+}

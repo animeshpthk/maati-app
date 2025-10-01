@@ -142,6 +142,23 @@ abstract class ApiClient {
   Future<ApiResponse<dynamic>> verifyMemberUpdate(
     @Body() MemberUpdateVerifyPayload verification,
   );
+
+  @DELETE('/updates/delete')
+  Future<ApiResponse<dynamic>> deleteFamilyorMemberUpdate(
+    @Body() UpdateDelete deletedbody,
+  );
+  @PUT('/family_updates/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updateFamilyUpdate(
+    @Path('id1') String familyId,
+    @Path('id2') String updateId,
+    @Body() UpdateUpdate updatedbody,
+  );
+  @PUT('/member_updates/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updateMemberUpdate(
+    @Path('id1') String familyId,
+    @Path('id2') String updateId,
+    @Body() UpdateUpdate updatedbody,
+  );
 }
 
 class SingletonApiClient {
