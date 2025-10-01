@@ -1,6 +1,7 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
+import 'package:app_villagertracker/screens/verify_member_updates.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
@@ -38,6 +39,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
         .getFamily(widget.family.familyId)
         .then(
           (family) => setState(() {
+            logger.i(family.toJson((member) => member.toJson()));
             fullFamily = family.result!;
             isLoading = false;
             isError = false;
@@ -45,14 +47,14 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
         )
         .catchError((error) {
           if (error is DioException) {
-            logger.e(error.error);
+            logger.e(error.error, error: error);
             if (mounted) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(error.error.toString())));
             }
           } else {
-            logger.e(error);
+            logger.e(error, error: error);
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text("Unexpected Error: $error")),
@@ -134,6 +136,19 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                                   children: [
                                     CustomListTileForMembers(
                                       member: member,
+                                      onVerify: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                VerifyMemberUpdateScreen(
+                                                  familyId: fullFamily.familyId,
+                                                  member: member,
+                                                  userId: "user123",
+                                                ),
+                                          ),
+                                        );
+                                      },
                                       onEdit: () {
                                         widget.onMemberEdit(
                                           member,

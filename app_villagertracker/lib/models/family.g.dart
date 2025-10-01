@@ -24,24 +24,22 @@ Map<String, dynamic> _$FamilySmallToJson(FamilySmall instance) =>
 Family _$FamilyFromJson(Map<String, dynamic> json) => Family(
   familyId: json['familyId'] as String,
   villageId: json['villageId'] as String,
-  lat: (json['lat'] as num).toDouble(),
-  long: (json['long'] as num).toDouble(),
+  lat: _toDouble(json['lat']),
+  long: _toDouble(json['long']),
   mukhiyaName: json['mukhiyaName'] as String,
   mukhiyaPhoto: json['mukhiyaPhoto'] as String,
   mukhiyaAge: json['mukhiyaAge'] as String,
   mukhiyaHealth: json['mukhiyaHealth'] as String,
   relocationOption: Family._toString(json['relocationOption']),
-  currentOptionStage: (json['currentOptionStage'] as num).toInt(),
-  currentOptionSubStage: (json['currentOptionSubStage'] as num).toInt(),
+  currentStage: json['currentStage'] as String,
+  currentOptionStage: _toInt(json['currentOptionStage']),
+  currentOptionSubStage: _toInt(json['currentOptionSubStage']),
   members: (json['members'] as List<dynamic>)
       .map((e) => Member.fromJson(e as Map<String, dynamic>))
       .toList(),
   plots: (json['plots'] as List<dynamic>).map((e) => e as String).toList(),
   docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
   photos: (json['photos'] as List<dynamic>).map((e) => e as String).toList(),
-  updates: (json['updates'] as List<dynamic>)
-      .map((e) => e as Map<String, dynamic>)
-      .toList(),
 );
 
 Map<String, dynamic> _$FamilyToJson(Family instance) => <String, dynamic>{
@@ -54,13 +52,13 @@ Map<String, dynamic> _$FamilyToJson(Family instance) => <String, dynamic>{
   'mukhiyaAge': instance.mukhiyaAge,
   'mukhiyaHealth': instance.mukhiyaHealth,
   'relocationOption': Family._fromString(instance.relocationOption),
+  'currentStage': instance.currentStage,
   'currentOptionStage': instance.currentOptionStage,
   'currentOptionSubStage': instance.currentOptionSubStage,
   'members': instance.members,
   'plots': instance.plots,
   'docs': instance.docs,
   'photos': instance.photos,
-  'updates': instance.updates,
 };
 
 Member _$MemberFromJson(Map<String, dynamic> json) => Member(
@@ -69,12 +67,10 @@ Member _$MemberFromJson(Map<String, dynamic> json) => Member(
   gender: json['gender'] as String,
   healthStatus: json['healthStatus'] as String,
   photo: json['photo'] as String,
-  currentOptionStage: (json['currentOptionStage'] as num).toInt(),
-  currentOptionSubStage: (json['currentOptionSubStage'] as num).toInt(),
+  currentStage: json['currentStage'] as String,
+  currentOptionStage: _toInt(json['currentOptionStage']),
+  currentOptionSubStage: _toInt(json['currentOptionSubStage']),
   relocationOption: json['relocationOption'] as String,
-  updates: (json['updates'] as List<dynamic>)
-      .map((e) => e as Map<String, dynamic>)
-      .toList(),
 );
 
 Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
@@ -83,8 +79,8 @@ Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
   'gender': instance.gender,
   'healthStatus': instance.healthStatus,
   'photo': instance.photo,
+  'currentStage': instance.currentStage,
   'currentOptionStage': instance.currentOptionStage,
   'currentOptionSubStage': instance.currentOptionSubStage,
   'relocationOption': instance.relocationOption,
-  'updates': instance.updates,
 };

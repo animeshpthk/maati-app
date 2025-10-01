@@ -116,7 +116,7 @@ abstract class ApiClient {
     @Path('id') String familyId,
   );
   @GET('/updates/{id}')
-  Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getMemberUpdates(
+  Future<ApiResponse<ResultWithCount<MemberUpdate>>> getMemberUpdates(
     @Path('id') String familyId,
     @Query('name') String name,
     @Query('age') String age,

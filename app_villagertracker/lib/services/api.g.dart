@@ -704,7 +704,7 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getMemberUpdates(
+  Future<ApiResponse<ResultWithCount<MemberUpdate>>> getMemberUpdates(
     String familyId,
     String name,
     String age,
@@ -720,7 +720,7 @@ class _ApiClient implements ApiClient {
     };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<ResultWithCount<FamilyUpdate>>>(
+    final _options = _setStreamType<ApiResponse<ResultWithCount<MemberUpdate>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -731,13 +731,13 @@ class _ApiClient implements ApiClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<ResultWithCount<FamilyUpdate>> _value;
+    late ApiResponse<ResultWithCount<MemberUpdate>> _value;
     try {
-      _value = ApiResponse<ResultWithCount<FamilyUpdate>>.fromJson(
+      _value = ApiResponse<ResultWithCount<MemberUpdate>>.fromJson(
         _result.data!,
-        (json) => ResultWithCount<FamilyUpdate>.fromJson(
+        (json) => ResultWithCount<MemberUpdate>.fromJson(
           json as Map<String, dynamic>,
-          (json) => FamilyUpdate.fromJson(json as Map<String, dynamic>),
+          (json) => MemberUpdate.fromJson(json as Map<String, dynamic>),
         ),
       );
     } on Object catch (e, s) {
