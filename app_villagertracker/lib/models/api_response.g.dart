@@ -12,6 +12,10 @@ ApiResponse<T> _$ApiResponseFromJson<T>(
 ) => ApiResponse<T>(
   error: json['error'] as bool,
   message: json['message'] as String,
+  token: json['token'] as String?,
+  user: json['user'] == null
+      ? null
+      : User.fromJson(json['user'] as Map<String, dynamic>),
   result: _$nullableGenericFromJson(json['result'], fromJsonT),
 );
 
@@ -21,6 +25,8 @@ Map<String, dynamic> _$ApiResponseToJson<T>(
 ) => <String, dynamic>{
   'error': instance.error,
   'message': instance.message,
+  'token': instance.token,
+  'user': instance.user,
   'result': _$nullableGenericToJson(instance.result, toJsonT),
 };
 

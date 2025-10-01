@@ -1,3 +1,5 @@
+import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 
 class ErrorHandlerInterceptor extends Interceptor {
@@ -52,5 +54,30 @@ class ErrorHandlerInterceptor extends Interceptor {
         error: errorMessage,
       ),
     );
+  }
+}
+
+class TokenInterceptor extends Interceptor {
+  final List<String> excluding;
+
+  TokenInterceptor({required this.excluding});
+
+  @override
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    try {
+      if (!excluding.contains(options.path)) {
+        final token = await AuthStorage.instance.getAccessToken();
+        if (token != null && token.isNotEmpty) {
+          options.headers["Authorization"] = "Bearer $token";
+        }
+      }
+    } catch (e) {
+      final AppLogger logger = AppLogger();
+      logger.e("Tokens Error: $e", error: e);
+    }
+    handler.next(options);
   }
 }

@@ -2,6 +2,7 @@ import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
@@ -16,6 +17,19 @@ part 'api.g.dart';
 @RestApi(baseUrl: 'https://villagerelocation.onrender.com/')
 abstract class ApiClient {
   factory ApiClient(Dio dio, {String? baseUrl}) = _ApiClient;
+
+  // NOTE: Authentication
+
+  @POST('/register')
+  Future register(@Body() LoginRequest authparams);
+
+  @POST('/login')
+  Future<ApiResponse> login(@Body() LoginRequest authparams);
+
+  @POST('/refresh')
+  Future<ApiResponse> refresh();
+
+  // WARN: implement otp mechanisms when server is ready
 
   // NOTE: Meetings
 
@@ -110,7 +124,7 @@ abstract class ApiClient {
     @Path('id') String familyId,
   );
   @GET('/updates/{id}')
-  Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getMemberUpdates(
+  Future<ApiResponse<ResultWithCount<MemberUpdate>>> getMemberUpdates(
     @Path('id') String familyId,
     @Query('name') String name,
     @Query('age') String age,
@@ -136,6 +150,23 @@ abstract class ApiClient {
   Future<ApiResponse<dynamic>> verifyMemberUpdate(
     @Body() MemberUpdateVerifyPayload verification,
   );
+
+  @DELETE('/updates/delete')
+  Future<ApiResponse<dynamic>> deleteFamilyorMemberUpdate(
+    @Body() UpdateDelete deletedbody,
+  );
+  @PUT('/family_updates/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updateFamilyUpdate(
+    @Path('id1') String familyId,
+    @Path('id2') String updateId,
+    @Body() UpdateUpdate updatedbody,
+  );
+  @PUT('/member_updates/{id1}/{id2}')
+  Future<ApiResponse<dynamic>> updateMemberUpdate(
+    @Path('id1') String familyId,
+    @Path('id2') String updateId,
+    @Body() UpdateUpdate updatedbody,
+  );
 }
 
 class SingletonApiClient {
@@ -148,7 +179,11 @@ class SingletonApiClient {
   // A private constructor.
   SingletonApiClient._internal()
     : _apiClient = ApiClient(
-        Dio()..interceptors.add(ErrorHandlerInterceptor()),
+        Dio()
+          ..interceptors.addAll([
+            TokenInterceptor(excluding: ['/login', '/register']),
+            ErrorHandlerInterceptor(),
+          ]),
       );
 
   // Factory constructor to return the instance.

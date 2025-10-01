@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 class CustomListTileForMembers extends StatelessWidget {
   final Member member;
   final VoidCallback onEdit;
+  final VoidCallback onVerify;
   const CustomListTileForMembers({
     super.key,
     required this.member,
     required this.onEdit,
+    required this.onVerify,
   });
 
   @override
@@ -32,7 +34,7 @@ class CustomListTileForMembers extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: onEdit,
+                    onPressed: onVerify,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Theme.of(
                         context,

@@ -1,0 +1,29 @@
+enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
+
+extension RankExtension on Rank {
+  String get displayName {
+    switch (this) {
+      case Rank.forestGuard:
+        return 'Forest Guard';
+      case Rank.rangeAssistant:
+        return 'Range Assistant';
+      case Rank.rangeOfficer:
+        return 'Range Officer';
+      case Rank.assistantDirector:
+        return 'Assistant Director';
+    }
+  }
+
+  String get outputName {
+    switch (this) {
+      case Rank.forestGuard:
+        return 'fg';
+      case Rank.rangeAssistant:
+        return 'ra';
+      case Rank.rangeOfficer:
+        return 'ro';
+      case Rank.assistantDirector:
+        return 'ad';
+    }
+  }
+}

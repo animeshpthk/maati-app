@@ -1,11 +1,19 @@
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 enum TileType { meetings, communityFacilities, families }
 
 class Tile extends StatelessWidget {
   final TileType typeoftile;
-  const Tile({required this.typeoftile, super.key});
+  final String villageId;
+  final String userId;
+  const Tile({
+    required this.typeoftile,
+    required this.villageId,
+    required this.userId,
+    super.key,
+  });
   @override
   Widget build(BuildContext context) {
     String title;
@@ -29,7 +37,7 @@ class Tile extends StatelessWidget {
 
     return ElevatedButton(
       onPressed: () {
-        Navigator.pushNamed(context, route);
+        context.push('$route/$villageId/$userId');
       },
       child: Text(title, style: const TextStyle(fontSize: 16)),
     );

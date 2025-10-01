@@ -1,22 +1,15 @@
-import 'package:app_villagertracker/components/home_drawer.dart';
 import 'package:app_villagertracker/components/tile.dart';
-import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class MyHomePage extends StatelessWidget {
-  final VoidCallback? toggleTheme;
-  final VoidCallback? toggleLocale;
-  const MyHomePage({this.toggleTheme, this.toggleLocale, super.key});
+  final String villageId;
+  final String userId;
+  const MyHomePage({required this.villageId, required this.userId, super.key});
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localizations = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(localizations?.home ?? "Home")),
-      drawer: ProfileDrawer(
-        toggleTheme: toggleTheme,
-        toggleLocale: toggleLocale,
-      ),
+      appBar: AppBar(title: Text(villageId)),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -24,9 +17,21 @@ class MyHomePage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 40,
           children: [
-            Tile(typeoftile: TileType.meetings),
-            Tile(typeoftile: TileType.communityFacilities),
-            Tile(typeoftile: TileType.families),
+            Tile(
+              typeoftile: TileType.meetings,
+              villageId: villageId,
+              userId: userId,
+            ),
+            Tile(
+              typeoftile: TileType.communityFacilities,
+              villageId: villageId,
+              userId: userId,
+            ),
+            Tile(
+              typeoftile: TileType.families,
+              villageId: villageId,
+              userId: userId,
+            ),
           ],
         ),
       ),

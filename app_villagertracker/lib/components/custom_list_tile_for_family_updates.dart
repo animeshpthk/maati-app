@@ -64,6 +64,16 @@ class _CustomListTileForFamilyUpdatesState
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    IconButton.filled(
+                      onPressed: _deleteConfirmation,
+                      icon: Icon(Icons.delete, color: Colors.white),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -143,6 +153,59 @@ class _CustomListTileForFamilyUpdatesState
 
         // Action buttons
       ],
+    );
+  }
+
+  void _deleteConfirmation() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Delete update"),
+          content: Text(
+            "Are you sure you want to delete update ${widget.update.name} of family ${widget.familyId}",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final deletereq = UpdateDelete(
+                  type: "family",
+                  userId: widget.userId,
+                  familyId: widget.familyId,
+                  updateId: widget.update.updateId,
+                );
+                logger.i(deletereq.toJson().toString());
+                try {
+                  final output = await SingletonApiClient.apiClient
+                      .deleteFamilyorMemberUpdate(deletereq);
+
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(output.message.toString())),
+                  );
+
+                  widget.refresh(); // call parent refresh
+                  Navigator.pop(context); // close dialog
+                } catch (error) {
+                  logger.e(error: error, error);
+                  if (!context.mounted) return; // <-- SAFETY CHECK
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text("Error: $error")));
+                } finally {}
+              },
+              child: Text("Delete"),
+            ),
+          ],
+        );
+      },
     );
   }
 

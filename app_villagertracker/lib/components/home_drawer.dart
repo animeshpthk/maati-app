@@ -1,11 +1,28 @@
-import 'package:app_villagertracker/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:convert';
 
-class ProfileDrawer extends StatelessWidget {
+import 'package:app_villagertracker/l10n/app_localizations.dart';
+import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+class ProfileDrawer extends StatefulWidget {
   final VoidCallback? toggleTheme;
   final VoidCallback? toggleLocale;
+
   const ProfileDrawer({super.key, this.toggleTheme, this.toggleLocale});
 
+  @override
+  State<ProfileDrawer> createState() => _ProfileDrawerState();
+}
+
+class _ProfileDrawerState extends State<ProfileDrawer> {
+  AppLogger logger = AppLogger();
   Widget _buildDetail(BuildContext context, String label, String value) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -31,6 +48,83 @@ class ProfileDrawer extends StatelessWidget {
     );
   }
 
+  User? user;
+  late Timer _timer;
+  Duration _remaining = Duration.zero;
+
+  DateTime? expiresAt;
+  final formatter = DateFormat('EEE, d MMM yyyy HH:mm:ss');
+
+  void _getUser() async {
+    User? tempusr = await AuthStorage.instance.getUser();
+    setState(() {
+      user = tempusr;
+    });
+  }
+
+  DateTime? getExpiryTimeFromToken(String? token) {
+    try {
+      if (token == null) return null;
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+
+      final payload = parts[1];
+      final normalized = base64Url.normalize(payload);
+      final payloadMap = json.decode(utf8.decode(base64Url.decode(normalized)));
+
+      if (payloadMap is Map<String, dynamic> && payloadMap.containsKey('exp')) {
+        // 'iat' is usually seconds since epoch
+        return DateTime.fromMillisecondsSinceEpoch(payloadMap['exp'] * 1000);
+      }
+    } catch (_) {
+      // invalid token format
+    }
+    return null;
+  }
+
+  void getIssuedAt() async {
+    final gexp = getExpiryTimeFromToken(
+      await AuthStorage.instance.getAccessToken(),
+    );
+
+    setState(() {
+      expiresAt = gexp;
+    });
+  }
+
+  void _updateRemaining(DateTime dt) {
+    final now = DateTime.now();
+    setState(() {
+      _remaining = dt.difference(now);
+      if (_remaining.isNegative) _remaining = Duration.zero; // expired
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration d) {
+    final hours = d.inHours;
+    final minutes = d.inMinutes % 60;
+    final seconds = d.inSeconds % 60;
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _getUser();
+    getIssuedAt();
+    _updateRemaining(expiresAt ?? DateTime.now());
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _updateRemaining(expiresAt ?? DateTime.now());
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -42,61 +136,95 @@ class ProfileDrawer extends StatelessWidget {
           children: [
             const SizedBox(height: 10),
 
-            _buildDetail(context, "User ID", "shrey"),
-            _buildDetail(context, "Mobile", "9415183687"),
-            _buildDetail(context, "Circle", "Raipur (रायपुर)"),
-            _buildDetail(context, "Division", "Balodabazar (बलौदाबाजार)"),
-            _buildDetail(context, "SubDivision", "Balodabazar (बलौदाबाजार)"),
-            _buildDetail(context, "Range", "Balodabazar (बलौदाबाजार)"),
-            _buildDetail(context, "Circle 1", "Rohansi (रोहांसी)"),
-            _buildDetail(context, "Beat", "Ahmedpur (अहमदपुर)"),
+            _buildDetail(context, "User Name", user?.name ?? "Loading"),
+            _buildDetail(context, "User Id", user?.userId ?? "Loading"),
+            _buildDetail(context, "Mobile", user?.mobile ?? "Loading"),
+            _buildDetail(context, "Email", user?.email ?? "Loading"),
             _buildDetail(
               context,
-              "Last Login Time",
-              "Sat, 20 Sep 2025 17:24:37 GMT",
+              "Villages",
+              user?.villageID.toString() ?? "Loading",
             ),
+            //_buildDetail(context, "Circle", "Raipur (रायपुर)"),
+            //_buildDetail(context, "Division", "Balodabazar (बलौदाबाजार)"),
+            //_buildDetail(context, "SubDivision", "Balodabazar (बलौदाबाजार)"),
+            //_buildDetail(context, "Range", "Balodabazar (बलौदाबाजार)"),
+            //_buildDetail(context, "Circle 1", "Rohansi (रोहांसी)"),
+            //_buildDetail(context, "Beat", "Ahmedpur (अहमदपुर)"),
             _buildDetail(context, "Last Login IP", "1.6.29.197"),
-            _buildDetail(context, "Last Login Device", "Anugrah/1.0 (Android)"),
+            _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
 
             const SizedBox(height: 12),
             Text(
-              "Session expires in: 1 h 59 min 53 sec",
-              style: TextStyle(color: scheme.onSurfaceVariant),
+              _remaining > Duration.zero
+                  ? 'Session expires in: ${_formatDuration(_remaining)}'
+                  : 'Session expired',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
 
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/welcome',
-                  (route) => false,
-                );
-                Navigator.pushNamed(context, '/login');
+              onPressed: () async {
+                await SingletonApiClient.apiClient
+                    .refresh()
+                    .then((response) async {
+                      if (response.token != null &&
+                          response.token!.isNotEmpty) {
+                        await AuthStorage.instance.setAccessToken(
+                          response.token!,
+                        );
+                        await AuthStorage.instance.setUser(response.user!);
+                        if (context.mounted) {
+                          context.pushReplacement(
+                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                          );
+                        }
+                      }
+                    })
+                    .catchError((error) {
+                      if (error is DioException &&
+                          (error.response!.statusCode == 401 ||
+                              error.response!.statusCode == 403)) {
+                        AuthStorage.instance.clearAll();
+                      } else if (error is DioException) {
+                        logger.e(error: error, error.error);
+                      } else {
+                        logger.e(error, error: error);
+                      }
+                      if (context.mounted) {
+                        context.pushReplacement("/home");
+                      }
+                    });
               },
               child: const Text("Re-Authenticate Employee"),
             ),
             const SizedBox(height: 10),
             ElevatedButton(
               onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/welcome',
-                  (route) => false,
-                );
+                AuthStorage.instance.clearAll();
+                context.go('/welcome');
+                Future.microtask(() {
+                  if (context.mounted) context.push('/welcome/login');
+                });
               },
               child: const Text("Logout"),
             ),
             const SizedBox(height: 10),
 
             ElevatedButton(
-              onPressed: toggleTheme,
+              onPressed: widget.toggleTheme,
               child: const Text("Change Theme"),
             ),
             const SizedBox(height: 10),
             ElevatedButton(
-              onPressed: toggleLocale,
-              child: Text(AppLocalizations.of(context)!.languageToggle),
+              onPressed: widget.toggleLocale,
+              child: Text(
+                AppLocalizations.of(context)?.languageToggle ??
+                    "Switch to English",
+              ),
             ),
           ],
         ),

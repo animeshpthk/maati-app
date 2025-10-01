@@ -1,6 +1,6 @@
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -111,7 +111,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       tag: "loginButton",
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context).pushNamed('/login');
+                          context.push('/welcome/login');
                         },
                         child: const Text("Login"),
                       ),
