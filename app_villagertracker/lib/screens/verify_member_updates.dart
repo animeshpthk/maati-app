@@ -6,6 +6,7 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class VerifyMemberUpdateScreen extends StatefulWidget {
@@ -112,7 +113,13 @@ class _VerifyMemberUpdateScreenState extends State<VerifyMemberUpdateScreen> {
         actions: [
           if (accessLevel == 1)
             ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () async {
+                await context.push(
+                  '/add_member_update/:villageId/${widget.userId}/${widget.familyId}',
+                  extra: widget.member,
+                );
+                getResponse();
+              },
               label: Text("Add"),
               icon: Icon(Icons.add),
               style: ElevatedButton.styleFrom(

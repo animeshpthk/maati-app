@@ -44,11 +44,16 @@ class _CustomListTileForFamilyUpdatesState
   @override
   Widget build(BuildContext context) {
     int _accessLevel = context.watch<AccessLevelProvider>().accessLevel;
+    Color levelColor = (_accessLevel - 1 == widget.update.status
+        ? Theme.of(context).colorScheme.primaryContainer
+        : widget.update.status == 4
+        ? Theme.of(context).colorScheme.tertiaryContainer
+        : Theme.of(context).colorScheme.secondaryContainer);
     return Column(
       children: [
         Card(
           elevation: 3,
-          color: Theme.of(context).colorScheme.tertiaryContainer,
+          color: levelColor,
           margin: const EdgeInsets.only(left: 12, right: 12, top: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

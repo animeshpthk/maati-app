@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 ThemeData getAppTheme({
   required Brightness brightness,
-  Color seedColor = Colors.lightGreenAccent,
+  Color seedColor = Colors.lightGreen,
 }) {
   final isDark = brightness == Brightness.dark;
 

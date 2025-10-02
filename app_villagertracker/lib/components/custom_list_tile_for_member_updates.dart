@@ -4,6 +4,7 @@ import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class CustomListTileForMemberUpdates extends StatefulWidget {
@@ -66,16 +67,6 @@ class _CustomListTileForMemberUpdatesState
                       "Verification Stage ${widget.update.status}",
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton.filled(
-                      onPressed: _deleteConfirmation,
-                      icon: Icon(Icons.delete, color: Colors.white),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
                       ),
                     ),
                   ],
@@ -153,7 +144,12 @@ class _CustomListTileForMemberUpdatesState
                         if (_accessLevel == 1 && widget.update.status != 4) ...[
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () {},
+                              onPressed: () {
+                                context.push(
+                                  '/update_member_update/:villageId/${widget.userId}/${widget.familyId}/${widget.fullMember.name}',
+                                  extra: widget.update,
+                                );
+                              },
                               icon: const Icon(
                                 Icons.edit,
                                 color: Colors.white,
