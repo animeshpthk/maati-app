@@ -1,6 +1,8 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
+import 'package:app_villagertracker/components/custom_stages_tile.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
@@ -32,25 +34,37 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
   void _getFamily() async {
     await SingletonApiClient.apiClient
         .getFamily(widget.familyId)
-        .then((response) {
-          setState(() {
-            family = response.result;
-            isLoading = false;
-            isError = family == null;
-          });
-          if (isError) {
+        .then((response) async {
+          final fetchedFamily = response.result;
+
+          // If null, mark as error
+          if (fetchedFamily == null) {
+            setState(() {
+              isLoading = false;
+              isError = true;
+            });
             if (mounted) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text("Invalid Family ID")));
             }
+            return;
           }
+
+          // Now we have a non-null family, get options
+          await _getOptions(fetchedFamily);
+
+          setState(() {
+            family = fetchedFamily;
+            isLoading = false;
+            isError = false;
+          });
         })
         .catchError((error) {
           if (error is DioException) {
             logger.e(error.error, error: error);
           } else {
-            logger.e(error, error: error);
+            logger.e("Unexpected Error: ${error.runtimeType}", error: error);
           }
           setState(() {
             isLoading = false;
@@ -58,6 +72,23 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
           });
         });
   }
+
+  List<OptionStage> _optionsList = [];
+
+  Future _getOptions(Family family) async {
+    await SingletonApiClient.apiClient.getOptions().then(
+      (options) => setState(() {
+        _optionsList = options.result!.items
+            .firstWhere((op) => op.optionId == family.relocationOption)
+            .stages
+            .where((stage) => stage.deleted == false)
+            .toList();
+      }),
+    );
+  }
+
+  bool _checkCheck(Family family, OptionStage stage) =>
+      family.stagesCompleted.contains(stage.stageId);
 
   @override
   void initState() {
@@ -82,6 +113,7 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
               SizedBox(height: 50),
 
               Text("Members", style: Theme.of(context).textTheme.headlineLarge),
+              SizedBox(height: 50),
               ListView.builder(
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
@@ -99,6 +131,20 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   );
                 },
               ),
+              SizedBox(height: 50),
+
+              Text("Stages", style: Theme.of(context).textTheme.headlineLarge),
+              SizedBox(height: 50),
+              if (_optionsList.isNotEmpty)
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: _optionsList.length,
+                  itemBuilder: (c, i) => StagesTile(
+                    isDone: _checkCheck(family!, _optionsList[i]),
+                    stage: _optionsList[i],
+                  ),
+                ),
               SizedBox(height: 50),
               ElevatedButton(
                 onPressed: () {
