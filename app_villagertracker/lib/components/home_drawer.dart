@@ -167,6 +167,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () async {
+                Navigator.of(context).pop();
                 await SingletonApiClient.apiClient
                     .refresh()
                     .then((response) async {
@@ -176,11 +177,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           response.token!,
                         );
                         await AuthStorage.instance.setUser(response.user!);
-                        if (context.mounted) {
-                          context.pushReplacement(
-                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                          );
-                        }
                       }
                     })
                     .catchError((error) {

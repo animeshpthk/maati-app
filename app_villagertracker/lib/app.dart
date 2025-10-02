@@ -1,6 +1,7 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
@@ -13,6 +14,7 @@ import 'package:app_villagertracker/screens/home.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
+import 'package:app_villagertracker/screens/update_family_update.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
 import 'package:app_villagertracker/screens/verify_member_updates.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
@@ -203,6 +205,25 @@ class _MyAppState extends State<MyApp> {
               familyId: state.pathParameters['familyId']!,
               userId: state.pathParameters['userId']!,
               member: state.extra as Member,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/update_family_update/:villageId/:userId/:familyId',
+          builder: (c, s) => AuthGuard(
+            child: UpdateFamilyUpdateScreen(
+              userId: s.pathParameters['userId']!,
+              update: s.extra as FamilyUpdate,
+              familyId: s.pathParameters['familyId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/add_family_update/:villageId/:userId/:familyId',
+          builder: (c, s) => AuthGuard(
+            child: EditFamilyScreen(
+              userId: s.pathParameters['userId']!,
+              family: s.extra as Family,
             ),
           ),
         ),

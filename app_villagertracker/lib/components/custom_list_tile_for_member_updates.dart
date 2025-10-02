@@ -1,8 +1,10 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CustomListTileForMemberUpdates extends StatefulWidget {
   final Member fullMember;
@@ -41,6 +43,7 @@ class _CustomListTileForMemberUpdatesState
 
   @override
   Widget build(BuildContext context) {
+    int _accessLevel = context.watch<AccessLevelProvider>().accessLevel;
     return Column(
       children: [
         Card(
@@ -89,6 +92,7 @@ class _CustomListTileForMemberUpdatesState
                       : widget.update.docs.toString(),
                 ),
                 _buildRow("Update Choice Stage:", widget.update.currentStage),
+                _buildRow("Update Notes:", widget.update.notes ?? "None"),
                 const SizedBox(height: 12),
 
                 Padding(
@@ -98,51 +102,93 @@ class _CustomListTileForMemberUpdatesState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              _verifyAlertBox(true);
-                            },
-                            icon: const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.lightGreen,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        if (widget.update.status == 4) SizedBox.shrink(),
+                        if (_accessLevel - 1 == widget.update.status) ...[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                _verifyAlertBox(true);
+                              },
+                              icon: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              label: const Text(
+                                "Approve",
+                                style: TextStyle(color: Colors.white),
                               ),
                             ),
-                            label: const Text(
-                              "Approve",
-                              style: TextStyle(color: Colors.white),
-                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              _verifyAlertBox(false);
-                            }, //widget.onEdit,
-                            icon: const Icon(
-                              Icons.clear,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.redAccent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                _verifyAlertBox(false);
+                              }, //widget.onEdit,
+                              icon: const Icon(
+                                Icons.clear,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              label: const Text(
+                                "Deny",
+                                style: TextStyle(color: Colors.white),
                               ),
                             ),
-                            label: const Text(
-                              "Deny",
-                              style: TextStyle(color: Colors.white),
+                          ),
+                        ],
+                        if (_accessLevel == 1 && widget.update.status != 4) ...[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(
+                                Icons.edit,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.orange,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              label: const Text(
+                                "Edit Update",
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: _deleteConfirmation,
+                              icon: Icon(Icons.delete, color: Colors.white),
+                              label: Text(
+                                "Delete",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

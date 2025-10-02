@@ -82,6 +82,7 @@ class _CustomListTileForFamilyUpdatesState
                       : widget.update.docs.toString(),
                 ),
                 _buildRow("Update Choice Stage:", widget.update.currentStage),
+                _buildRow("Update Notes:", widget.update.notes ?? "None"),
                 const SizedBox(height: 12),
 
                 Padding(
@@ -142,7 +143,13 @@ class _CustomListTileForFamilyUpdatesState
                         if (_accessLevel == 1 && widget.update.status != 4) ...[
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () {},
+                              onPressed: () async {
+                                await context.push(
+                                  '/update_family_update/:villageId/${widget.userId}/${widget.familyId}',
+                                  extra: widget.update,
+                                );
+                                widget.refresh();
+                              },
                               icon: const Icon(
                                 Icons.edit,
                                 color: Colors.white,

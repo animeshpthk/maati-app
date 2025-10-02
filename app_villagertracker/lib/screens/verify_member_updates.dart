@@ -1,10 +1,12 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_member_updates.dart';
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:provider/provider.dart';
 
 class VerifyMemberUpdateScreen extends StatefulWidget {
   final String familyId;
@@ -47,6 +49,20 @@ class _VerifyMemberUpdateScreenState extends State<VerifyMemberUpdateScreen> {
           });
 
           value.result?.items.forEach((update) => logger.i(update.updateId));
+          response.sort((a, b) {
+            int userstat = Provider.of<AccessLevelProvider>(
+              context,
+              listen: false,
+            ).accessLevel;
+            if (a.status == b.status) return 0;
+            if (a.status == userstat - 1) return -1;
+            return 1;
+          });
+          response.sort((a, b) {
+            if (a.status == b.status) return 0;
+            if (a.status == 4) return 1;
+            return -1;
+          });
 
           if (mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -89,8 +105,33 @@ class _VerifyMemberUpdateScreenState extends State<VerifyMemberUpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
-      appBar: AppBar(title: Text("Member Updates")),
+      appBar: AppBar(
+        title: Text("Member Updates"),
+        actions: [
+          if (accessLevel == 1)
+            ElevatedButton.icon(
+              onPressed: () {},
+              label: Text("Add"),
+              icon: Icon(Icons.add),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(
+                  context,
+                ).colorScheme.onPrimaryContainer,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsetsDirectional.symmetric(
+                  vertical: 10,
+                  horizontal: 20,
+                ),
+              ),
+            ),
+          SizedBox(width: 10),
+        ],
+      ),
       body: Column(
         children: [
           if (isLoading)
