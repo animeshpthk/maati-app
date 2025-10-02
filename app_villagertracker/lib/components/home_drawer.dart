@@ -138,6 +138,11 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 
             _buildDetail(context, "User Name", user?.name ?? "Loading"),
             _buildDetail(context, "User Id", user?.userId ?? "Loading"),
+            _buildDetail(
+              context,
+              "User Rank",
+              user?.role.displayName ?? "Loading",
+            ),
             _buildDetail(context, "Mobile", user?.mobile ?? "Loading"),
             _buildDetail(context, "Email", user?.email ?? "Loading"),
             _buildDetail(
@@ -145,12 +150,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
               "Villages",
               user?.villageID.toString() ?? "Loading",
             ),
-            //_buildDetail(context, "Circle", "Raipur (रायपुर)"),
-            //_buildDetail(context, "Division", "Balodabazar (बलौदाबाजार)"),
-            //_buildDetail(context, "SubDivision", "Balodabazar (बलौदाबाजार)"),
-            //_buildDetail(context, "Range", "Balodabazar (बलौदाबाजार)"),
-            //_buildDetail(context, "Circle 1", "Rohansi (रोहांसी)"),
-            //_buildDetail(context, "Beat", "Ahmedpur (अहमदपुर)"),
             _buildDetail(context, "Last Login IP", "1.6.29.197"),
             _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
 
@@ -168,6 +167,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () async {
+                Navigator.of(context).pop();
                 await SingletonApiClient.apiClient
                     .refresh()
                     .then((response) async {
@@ -177,11 +177,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           response.token!,
                         );
                         await AuthStorage.instance.setUser(response.user!);
-                        if (context.mounted) {
-                          context.pushReplacement(
-                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                          );
-                        }
                       }
                     })
                     .catchError((error) {
@@ -195,7 +190,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         logger.e(error, error: error);
                       }
                       if (context.mounted) {
-                        context.pushReplacement("/home");
+                        context.pushReplacement(
+                          "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                        );
                       }
                     });
               },

@@ -10,7 +10,12 @@ import 'package:app_villagertracker/services/logger.dart';
 
 class MeetingScreen extends StatefulWidget {
   final String heldBy;
-  const MeetingScreen({required this.heldBy, super.key});
+  final String villageId;
+  const MeetingScreen({
+    required this.heldBy,
+    required this.villageId,
+    super.key,
+  });
 
   @override
   State<MeetingScreen> createState() => _MeetingScreenState();
@@ -31,7 +36,9 @@ class _MeetingScreenState extends State<MeetingScreen> {
     Future<ApiResponse<List<Meeting>>> request;
 
     if (selectedCategory == "village") {
-      request = SingletonApiClient.apiClient.getMeetingsByVillageId("VILL001");
+      request = SingletonApiClient.apiClient.getMeetingsByVillageId(
+        widget.villageId,
+      );
     } else {
       request = SingletonApiClient.apiClient.getMeetingsByHeldBy(widget.heldBy);
     }

@@ -1,16 +1,22 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_family_updates.dart';
+import 'package:app_villagertracker/main.dart';
+import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class VerifyFamilyUpdateScreen extends StatefulWidget {
   final String familyId;
   final String userId;
+  final Family family;
   const VerifyFamilyUpdateScreen({
     required this.familyId,
     required this.userId,
+    required this.family,
     super.key,
   });
 
@@ -39,6 +45,20 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
           });
 
           value.result?.items.forEach((update) => logger.i(update.updateId));
+          response.sort((a, b) {
+            int userstat = Provider.of<AccessLevelProvider>(
+              context,
+              listen: false,
+            ).accessLevel;
+            if (a.status == b.status) return 0;
+            if (a.status == userstat - 1) return -1;
+            return 1;
+          });
+          response.sort((a, b) {
+            if (a.status == b.status) return 0;
+            if (a.status == 4) return 1;
+            return -1;
+          });
 
           if (mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -81,8 +101,39 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
-      appBar: AppBar(title: Text("Family Updates")),
+      appBar: AppBar(
+        title: Text("Family Updates"),
+        actions: [
+          if (accessLevel == 1)
+            ElevatedButton.icon(
+              onPressed: () async {
+                await context.push(
+                  '/add_family_update/:villageId/${widget.userId}/:familyId',
+                  extra: widget.family,
+                );
+                getResponse();
+              },
+              label: Text("Add"),
+              icon: Icon(Icons.add),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(
+                  context,
+                ).colorScheme.onPrimaryContainer,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsetsDirectional.symmetric(
+                  vertical: 10,
+                  horizontal: 20,
+                ),
+              ),
+            ),
+          SizedBox(width: 10),
+        ],
+      ),
       body: Column(
         children: [
           if (isLoading)

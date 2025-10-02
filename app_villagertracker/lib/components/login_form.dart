@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -6,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class FormWidget extends StatefulWidget {
   final Function(bool) isLoading;
@@ -23,6 +25,7 @@ class _FormWidgetState extends State<FormWidget> {
   String _mobilenumber = "";
   String _officerId = "";
   String _password = "";
+  String? _serverError;
 
   void onSubmit() async {
     if (_formKey.currentState!.validate()) {
@@ -34,6 +37,9 @@ class _FormWidgetState extends State<FormWidget> {
         password: _password,
         emp_id: _officerId,
       );
+      setState(() {
+        _serverError = null;
+      });
       await SingletonApiClient.apiClient
           .login(loginreq)
           .then((response) {
@@ -44,10 +50,22 @@ class _FormWidgetState extends State<FormWidget> {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text("Successful Login")));
+              context.read<AccessLevelProvider>().setAccessLevel(
+                response.user!.role.status,
+              );
               context.go('/home');
             }
           })
           .catchError((error) {
+            if (error is DioException) {
+              setState(() {
+                _serverError = error.error.toString();
+              });
+            } else {
+              setState(() {
+                _serverError = "Unexpected Error";
+              });
+            }
             widget.isLoading(false);
             logger.e(error: error, error is DioException ? error.error : error);
           });
@@ -79,6 +97,10 @@ class _FormWidgetState extends State<FormWidget> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (_serverError != null) ...[
+                  Text(_serverError!, style: TextStyle(color: Colors.red)),
+                  SizedBox(height: 20),
+                ],
                 DropdownMenuFormField(
                   dropdownMenuEntries: dropdownMenuEntries,
                   initialSelection: _selectedRole,

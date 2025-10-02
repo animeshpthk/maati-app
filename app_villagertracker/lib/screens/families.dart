@@ -10,7 +10,12 @@ import 'package:app_villagertracker/services/logger.dart';
 
 class FamilyScreen extends StatefulWidget {
   final String villageId;
-  const FamilyScreen({required this.villageId, super.key});
+  final String userId;
+  const FamilyScreen({
+    required this.villageId,
+    required this.userId,
+    super.key,
+  });
 
   @override
   State<FamilyScreen> createState() => _FamilyScreenState();
@@ -136,36 +141,15 @@ class _FamilyScreenState extends State<FamilyScreen> {
               ),
             ),
 
-          if (!isLoading && !errorPresent)
+          if (!isLoading && !errorPresent && responseFamilys.isNotEmpty)
             Expanded(
               child: ListView.separated(
                 itemCount: responseFamilys.length,
                 itemBuilder: (BuildContext context, int index) {
                   return CustomListTileForFamilies(
+                    userId: widget.userId,
+                    villageId: widget.villageId,
                     family: responseFamilys[index],
-                    onEdit: () async {
-                      FamilySmall family = responseFamilys[index];
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              EditFamilyScreen(family: family),
-                        ),
-                      );
-                      getResponse();
-                    },
-                    onMemberEdit: (Member member, String familyId) async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EditFamilyMemberScreen(
-                            member: member,
-                            familyId: familyId,
-                          ),
-                        ),
-                      );
-                      getResponse();
-                    },
                   );
                 },
                 separatorBuilder: (BuildContext context, int index) {
@@ -173,6 +157,8 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 },
               ),
             ),
+          if (responseFamilys.isEmpty && !isLoading && !errorPresent)
+            Expanded(child: Center(child: Text("No families found."))),
         ],
       ),
     );

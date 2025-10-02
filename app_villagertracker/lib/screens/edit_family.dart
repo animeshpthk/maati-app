@@ -3,9 +3,14 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:flutter/material.dart';
 
 class EditFamilyScreen extends StatelessWidget {
-  final FamilySmall family;
+  final Family family;
+  final String userId;
 
-  const EditFamilyScreen({super.key, required this.family});
+  const EditFamilyScreen({
+    super.key,
+    required this.userId,
+    required this.family,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +18,7 @@ class EditFamilyScreen extends StatelessWidget {
       appBar: AppBar(title: const Text("Add Family Update")),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: AddFamilyUpdateForm(family: family, userId: "user123"),
+        child: AddFamilyUpdateForm(family: family, userId: userId),
       ),
     );
   }

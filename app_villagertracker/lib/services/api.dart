@@ -193,4 +193,12 @@ class SingletonApiClient {
 
   // A static getter to provide a convenient way to access the ApiClient instance.
   static ApiClient get apiClient => _instance._apiClient;
+  static Future<bool> checkTokenValid() async {
+    try {
+      final response = await _instance._apiClient.refresh();
+      return response.error == false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

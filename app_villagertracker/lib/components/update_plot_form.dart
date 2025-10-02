@@ -144,11 +144,7 @@ class _EditPlotFormState extends State<EditPlotForm> {
             },
             validator: (value) => null,
           ),
-          // Venue
-
-          // Notes
-
-          // Time (can replace with date picker)
+          SizedBox(height: 20),
           ElevatedButton(onPressed: _submitForm, child: const Text("Save")),
         ],
       ),

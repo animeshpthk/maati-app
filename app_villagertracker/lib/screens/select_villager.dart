@@ -14,12 +14,16 @@ class SelectVillgeScreen extends StatefulWidget {
 }
 
 class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
-  List<String> villageList = [];
+  List<String> villageList = ["V001"];
 
   void _getVillages() async {
     final response = await AuthStorage.instance.getUser();
     setState(() {
-      villageList = response?.villageID ?? [];
+      villageList = response?.villageID != null
+          ? (response!.villageID.contains("V001")
+                ? response.villageID
+                : [...response.villageID, "V001"])
+          : ["V001"];
     });
   }
 

@@ -49,7 +49,6 @@ class Plot {
   @JsonKey(includeIfNull: false)
   final String? familyId;
   final bool deleted;
-  final List<PlotVerification> docs;
   final List<String> stagesCompleted;
   final String plotId;
 
@@ -58,7 +57,6 @@ class Plot {
     required this.name,
     required this.villageId,
     required this.deleted,
-    required this.docs,
     required this.stagesCompleted,
     required this.plotId,
     this.familyId,

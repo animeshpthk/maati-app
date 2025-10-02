@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 class NameField extends StatelessWidget {
   final Function(String) onSaved;
-  const NameField({required this.onSaved, super.key});
+  final String? initialValue;
+  const NameField({required this.onSaved, this.initialValue, super.key});
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      initialValue: initialValue,
       decoration: InputDecoration(
         hintText: "Enter Name",
         border: OutlineInputBorder(),

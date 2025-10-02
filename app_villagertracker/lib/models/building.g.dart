@@ -43,9 +43,6 @@ Plot _$PlotFromJson(Map<String, dynamic> json) => Plot(
   name: json['name'] as String,
   villageId: json['villageId'] as String,
   deleted: json['deleted'] as bool,
-  docs: (json['docs'] as List<dynamic>)
-      .map((e) => PlotVerification.fromJson(e as Map<String, dynamic>))
-      .toList(),
   stagesCompleted: (json['stagesCompleted'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
@@ -59,7 +56,6 @@ Map<String, dynamic> _$PlotToJson(Plot instance) => <String, dynamic>{
   'villageId': instance.villageId,
   'familyId': ?instance.familyId,
   'deleted': instance.deleted,
-  'docs': instance.docs,
   'stagesCompleted': instance.stagesCompleted,
   'plotId': instance.plotId,
 };
