@@ -3,7 +3,8 @@ import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final String? reason;
+  const LoginScreen({super.key, this.reason});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -15,19 +16,16 @@ class _LoginScreenState extends State<LoginScreen> {
     return (base * (width / 400)).clamp(base * 0.8, base * 1.6);
   }
 
-  bool _snackBarShown = false;
   bool _isLoading = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final args = ModalRoute.of(context)?.settings.arguments as Map?;
-    if (!_snackBarShown && args?['reason'] == 'unauthorized') {
-      _snackBarShown = true;
+  void initState() {
+    super.initState();
+    if (widget.reason != null && widget.reason == "Unauthorized") {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text("Please sign in")));
+        ).showSnackBar(SnackBar(content: Text("Please Sign in")));
       });
     }
   }

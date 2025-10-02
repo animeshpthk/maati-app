@@ -13,7 +13,7 @@ import 'package:app_villagertracker/services/logger.dart';
 
 class AddFamilyUpdateForm extends StatefulWidget {
   final String userId;
-  final FamilySmall family;
+  final Family family;
   const AddFamilyUpdateForm({
     required this.userId,
     required this.family,

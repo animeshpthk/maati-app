@@ -1,5 +1,7 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CustomListTileForMembers extends StatelessWidget {
   final Member member;
@@ -29,45 +31,18 @@ class CustomListTileForMembers extends StatelessWidget {
             _buildRow("Member gender:", member.gender),
             _buildRow("Member choice:", member.relocationOption),
             const SizedBox(height: 20),
-
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onVerify,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.inversePrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      "Verify Updates",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
+            ElevatedButton(
+              onPressed: onEdit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onEdit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.inversePrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      "Update Member",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              child: const Text(
+                "View Member Updates",
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),

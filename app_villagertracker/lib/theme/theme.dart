@@ -134,3 +134,20 @@ ThemeData getAppTheme({
     ),
   );
 }
+
+class AppButtonStyles {
+  static final ButtonStyle cancel = ElevatedButton.styleFrom(
+    backgroundColor: Colors.grey[300],
+    foregroundColor: Colors.black,
+  );
+
+  static final ButtonStyle delete = ElevatedButton.styleFrom(
+    backgroundColor: Colors.red,
+    foregroundColor: Colors.white,
+  );
+
+  static final ButtonStyle submit = ElevatedButton.styleFrom(
+    backgroundColor: Colors.green,
+    foregroundColor: Colors.white,
+  );
+}

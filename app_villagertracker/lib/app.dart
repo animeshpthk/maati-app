@@ -1,13 +1,22 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
+import 'package:app_villagertracker/main.dart';
+import 'package:app_villagertracker/models/family.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
+import 'package:app_villagertracker/screens/edit_family.dart';
+import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/screens/families.dart';
+import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
+import 'package:app_villagertracker/screens/verify_family_updates.dart';
+import 'package:app_villagertracker/screens/verify_member_updates.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
+import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/app_preferences.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:app_villagertracker/theme/theme.dart';
@@ -16,6 +25,7 @@ import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -54,19 +64,24 @@ class _MyAppState extends State<MyApp> {
   late final GoRouter _router;
 
   Future<void> _checkAuth() async {
+    final isValidToken = await SingletonApiClient.checkTokenValid();
+    if (!isValidToken) AuthStorage.instance.clearAll();
     final token = await AuthStorage.instance.getAccessToken();
-    final initialLocation = (token != null && token.isNotEmpty)
+    final initialLocation = (token != null && token.isNotEmpty && isValidToken)
         ? '/home'
         : '/welcome';
 
     final user = await AuthStorage.instance.getUser();
+    final accessLevel = user?.role.status ?? 1;
+    if (mounted) {
+      context.read<AccessLevelProvider>().setAccessLevel(accessLevel);
+    }
     _router = GoRouter(
       initialLocation: initialLocation,
       routes: [
         GoRoute(
           path: '/home',
           pageBuilder: (context, state) => MaterialPage(
-            key: ValueKey(state.uri.toString()),
             child: AuthGuard(
               child: SelectVillgeScreen(
                 toggleTheme: _toggleTheme,
@@ -95,13 +110,17 @@ class _MyAppState extends State<MyApp> {
         ),
         GoRoute(
           path: '/welcome/login',
-          builder: (context, state) => const LoginScreen(),
+          builder: (context, state) =>
+              LoginScreen(reason: state.uri.queryParameters['reason']),
         ),
         GoRoute(
           path: '/meetings/:villageId/:userId',
           pageBuilder: (context, state) => MaterialPage(
             child: AuthGuard(
-              child: MeetingScreen(heldBy: state.pathParameters["userId"]!),
+              child: MeetingScreen(
+                heldBy: state.pathParameters["userId"]!,
+                villageId: state.pathParameters["villageId"]!,
+              ),
             ),
           ),
         ),
@@ -118,8 +137,10 @@ class _MyAppState extends State<MyApp> {
         ),
         GoRoute(
           path: '/community_facilities/:villageId/:userId',
-          builder: (context, state) => CommunityFacilitiesScreen(
-            villageId: state.pathParameters["villageId"]!,
+          builder: (context, state) => AuthGuard(
+            child: CommunityFacilitiesScreen(
+              villageId: state.pathParameters["villageId"]!,
+            ),
           ),
         ),
         GoRoute(
@@ -129,8 +150,61 @@ class _MyAppState extends State<MyApp> {
         ),
         GoRoute(
           path: '/families/:villageId/:userId',
-          builder: (context, state) =>
-              FamilyScreen(villageId: state.pathParameters["villageId"]!),
+          builder: (context, state) => AuthGuard(
+            child: FamilyScreen(
+              villageId: state.pathParameters["villageId"]!,
+              userId: state.pathParameters["userId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/families/:villageId/:userId/:familyId',
+          builder: (context, state) => AuthGuard(
+            child: FamilyDetailsScreen(
+              villageId: state.pathParameters["villageId"]!,
+              userId: state.pathParameters["userId"]!,
+              familyId: state.pathParameters["familyId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/family_update_member/:villageId/:userId/:familyId',
+          builder: (context, state) => AuthGuard(
+            child: EditFamilyMemberScreen(
+              userId: state.pathParameters["userId"]!,
+              familyId: state.pathParameters["familyId"]!,
+              member: state.extra as Member,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/family_update_family/:villageId/:userId/:familyId',
+          builder: (context, state) => AuthGuard(
+            child: EditFamilyScreen(
+              family: state.extra as Family,
+              userId: state.pathParameters['userId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/view_updates_family/:villageId/:userId/:familyId',
+          builder: (context, state) => AuthGuard(
+            child: VerifyFamilyUpdateScreen(
+              familyId: state.pathParameters['familyId']!,
+              userId: state.pathParameters['userId']!,
+              family: state.extra as Family,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/view_updates_member/:villageId/:userId/:familyId',
+          builder: (context, state) => AuthGuard(
+            child: VerifyMemberUpdateScreen(
+              familyId: state.pathParameters['familyId']!,
+              userId: state.pathParameters['userId']!,
+              member: state.extra as Member,
+            ),
+          ),
         ),
       ],
     );

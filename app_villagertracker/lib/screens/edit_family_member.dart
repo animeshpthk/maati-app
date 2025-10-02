@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 
 class EditFamilyMemberScreen extends StatelessWidget {
   final Member member;
+  final String userId;
   final String familyId;
 
   const EditFamilyMemberScreen({
     super.key,
     required this.member,
+    required this.userId,
     required this.familyId,
   });
 
@@ -20,7 +22,7 @@ class EditFamilyMemberScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: AddFamilyMemberUpdateForm(
           member: member,
-          userId: "user123",
+          userId: userId,
           familyId: familyId,
         ),
       ),

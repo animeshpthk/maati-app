@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -6,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class FormWidget extends StatefulWidget {
   final Function(bool) isLoading;
@@ -44,6 +46,9 @@ class _FormWidgetState extends State<FormWidget> {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text("Successful Login")));
+              context.read<AccessLevelProvider>().setAccessLevel(
+                response.user!.role.status,
+              );
               context.go('/home');
             }
           })

@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class AuthGuard extends StatelessWidget {
   final Widget child;
@@ -30,12 +31,8 @@ class AuthGuard extends StatelessWidget {
           // User not authenticated → redirect & show message
           Future.microtask(() {
             if (context.mounted) {
-              Navigator.of(
-                context,
-              ).pushNamedAndRemoveUntil('/welcome', (_) => false);
-              Navigator.of(
-                context,
-              ).pushNamed('/login', arguments: {'reason': 'unauthorized'});
+              context.go('/welcome');
+              context.push('/welcome/login?reason=Unauthorized');
             }
           });
 
