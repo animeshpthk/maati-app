@@ -195,7 +195,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         logger.e(error, error: error);
                       }
                       if (context.mounted) {
-                        context.pushReplacement("/home");
+                        context.pushReplacement(
+                          "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                        );
                       }
                     });
               },

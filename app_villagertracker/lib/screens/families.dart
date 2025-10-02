@@ -136,7 +136,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
               ),
             ),
 
-          if (!isLoading && !errorPresent)
+          if (!isLoading && !errorPresent && responseFamilys.isNotEmpty)
             Expanded(
               child: ListView.separated(
                 itemCount: responseFamilys.length,
@@ -173,6 +173,8 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 },
               ),
             ),
+          if (responseFamilys.isEmpty && !isLoading && !errorPresent)
+            Expanded(child: Center(child: Text("No families found."))),
         ],
       ),
     );
