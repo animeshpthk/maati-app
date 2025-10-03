@@ -63,8 +63,18 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
         .catchError((error) {
           if (error is DioException) {
             logger.e(error.error, error: error);
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+            }
           } else {
             logger.e("Unexpected Error: ${error.runtimeType}", error: error);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Unexpected Error: $error")),
+              );
+            }
           }
           setState(() {
             isLoading = false;
@@ -120,13 +130,12 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                 itemCount: family!.members.length,
                 itemBuilder: (context, index) {
                   return CustomListTileForMembers(
-                    onEdit: () {
+                    onTap: () {
                       context.push(
-                        '/view_updates_member/${widget.villageId}/${widget.userId}/${family!.familyId}',
+                        '/families/${widget.villageId}/${widget.userId}/${widget.familyId}/${family!.members[index].name}${DateTime.now().millisecondsSinceEpoch}',
                         extra: family!.members[index],
                       );
                     },
-                    onVerify: () {},
                     member: family!.members[index],
                   );
                 },
@@ -168,10 +177,12 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height,
                 ),
-                child: Icon(
-                  Icons.warning,
-                  color: Colors.white.withValues(alpha: 0.3),
-                  size: 100,
+                child: Center(
+                  child: Icon(
+                    Icons.warning,
+                    color: Colors.white.withValues(alpha: 0.3),
+                    size: 150,
+                  ),
                 ),
               ),
           ],

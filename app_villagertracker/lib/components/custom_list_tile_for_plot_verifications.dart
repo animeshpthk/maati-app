@@ -1,8 +1,10 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/screens/update_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CustomListTileForPlotVerifications extends StatefulWidget {
   final String plotId;
@@ -38,6 +40,7 @@ class _CustomListTileForPlotVerificationsState
 
   @override
   Widget build(BuildContext context) {
+    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
     return Column(
       children: [
         Card(
@@ -62,52 +65,7 @@ class _CustomListTileForPlotVerificationsState
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Row(
-                      children: [
-                        IconButton.filled(
-                          onPressed: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    UpdatePlotVerificationScreen(
-                                      plotId: widget.plotId,
-                                      userId: widget.userId,
-                                      plotv: widget.plotv,
-                                    ),
-                              ),
-                            );
-                            widget.refresh();
-                          },
-                          icon: Icon(Icons.edit),
-                          style: IconButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.tertiary,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onTertiary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        IconButton.filled(
-                          onPressed: () {
-                            _deleteAlertBox().then((_) {
-                              widget.refresh();
-                            });
-                          },
-                          icon: Icon(Icons.delete),
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.red,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
+                    Row(children: [
                       ],
                     ),
                   ],
@@ -124,60 +82,120 @@ class _CustomListTileForPlotVerificationsState
                       : widget.plotv.docs.toString(),
                 ),
                 _buildRow("Inserted By:", widget.plotv.insertedBy),
-                const SizedBox(height: 12),
 
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding:
+                      (userStatus - 1 == widget.plotv.status ||
+                          (userStatus == 1 && widget.plotv.status != 4))
+                      ? EdgeInsets.symmetric(vertical: 16)
+                      : EdgeInsets.zero,
                   child: IntrinsicHeight(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              _verifyAlertBox(true);
-                            },
-                            icon: const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        if (userStatus - 1 == widget.plotv.status) ...[
+                          const SizedBox(height: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                _verifyAlertBox(true);
+                              },
+                              icon: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              label: const Text(
+                                "Approve",
+                                style: TextStyle(color: Colors.white),
                               ),
                             ),
-                            label: const Text(
-                              "Approve",
-                              style: TextStyle(color: Colors.white),
-                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              _verifyAlertBox(false);
-                            }, //widget.onEdit,
-                            icon: const Icon(
-                              Icons.clear,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                _verifyAlertBox(false);
+                              }, //widget.onEdit,
+                              icon: const Icon(
+                                Icons.clear,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              label: const Text(
+                                "Deny",
+                                style: TextStyle(color: Colors.white),
                               ),
                             ),
-                            label: const Text(
-                              "Deny",
-                              style: TextStyle(color: Colors.white),
+                          ),
+                        ] else if (userStatus == 1 &&
+                            widget.plotv.status != 4) ...[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        UpdatePlotVerificationScreen(
+                                          plotId: widget.plotId,
+                                          userId: widget.userId,
+                                          plotv: widget.plotv,
+                                        ),
+                                  ),
+                                );
+                                widget.refresh();
+                              },
+                              icon: Icon(Icons.edit),
+                              label: Text("Edit"),
+                              style: IconButton.styleFrom(
+                                backgroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.tertiary,
+                                foregroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.onTertiary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                _deleteAlertBox().then((_) {
+                                  widget.refresh();
+                                });
+                              },
+                              icon: Icon(Icons.delete),
+                              label: Text("Delete"),
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          SizedBox.shrink(),
+                        ],
                       ],
                     ),
                   ),
