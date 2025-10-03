@@ -1,13 +1,18 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_buildings.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
+import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class CommunityFacilitiesScreen extends StatefulWidget {
   final String villageId;
@@ -21,16 +26,19 @@ class CommunityFacilitiesScreen extends StatefulWidget {
 class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   late List<Building> responseBuildings = [];
   late List<Plot> responsePlots = [];
-  String selectedCategory = 'buildings';
+  String selectedCategory = 'plots';
   bool isLoading = true;
   bool errorPresent = false;
   AppLogger logger = AppLogger();
+  User? user;
 
   Future<void> getResponse() async {
     setState(() {
       isLoading = true;
       errorPresent = false;
     });
+
+    user = await AuthStorage.instance.getUser();
 
     try {
       if (selectedCategory == "buildings") {
@@ -101,14 +109,15 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   @override
   Widget build(BuildContext context) {
     AppLocalizations? loc = AppLocalizations.of(context);
+    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
       appBar: AppBar(
         title: Text(loc?.cfacilities ?? "Community Facilities"),
         actions: [
-          if (selectedCategory == "plots") ...[
+          if (selectedCategory == "plots" && userStatus == 1) ...[
             TextButton.icon(
               onPressed: () async {
-                await Navigator.pushNamed(context, '/add_plot');
+                await context.push('/add_plot/${widget.villageId}/:userId');
                 getResponse();
               },
               icon: Icon(Icons.add),
@@ -130,14 +139,14 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
             child: SegmentedButton<String>(
               segments: const <ButtonSegment<String>>[
                 ButtonSegment<String>(
-                  value: 'buildings',
-                  label: Text('Buildings'),
-                  icon: Icon(Icons.home_work),
-                ),
-                ButtonSegment<String>(
                   value: 'plots',
                   label: Text('Plots'),
                   icon: Icon(Icons.landscape),
+                ),
+                ButtonSegment<String>(
+                  value: 'buildings',
+                  label: Text('Buildings'),
+                  icon: Icon(Icons.home_work),
                 ),
               ],
               selected: <String>{selectedCategory},
@@ -179,6 +188,13 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                     );
                   } else {
                     return CustomListTileForPlots(
+                      onTap: () async {
+                        await context.push(
+                          '/community_facilities/plot_view/${widget.villageId}/${user!.userId}',
+                          extra: responsePlots[index],
+                        );
+                        getResponse();
+                      },
                       plot: responsePlots[index],
                       onEdit: () async {
                         Plot plot = responsePlots[index];
@@ -197,7 +213,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                           MaterialPageRoute(
                             builder: (context) => PlotVerificationScreen(
                               plot: plot,
-                              userId: "user123",
+                              userId: user!.userId,
                             ),
                           ),
                         );

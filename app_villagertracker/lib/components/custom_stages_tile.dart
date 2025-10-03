@@ -1,0 +1,42 @@
+import 'package:app_villagertracker/models/options.dart';
+import 'package:flutter/material.dart';
+
+class StagesTile extends StatelessWidget {
+  final bool isDone;
+  final OptionStage stage;
+  const StagesTile({required this.isDone, required this.stage, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Color bgColor = isDone
+        ? Theme.of(context).colorScheme.primaryContainer
+        : Theme.of(context).colorScheme.surfaceContainer;
+    Color checkColor = isDone
+        ? Theme.of(context).colorScheme.surfaceTint
+        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+    IconData checkIcon = isDone ? Icons.check_circle : Icons.cancel;
+    return Padding(
+      padding: EdgeInsetsDirectional.symmetric(vertical: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {},
+        child: Ink(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadiusDirectional.circular(12),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(checkIcon, color: checkColor),
+                Expanded(child: Text(stage.name, textAlign: TextAlign.center)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

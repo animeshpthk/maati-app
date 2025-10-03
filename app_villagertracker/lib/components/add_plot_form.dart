@@ -127,7 +127,7 @@ class _AddPlotFormState extends State<AddPlotForm> {
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
-                labelText: "Choose Current Stage",
+                labelText: "Choose Building Type",
                 border: OutlineInputBorder(),
               ),
               items: buildingTypeIdList

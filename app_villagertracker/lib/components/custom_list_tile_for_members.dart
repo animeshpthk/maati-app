@@ -1,50 +1,53 @@
-import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class CustomListTileForMembers extends StatelessWidget {
   final Member member;
-  final VoidCallback onEdit;
-  final VoidCallback onVerify;
+  final VoidCallback onTap;
   const CustomListTileForMembers({
     super.key,
     required this.member,
-    required this.onEdit,
-    required this.onVerify,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 3,
-      color: Theme.of(context).colorScheme.primaryContainer,
-      margin: const EdgeInsets.only(left: 0, right: 0, top: 12, bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildRow("Member name:", member.name),
-            _buildRow("Member age:", member.age),
-            _buildRow("Member gender:", member.gender),
-            _buildRow("Member choice:", member.relocationOption),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: onEdit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                "View Member Updates",
-                style: TextStyle(color: Colors.white),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 0, right: 0, top: 12, bottom: 12),
+      child: Card(
+        elevation: 3,
+        color: Theme.of(context).colorScheme.primaryContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 20),
+                _buildRow("Member name:", member.name),
+                _buildRow("Member age:", member.age),
+                _buildRow("Member gender:", member.gender),
+                _buildRow("Member choice:", member.relocationOption),
+                const SizedBox(height: 20),
+                //ElevatedButton(
+                //  onPressed: onEdit,
+                //  style: ElevatedButton.styleFrom(
+                //    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                //    shape: RoundedRectangleBorder(
+                //      borderRadius: BorderRadius.circular(12),
+                //    ),
+                //  ),
+                //  child: const Text(
+                //    "View Member Updates",
+                //    style: TextStyle(color: Colors.white),
+                //  ),
+                //),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

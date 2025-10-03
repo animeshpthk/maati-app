@@ -66,6 +66,8 @@ class Family {
   final List<String> docs;
   final List<String> photos;
 
+  final List<String> stagesCompleted;
+
   Family({
     required this.familyId,
     required this.villageId,
@@ -83,6 +85,7 @@ class Family {
     required this.plots,
     required this.docs,
     required this.photos,
+    required this.stagesCompleted,
   });
 
   factory Family.fromJson(Map<String, dynamic> json) => _$FamilyFromJson(json);
@@ -106,6 +109,7 @@ class Member {
   @JsonKey(fromJson: _toInt)
   final int currentOptionSubStage;
   final String relocationOption;
+  final List<String> stagesCompleted;
 
   Member({
     required this.name,
@@ -117,6 +121,7 @@ class Member {
     required this.currentOptionStage,
     required this.currentOptionSubStage,
     required this.relocationOption,
+    required this.stagesCompleted,
   });
 
   factory Member.fromJson(Map<String, dynamic> json) => _$MemberFromJson(json);

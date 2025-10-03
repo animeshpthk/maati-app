@@ -1,29 +1,47 @@
-enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
+  Family? family;
+  bool isLoading = true;
+  bool isError = false;
+  final AppLogger logger = AppLogger();
 
-extension RankExtension on Rank {
-  String get displayName {
-    switch (this) {
-      case Rank.forestGuard:
-        return 'Forest Guard';
-      case Rank.rangeAssistant:
-        return 'Range Assistant';
-      case Rank.rangeOfficer:
-        return 'Range Officer';
-      case Rank.assistantDirector:
-        return 'Assistant Director';
-    }
+  void _getFamily() async {
+    await SingletonApiClient.apiClient
+        .getFamily(widget.familyId)
+        .then((response) async {
+          await _getOptions();
+          setState(() {
+            family = response.result;
+            isLoading = false;
+            isError = family == null;
+          });
+          if (isError) {
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text("Invalid Family ID")));
+            }
+          }
+        })
+        .catchError((error) {
+          if (error is DioException) {
+            logger.e(error.error, error: error);
+          } else {
+            logger.e(error, error: error);
+          }
+          setState(() {
+            isLoading = false;
+            isError = true;
+          });
+        });
   }
 
-  String get outputName {
-    switch (this) {
-      case Rank.forestGuard:
-        return 'fg';
-      case Rank.rangeAssistant:
-        return 'ra';
-      case Rank.rangeOfficer:
-        return 'ro';
-      case Rank.assistantDirector:
-        return 'ad';
-    }
+  List<OptionStage> _optionsList = [];
+
+  Future _getOptions() async {
+    await SingletonApiClient.apiClient.getOptions().then(
+      (options) => setState(() {
+        _optionsList = options.result!.items
+            .firstWhere((op) => op.name == family!.relocationOption)
+            .stages;
+      }),
+    );
   }
-}

@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/main.dart';
+import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/member_update.dart';
@@ -9,11 +10,14 @@ import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
 import 'package:app_villagertracker/screens/edit_family_member.dart';
+import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
+import 'package:app_villagertracker/screens/member_details.dart';
+import 'package:app_villagertracker/screens/plot_detail.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
 import 'package:app_villagertracker/screens/update_family_member_update.dart';
 import 'package:app_villagertracker/screens/update_family_update.dart';
@@ -148,9 +152,25 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
+          path: '/community_facilities/plot_view/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: PlotDetailsScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              plot: s.extra as Plot,
+            ),
+          ),
+        ),
+        GoRoute(
           path: '/add_plot/:villageId/:userId',
+          builder: (context, state) => AuthGuard(
+            child: AddPlotScreen(villageId: state.pathParameters["villageId"]!),
+          ),
+        ),
+        GoRoute(
+          path: '/edit_plot/:villageId/:userId',
           builder: (context, state) =>
-              AddPlotScreen(villageId: state.pathParameters["villageId"]!),
+              AuthGuard(child: EditPlotScreen(plot: state.extra as Plot)),
         ),
         GoRoute(
           path: '/families/:villageId/:userId',
@@ -168,6 +188,17 @@ class _MyAppState extends State<MyApp> {
               villageId: state.pathParameters["villageId"]!,
               userId: state.pathParameters["userId"]!,
               familyId: state.pathParameters["familyId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/families/:villageId/:userId/:familyId/:memberId',
+          builder: (context, state) => AuthGuard(
+            child: MemberDetailsScreen(
+              villageId: state.pathParameters["villageId"]!,
+              userId: state.pathParameters["userId"]!,
+              familyId: state.pathParameters["familyId"]!,
+              member: state.extra as Member,
             ),
           ),
         ),
