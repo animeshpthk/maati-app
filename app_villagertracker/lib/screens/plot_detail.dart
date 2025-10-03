@@ -127,7 +127,16 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
                 ),
               SizedBox(height: 50),
               if (userStatus == 1) ...[
-                ElevatedButton(onPressed: () {}, child: Text("Edit Plot")),
+                ElevatedButton(
+                  onPressed: () async {
+                    await context.push(
+                      '/edit_plot/${widget.villageId}/${widget.userId}',
+                      extra: widget.plot,
+                    );
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                  child: Text("Edit Plot"),
+                ),
                 SizedBox(height: 20),
               ],
               ElevatedButton(

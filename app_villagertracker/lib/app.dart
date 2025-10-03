@@ -10,6 +10,7 @@ import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
 import 'package:app_villagertracker/screens/edit_family_member.dart';
+import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/home.dart';
@@ -162,8 +163,14 @@ class _MyAppState extends State<MyApp> {
         ),
         GoRoute(
           path: '/add_plot/:villageId/:userId',
+          builder: (context, state) => AuthGuard(
+            child: AddPlotScreen(villageId: state.pathParameters["villageId"]!),
+          ),
+        ),
+        GoRoute(
+          path: '/edit_plot/:villageId/:userId',
           builder: (context, state) =>
-              AddPlotScreen(villageId: state.pathParameters["villageId"]!),
+              AuthGuard(child: EditPlotScreen(plot: state.extra as Plot)),
         ),
         GoRoute(
           path: '/families/:villageId/:userId',
