@@ -3,6 +3,7 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -128,12 +129,7 @@ class _CustomListTileForMemberUpdatesState
                                 color: Colors.white,
                                 size: 20,
                               ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              style: context.buttons.delete,
                               label: const Text(
                                 "Deny",
                                 style: TextStyle(color: Colors.white),
@@ -176,12 +172,7 @@ class _CustomListTileForMemberUpdatesState
                                 "Delete",
                                 style: TextStyle(color: Colors.white),
                               ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              style: context.buttons.delete,
                             ),
                           ),
                         ],

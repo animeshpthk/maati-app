@@ -3,6 +3,7 @@ import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/screens/update_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,12 +130,7 @@ class _CustomListTileForPlotVerificationsState
                                 color: Colors.white,
                                 size: 20,
                               ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              style: context.buttons.delete,
                               label: const Text(
                                 "Deny",
                                 style: TextStyle(color: Colors.white),
@@ -161,17 +157,7 @@ class _CustomListTileForPlotVerificationsState
                               },
                               icon: Icon(Icons.edit),
                               label: Text("Edit"),
-                              style: IconButton.styleFrom(
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.tertiary,
-                                foregroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.onTertiary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
+                              style: context.buttons.editButton,
                             ),
                           ),
                           SizedBox(width: 12),
@@ -184,13 +170,7 @@ class _CustomListTileForPlotVerificationsState
                               },
                               icon: Icon(Icons.delete),
                               label: Text("Delete"),
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
+                              style: context.buttons.delete,
                             ),
                           ),
                         ] else ...[
@@ -339,7 +319,7 @@ class _CustomListTileForPlotVerificationsState
                   ).showSnackBar(SnackBar(content: Text("Error: $error")));
                 } finally {}
               },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              style: context.buttons.delete,
               child: Text("Delete"),
             ),
           ],

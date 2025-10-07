@@ -132,22 +132,79 @@ ThemeData getAppTheme({
         color: colorScheme.onSurface,
       ),
     ),
+    extensions: [
+      ExtraButtonStyles(
+        cancel: ElevatedButton.styleFrom(
+          backgroundColor: isDark ? Colors.grey[700] : Colors.grey[300],
+          foregroundColor: isDark ? Colors.white : Colors.black,
+        ),
+        delete: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+        ),
+        submit: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green.shade600,
+          foregroundColor: Colors.white,
+        ),
+        appBarButton: ElevatedButton.styleFrom(
+          backgroundColor: colorScheme.secondaryContainer,
+          foregroundColor: colorScheme.onSecondaryContainer,
+        ),
+        editButton: ElevatedButton.styleFrom(
+          backgroundColor: colorScheme.tertiary,
+          foregroundColor: colorScheme.onTertiary,
+        ),
+      ),
+    ],
   );
 }
 
-class AppButtonStyles {
-  static final ButtonStyle cancel = ElevatedButton.styleFrom(
-    backgroundColor: Colors.grey[300],
-    foregroundColor: Colors.black,
-  );
+class ExtraButtonStyles extends ThemeExtension<ExtraButtonStyles> {
+  final ButtonStyle? cancel;
+  final ButtonStyle? delete;
+  final ButtonStyle? submit;
+  final ButtonStyle? appBarButton;
+  final ButtonStyle? editButton;
 
-  static final ButtonStyle delete = ElevatedButton.styleFrom(
-    backgroundColor: Colors.red,
-    foregroundColor: Colors.white,
-  );
+  const ExtraButtonStyles({
+    this.cancel,
+    this.delete,
+    this.submit,
+    this.appBarButton,
+    this.editButton,
+  });
 
-  static final ButtonStyle submit = ElevatedButton.styleFrom(
-    backgroundColor: Colors.green,
-    foregroundColor: Colors.white,
-  );
+  @override
+  ExtraButtonStyles copyWith({
+    ButtonStyle? cancel,
+    ButtonStyle? delete,
+    ButtonStyle? submit,
+    ButtonStyle? appBarButton,
+    ButtonStyle? editButton,
+  }) {
+    return ExtraButtonStyles(
+      cancel: cancel ?? this.cancel,
+      delete: delete ?? this.delete,
+      submit: submit ?? this.submit,
+      appBarButton: appBarButton ?? this.appBarButton,
+      editButton: editButton ?? this.editButton,
+    );
+  }
+
+  @override
+  ExtraButtonStyles lerp(ThemeExtension<ExtraButtonStyles>? other, double t) {
+    if (other is! ExtraButtonStyles) return this;
+    return ExtraButtonStyles(
+      cancel: ButtonStyle.lerp(cancel, other.cancel, t),
+      delete: ButtonStyle.lerp(delete, other.delete, t),
+      submit: ButtonStyle.lerp(submit, other.submit, t),
+      appBarButton: ButtonStyle.lerp(appBarButton, other.appBarButton, t),
+      editButton: ButtonStyle.lerp(editButton, other.appBarButton, t),
+    );
+  }
+}
+
+extension AppThemeContext on BuildContext {
+  ExtraButtonStyles get buttons =>
+      Theme.of(this).extension<ExtraButtonStyles>()!;
 }

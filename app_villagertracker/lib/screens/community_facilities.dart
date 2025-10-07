@@ -8,6 +8,7 @@ import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -122,11 +123,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
               },
               icon: Icon(Icons.add),
               label: Text("New Plot"),
-              style: TextButton.styleFrom(
-                backgroundColor: (Theme.of(
-                  context,
-                ).colorScheme.secondaryContainer),
-              ),
+              style: context.buttons.appBarButton,
             ),
             SizedBox(width: 15),
           ],
