@@ -104,7 +104,7 @@ class _MyAppState extends State<MyApp> {
             child: AuthGuard(
               child: MyHomePage(
                 villageId: state.pathParameters['villageId']!,
-                userId: user?.userId ?? "officer123",
+                userId: user!.userId,
               ),
             ),
           ),

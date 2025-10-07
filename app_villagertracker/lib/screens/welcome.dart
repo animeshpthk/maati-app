@@ -99,13 +99,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   spacing: 20,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ElevatedButton(
-                      onPressed: () {},
-                      child: const Text("Apply For Compensation"),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {},
-                      child: const Text("Check Application Status"),
+                    Hero(
+                      tag: "familyloginButton",
+                      child: ElevatedButton(
+                        onPressed: () {},
+                        child: const Text("Family Login"),
+                      ),
                     ),
                     Hero(
                       tag: "loginButton",
@@ -113,7 +112,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         onPressed: () {
                           context.push('/welcome/login');
                         },
-                        child: const Text("Login"),
+                        child: const Text("Official Login"),
                       ),
                     ),
                   ],
