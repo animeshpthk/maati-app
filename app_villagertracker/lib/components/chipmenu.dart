@@ -4,6 +4,7 @@ class ChipMenu extends StatefulWidget {
   const ChipMenu({
     required this.menuItemList,
     required this.initialSelectionIndex,
+    this.selected = true,
     this.onSelected,
     super.key,
   });
@@ -11,7 +12,7 @@ class ChipMenu extends StatefulWidget {
   final List<(String, Widget?)> menuItemList;
   final int initialSelectionIndex;
   final Function(String)? onSelected;
-
+  final bool selected;
   @override
   State<ChipMenu> createState() => _ChipMenuState();
 }
@@ -36,7 +37,7 @@ class _ChipMenuState extends State<ChipMenu> {
             width: double.infinity,
             child: Text(_selectedText, textAlign: TextAlign.center),
           ),
-          selected: true,
+          selected: widget.selected,
           showCheckmark: false,
           deleteIcon: Icon(Icons.arrow_drop_down),
           onDeleted: () {
