@@ -47,7 +47,7 @@ class _MyAppState extends State<MyApp> {
   Locale _locale = const Locale('en');
 
   AppLogger logger = AppLogger();
-  bool _initialized = false;
+  late Future<void> _initialized;
 
   void _toggleTheme() async {
     bool dark = currentBrightness == Brightness.dark;
@@ -101,11 +101,23 @@ class _MyAppState extends State<MyApp> {
         GoRoute(
           path: '/home/:villageId',
           pageBuilder: (context, state) => MaterialPage(
-            child: AuthGuard(
-              child: MyHomePage(
-                villageId: state.pathParameters['villageId']!,
-                userId: user!.userId,
-              ),
+            child: FutureBuilder<User?>(
+              future: AuthStorage.instance.getUser(),
+              builder: (ctx, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return Scaffold(
+                    appBar: AppBar(title: Text("Loading")),
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                final user = snapshot.data;
+                return AuthGuard(
+                  child: MyHomePage(
+                    villageId: state.pathParameters['villageId']!,
+                    userId: user!.userId,
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -284,16 +296,17 @@ class _MyAppState extends State<MyApp> {
         ),
       ],
     );
-    setState(() {
-      _initialized = true;
-    });
   }
 
   @override
   void initState() {
     super.initState();
-    _loadPreferences();
-    _checkAuth();
+    _initialized = _loadApp();
+  }
+
+  Future<void> _loadApp() async {
+    await _loadPreferences();
+    await _checkAuth();
   }
 
   Future<void> _loadPreferences() async {
@@ -316,25 +329,32 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     // While router is not yet initialized, show blank container or splash
-    if (!_initialized) {
-      return MaterialApp(
-        theme: getAppTheme(brightness: currentBrightness),
-        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
-      );
-    }
+    return FutureBuilder(
+      future: _initialized,
+      builder: (ctx, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return MaterialApp(
+            theme: getAppTheme(brightness: currentBrightness),
+            home: const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
 
-    return MaterialApp.router(
-      locale: _locale,
-      supportedLocales: const [Locale('en'), Locale('hi')],
-      title: 'Village Tracker',
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        AppLocalizations.delegate,
-      ],
-      theme: getAppTheme(brightness: currentBrightness),
-      routerConfig: _router,
+        return MaterialApp.router(
+          locale: _locale,
+          supportedLocales: const [Locale('en'), Locale('hi')],
+          title: 'Village Tracker',
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            AppLocalizations.delegate,
+          ],
+          theme: getAppTheme(brightness: currentBrightness),
+          routerConfig: _router,
+        );
+      },
     );
   }
 }
