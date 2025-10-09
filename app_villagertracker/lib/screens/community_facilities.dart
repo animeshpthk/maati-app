@@ -175,8 +175,8 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                     ],
                   ),
                 ),
+                Expanded(child: SizedBox.shrink()),
                 if (selectedCategory == 'Plots') ...[
-                  Expanded(child: SizedBox.shrink()),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -208,6 +208,8 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                       ],
                     ),
                   ),
+                ] else ...[
+                  Expanded(child: SizedBox.shrink()),
                 ],
               ],
             ),
