@@ -1,10 +1,8 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_meetings.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
-import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/screens/edit_meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
-import 'package:app_villagertracker/theme/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -161,7 +159,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: ElevatedButton.icon(
               onPressed: () async {
                 await context.push(
