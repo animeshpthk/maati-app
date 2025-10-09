@@ -34,7 +34,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
         Card(
           elevation: 3,
           color: Theme.of(context).colorScheme.tertiaryContainer,
-          margin: const EdgeInsets.only(left: 12, right: 12, top: 12),
+          margin: const EdgeInsets.only(left: 20, right: 20, top: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

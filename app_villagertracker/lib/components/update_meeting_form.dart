@@ -1,4 +1,6 @@
+import 'dart:ffi';
 import 'dart:io';
+import 'package:app_villagertracker/components/add_family_update_form/datetime_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -148,6 +150,7 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
         children: [
           // Attendees
           Column(
+            spacing: 15,
             mainAxisSize: MainAxisSize.min,
             children: List.generate(_controllers.length, (index) {
               return Row(
@@ -172,13 +175,14 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
               );
             }),
           ),
+          SizedBox(height: 20),
           ElevatedButton.icon(
             onPressed: _addField,
             icon: const Icon(Icons.add),
             label: const Text("Add Attendee"),
           ),
-          const Divider(),
 
+          SizedBox(height: 20),
           // Venue
           TextFormField(
             initialValue: venue,
@@ -187,6 +191,7 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
             onChanged: (v) => venue = v,
           ),
 
+          SizedBox(height: 20),
           // Notes
           TextFormField(
             initialValue: notes,
@@ -194,11 +199,13 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
             onChanged: (v) => notes = v,
           ),
 
+          SizedBox(height: 20),
           // Time (can replace with date picker)
-          TextFormField(
-            initialValue: time?.toIso8601String(),
-            decoration: const InputDecoration(labelText: "Time"),
-            onChanged: (v) => time = DateTime.tryParse(v),
+          DateTimeField(
+            initialValue: time,
+            onSaved: (value) => setState(() {
+              time = value;
+            }),
           ),
 
           const SizedBox(height: 20),

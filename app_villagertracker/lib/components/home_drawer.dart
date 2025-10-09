@@ -6,6 +6,7 @@ import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -200,13 +201,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
             ),
             const SizedBox(height: 10),
             ElevatedButton(
-              onPressed: () {
-                AuthStorage.instance.clearAll();
-                context.go('/welcome');
-                Future.microtask(() {
-                  if (context.mounted) context.push('/welcome/login');
-                });
-              },
+              onPressed: _logoutConfirmation,
               child: const Text("Logout"),
             ),
             const SizedBox(height: 10),
@@ -226,6 +221,37 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
           ],
         ),
       ),
+    );
+  }
+
+  void _logoutConfirmation() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Log Out"),
+          content: Text("Are you sure you want to logout?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                AuthStorage.instance.clearAll();
+                context.go('/welcome');
+                Future.microtask(() {
+                  if (context.mounted) context.push('/welcome/login');
+                });
+              },
+              style: context.buttons.delete,
+              child: Text("Log Out"),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -63,63 +63,11 @@ class CustomListTileForPlots extends StatelessWidget {
                     "Family ID:",
                     plot.familyId?.toString() ?? "Not Assigned",
                   ),
-                  //SizedBox(height: 20),
-                  //Row(
-                  //  spacing: 12,
-                  //  children: [
-                  //    Expanded(
-                  //      child: IconButton.filled(
-                  //        onPressed: onDelete,
-                  //        icon: Icon(Icons.delete, color: Colors.white, size: 20),
-                  //        style: IconButton.styleFrom(
-                  //          backgroundColor: Colors.red,
-                  //          shape: RoundedRectangleBorder(
-                  //            borderRadius: BorderRadius.circular(12),
-                  //          ),
-                  //        ),
-                  //      ),
-                  //    ),
-                  //    Expanded(
-                  //      child: IconButton.filled(
-                  //        onPressed: onVerify,
-                  //        icon: Icon(
-                  //          Icons.assignment_turned_in,
-                  //          color: Colors.white,
-                  //          size: 20,
-                  //        ),
-                  //        style: IconButton.styleFrom(
-                  //          backgroundColor: Colors.orange,
-                  //          shape: RoundedRectangleBorder(
-                  //            borderRadius: BorderRadius.circular(
-                  //              12,
-                  //            ), // squircle corners
-                  //          ),
-                  //        ),
-                  //      ),
-                  //    ),
-                  //    Expanded(
-                  //      child: IconButton.filled(
-                  //        onPressed: onEdit,
-                  //        icon: Icon(Icons.edit, color: Colors.white, size: 20),
-                  //        style: IconButton.styleFrom(
-                  //          backgroundColor: Colors.blueAccent,
-                  //          shape: RoundedRectangleBorder(
-                  //            borderRadius: BorderRadius.circular(
-                  //              12,
-                  //            ), // squircle corners
-                  //          ),
-                  //        ),
-                  //      ),
-                  //    ),
-                  //  ],
-                  //),
                 ],
               ),
             ),
           ),
         ),
-
-        // Delete button in the top-right corner
       ],
     );
   }

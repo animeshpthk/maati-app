@@ -1,8 +1,7 @@
+import 'package:app_villagertracker/components/chipmenu.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_families.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/family.dart';
-import 'package:app_villagertracker/screens/edit_family.dart';
-import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -26,13 +25,13 @@ class _FamilyScreenState extends State<FamilyScreen> {
   bool isLoading = true;
   bool errorPresent = false;
   AppLogger logger = AppLogger();
-  List<String> _optionsList = ["All"];
-  String _selectedValue = "All";
+  List<String> _optionsList = ["Filter by option"];
+  String _selectedValue = "Filter by option";
   Future getOptions() async {
     await SingletonApiClient.apiClient.getOptions().then(
       (options) => setState(() {
         _optionsList =
-            ["All"] +
+            ["Filter by option"] +
             (options.result?.items.map((option) => option.optionId).toList() ??
                 ["Option_1"]);
         _selectedValue = _optionsList[0];
@@ -50,7 +49,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
       final response = await SingletonApiClient.apiClient
           .getBeneficiariesByVillageId(
             widget.villageId,
-            _selectedValue == "All" ? null : _selectedValue,
+            _selectedValue == "Filter by option" ? null : _selectedValue,
           );
       logger.i(response.result.runtimeType);
       final items = response.result ?? [];
@@ -104,26 +103,51 @@ class _FamilyScreenState extends State<FamilyScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(loc?.families ?? "Families")),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: IntrinsicWidth(
-              child: SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: _optionsList
-                    .map(
-                      (option) =>
-                          ButtonSegment(value: option, label: Text(option)),
-                    )
-                    .toList(),
-                selected: <String>{_selectedValue},
-                onSelectionChanged: (Set<String> newSelection) {
-                  setState(() {
-                    _selectedValue = newSelection.first;
-                  });
-                  getResponse(); // will pick correct API automatically
-                },
-              ),
+            padding: EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 10,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: SearchBar(
+                    hintText: "Search Families",
+                    leading: Icon(Icons.search),
+                    padding: const WidgetStatePropertyAll<EdgeInsets>(
+                      EdgeInsets.symmetric(horizontal: 16.0),
+                    ),
+                    onChanged: (text) {
+                      //setState(() {
+                      //  _searchText = text.toLowerCase().trim();
+                      //  filteredresponse = getList();
+                      //});
+                    },
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    children: [
+                      ChipMenu(
+                        selected: _selectedValue != "Filter by option",
+                        menuItemList: _optionsList
+                            .map((options) => (options, null))
+                            .toList(),
+                        initialSelectionIndex: 0,
+                        onSelected: (value) {
+                          setState(() {
+                            _selectedValue = value;
+                          });
+                          getResponse();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           if (isLoading)

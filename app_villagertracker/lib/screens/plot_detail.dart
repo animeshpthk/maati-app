@@ -7,6 +7,7 @@ import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -247,10 +248,7 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
                       },
                     );
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                  ),
+                  style: context.buttons.delete,
                   child: Text("Delete Plot"),
                 ),
               ],

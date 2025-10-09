@@ -1,12 +1,12 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_meetings.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
-import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/screens/edit_meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:go_router/go_router.dart';
 
 class MeetingScreen extends StatefulWidget {
   final String heldBy;
@@ -23,7 +23,9 @@ class MeetingScreen extends StatefulWidget {
 
 class _MeetingScreenState extends State<MeetingScreen> {
   late List<Meeting> response = <Meeting>[];
-  String selectedCategory = 'village';
+  List<Meeting> filteredresponse = <Meeting>[];
+  String _searchText = "";
+  bool _filterEnabled = false;
   bool isLoading = true;
   bool errorPresent = false;
   AppLogger logger = AppLogger();
@@ -33,20 +35,13 @@ class _MeetingScreenState extends State<MeetingScreen> {
       isLoading = true;
       errorPresent = false;
     });
-    Future<ApiResponse<List<Meeting>>> request;
 
-    if (selectedCategory == "village") {
-      request = SingletonApiClient.apiClient.getMeetingsByVillageId(
-        widget.villageId,
-      );
-    } else {
-      request = SingletonApiClient.apiClient.getMeetingsByHeldBy(widget.heldBy);
-    }
-
-    request
+    SingletonApiClient.apiClient
+        .getMeetingsByVillageId(widget.villageId)
         .then((value) {
           setState(() {
             response = value.result?.toList() ?? [];
+            filteredresponse = response;
             isLoading = false;
           });
 
@@ -85,6 +80,31 @@ class _MeetingScreenState extends State<MeetingScreen> {
         });
   }
 
+  List<Meeting> getList() {
+    filteredresponse = _filterEnabled
+        ? response
+              .where((meeting) => meeting.heldBy == widget.heldBy)
+              .toList()
+              .where(
+                (meeting) =>
+                    meeting.meetingId!.toLowerCase().contains(_searchText) ||
+                    meeting.venue.toLowerCase().contains(_searchText) ||
+                    (meeting.notes != null &&
+                        meeting.notes!.toLowerCase().contains(_searchText)),
+              )
+              .toList()
+        : response
+              .where(
+                (meeting) =>
+                    meeting.meetingId!.toLowerCase().contains(_searchText) ||
+                    meeting.venue.toLowerCase().contains(_searchText) ||
+                    (meeting.notes != null &&
+                        meeting.notes!.toLowerCase().contains(_searchText)),
+              )
+              .toList();
+    return filteredresponse;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -97,31 +117,61 @@ class _MeetingScreenState extends State<MeetingScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(loc?.meetings ?? "Meetings")),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: SegmentedButton<String>(
-              segments: const <ButtonSegment<String>>[
-                ButtonSegment<String>(
-                  value: 'village',
-                  label: Text('By Village'),
-                  icon: Icon(Icons.home),
+            padding: EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: SearchBar(
+                    hintText: "Search Meetings",
+                    leading: Icon(Icons.search),
+                    padding: const WidgetStatePropertyAll<EdgeInsets>(
+                      EdgeInsets.symmetric(horizontal: 16.0),
+                    ),
+                    onChanged: (text) {
+                      setState(() {
+                        _searchText = text.toLowerCase().trim();
+                        filteredresponse = getList();
+                      });
+                    },
+                  ),
                 ),
-                ButtonSegment<String>(
-                  value: 'your',
-                  label: Text('Your Meetings'),
-                  icon: Icon(Icons.person),
+                FilterChip(
+                  labelPadding: EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  showCheckmark: false,
+                  label: Text("Held by you"),
+                  selected: _filterEnabled,
+                  onSelected: (bool selected) {
+                    setState(() {
+                      _filterEnabled = selected;
+                      filteredresponse = getList();
+                    });
+                  },
                 ),
               ],
-              selected: <String>{selectedCategory},
-              onSelectionChanged: (Set<String> newSelection) {
-                setState(() {
-                  selectedCategory = newSelection.first;
-                });
-                getResponse(); // will pick correct API automatically
-              },
             ),
           ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                await context.push(
+                  '/add_meeting/${widget.villageId}/${widget.heldBy}',
+                );
+                getResponse();
+              },
+              icon: Icon(Icons.add),
+              label: Text("Add Meeting"),
+            ),
+          ),
+
           if (isLoading)
             Expanded(child: Center(child: CircularProgressIndicator())),
           if (errorPresent)
@@ -140,13 +190,13 @@ class _MeetingScreenState extends State<MeetingScreen> {
           if (!isLoading && !errorPresent)
             Expanded(
               child: ListView.separated(
-                itemCount: response.length,
+                itemCount: (filteredresponse.length),
                 itemBuilder: (BuildContext context, int index) {
                   return CustomListTileForMeetings(
-                    meeting: response[index],
+                    meeting: filteredresponse[index],
                     heldBy: widget.heldBy,
                     onEdit: () {
-                      Meeting meeting = response[index];
+                      Meeting meeting = filteredresponse[index];
                       if (widget.heldBy == meeting.heldBy) {
                         Navigator.push(
                           context,
@@ -162,7 +212,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                       }
                     },
                     onDelete: () {
-                      Meeting meeting = response[index];
+                      Meeting meeting = filteredresponse[index];
                       if (widget.heldBy == meeting.heldBy) {
                         showDialog(
                           context: context,
@@ -264,13 +314,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
               ),
             ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.pushNamed(context, '/add_meeting');
-          getResponse();
-        },
-        child: Icon(Icons.add),
       ),
     );
   }

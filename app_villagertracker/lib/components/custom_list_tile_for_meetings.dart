@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/models/meeting.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 
 class CustomListTileForMeetings extends StatelessWidget {
@@ -16,7 +17,7 @@ class CustomListTileForMeetings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
       children: [
         Card(
           elevation: 3,
@@ -34,7 +35,13 @@ class CustomListTileForMeetings extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Meeting Details",
+                  meeting.time.difference(DateTime.now()).inDays > 0
+                      ? "In ${meeting.time.difference(DateTime.now()).inDays.toString()} days"
+                      : meeting.time.difference(DateTime.now()).inDays == 0
+                      ? meeting.time.difference(DateTime.now()).inHours >= 0
+                            ? "In ${meeting.time.difference(DateTime.now()).inHours.toString()} hours"
+                            : "${-meeting.time.difference(DateTime.now()).inHours} hours ago"
+                      : "${-meeting.time.difference(DateTime.now()).inDays} days ago",
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -58,48 +65,40 @@ class CustomListTileForMeetings extends StatelessWidget {
                 _buildRow("Time:", meeting.time.toString().substring(0, 16)),
                 _buildRow("Venue:", meeting.venue),
                 _buildRow("Village ID:", meeting.villageId.toString()),
+                if (heldBy == meeting.heldBy) ...[
+                  SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: onDelete,
+                          label: Text("Delete"),
+                          icon: Icon(
+                            Icons.delete,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          style: context.buttons.delete,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: onEdit,
+                          icon: Icon(Icons.edit, size: 20),
+                          label: Text("Edit"),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
         ),
 
         // Delete button in the top-right corner
-        if (heldBy == meeting.heldBy)
-          Positioned(
-            right: 25,
-            top: 25,
-            child: GestureDetector(
-              onTap: onDelete,
-              child: Container(
-                decoration: ShapeDecoration(
-                  color: Colors.redAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12), // squircle corners
-                  ),
-                ),
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.delete, color: Colors.white, size: 20),
-              ),
-            ),
-          ),
-        if (heldBy == meeting.heldBy)
-          Positioned(
-            right: 25,
-            bottom: 25,
-            child: GestureDetector(
-              onTap: onEdit,
-              child: Container(
-                decoration: ShapeDecoration(
-                  color: Colors.blueAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12), // squircle corners
-                  ),
-                ),
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.edit, color: Colors.white, size: 20),
-              ),
-            ),
-          ),
       ],
     );
   }

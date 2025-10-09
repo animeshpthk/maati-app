@@ -25,6 +25,7 @@ class _EditPlotFormState extends State<EditPlotForm> {
   late String typeId;
   late String villageId;
   String? familyId;
+  List<Map<String, String>> buildingTypeIdList = [];
 
   @override
   void initState() {
@@ -34,6 +35,35 @@ class _EditPlotFormState extends State<EditPlotForm> {
     typeId = widget.plot.typeId;
     villageId = widget.plot.villageId;
     familyId = widget.plot.familyId;
+    _getTypeIds();
+  }
+
+  void _getTypeIds() async {
+    await SingletonApiClient.apiClient
+        .getBuildingsByVillageId(widget.plot.villageId)
+        .then((response) {
+          setState(() {
+            buildingTypeIdList = response.result!.items
+                .map((building) => {building.typeId: building.name})
+                .toList();
+          });
+        })
+        .catchError((error) {
+          logger.e(error: error, "Error Occured");
+          if (error is DioException) {
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+            }
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Unexpected Error: $error")),
+              );
+            }
+          }
+        });
   }
 
   PlotPayload buildUpdate() {
@@ -105,11 +135,11 @@ class _EditPlotFormState extends State<EditPlotForm> {
               labelText: "Choose Building Type",
               border: OutlineInputBorder(),
             ),
-            items: ["btype_V001_1", "btype_V001_2", "btype_V001_3"]
+            items: buildingTypeIdList
                 .map(
                   (option) => DropdownMenuItem(
-                    value: option,
-                    child: Text("Option ${option.split("_").last}: $option"),
+                    value: option.keys.first,
+                    child: Text("${option.keys.first}: ${option.values.first}"),
                   ),
                 )
                 .toList(),
@@ -118,8 +148,6 @@ class _EditPlotFormState extends State<EditPlotForm> {
                 typeId = value ?? "btype_V001_1";
               });
             },
-            validator: (value) =>
-                value == null ? "Please select an option" : null,
           ),
 
           const Divider(),
