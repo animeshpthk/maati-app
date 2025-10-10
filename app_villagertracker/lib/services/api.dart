@@ -10,6 +10,7 @@ import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'api.g.dart';
@@ -167,6 +168,16 @@ abstract class ApiClient {
     @Path('id2') String updateId,
     @Body() UpdateUpdate updatedbody,
   );
+
+  // NOTE: File Uploads
+  @POST('/upload')
+  @MultiPart()
+  Future<HttpResponse<Map<String, dynamic>>> uploadFiles(
+    @Part() Map<String, MultipartFile> files,
+  );
+
+  @DELETE('/delete_file')
+  Future<HttpResponse> deleteFile(@Body() Map<String, String> url);
 }
 
 class SingletonApiClient {

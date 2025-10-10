@@ -2,7 +2,7 @@ import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-enum TileType { meetings, communityFacilities, families }
+enum TileType { meetings, communityFacilities, families, getFeedback }
 
 class Tile extends StatelessWidget {
   final TileType typeoftile;
@@ -33,6 +33,9 @@ class Tile extends StatelessWidget {
         title = localizations?.families ?? "Families";
         route = '/families';
         break;
+      case TileType.getFeedback:
+        title = "Get Feedback";
+        route = "/home?";
     }
 
     return ElevatedButton(

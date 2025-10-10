@@ -14,7 +14,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
   Future<void> pickDocs() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'docx'],
+      allowedExtensions: ['pdf', 'csv'],
       allowMultiple: true,
     );
 
