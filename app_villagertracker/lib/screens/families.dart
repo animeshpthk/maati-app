@@ -22,6 +22,8 @@ class FamilyScreen extends StatefulWidget {
 
 class _FamilyScreenState extends State<FamilyScreen> {
   late List<FamilySmall> responseFamilys = [];
+  List<FamilySmall> familysFiltered = [];
+  String _searchText = "";
   bool isLoading = true;
   bool errorPresent = false;
   AppLogger logger = AppLogger();
@@ -54,6 +56,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
       logger.i(response.result.runtimeType);
       final items = response.result ?? [];
       responseFamilys = items.whereType<FamilySmall>().toList();
+      familysFiltered = getList();
 
       responseFamilys.forEach((p) => logger.i(p.familyId));
 
@@ -90,6 +93,22 @@ class _FamilyScreenState extends State<FamilyScreen> {
     }
   }
 
+  List<FamilySmall> getList() {
+    logger.i("hello");
+    return responseFamilys
+        .where(
+          (family) =>
+              family.mukhiyaName.toLowerCase().contains(_searchText) ||
+              family.familyId.toLowerCase().contains(_searchText),
+        )
+        .toList()
+        .where((family) {
+          if (_selectedValue == 'Filter by option') return true;
+          return family.relocationOption == _selectedValue;
+        })
+        .toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -120,10 +139,10 @@ class _FamilyScreenState extends State<FamilyScreen> {
                       EdgeInsets.symmetric(horizontal: 16.0),
                     ),
                     onChanged: (text) {
-                      //setState(() {
-                      //  _searchText = text.toLowerCase().trim();
-                      //  filteredresponse = getList();
-                      //});
+                      setState(() {
+                        _searchText = text.toLowerCase().trim();
+                        familysFiltered = getList();
+                      });
                     },
                   ),
                 ),
@@ -140,8 +159,8 @@ class _FamilyScreenState extends State<FamilyScreen> {
                         onSelected: (value) {
                           setState(() {
                             _selectedValue = value;
+                            familysFiltered = getList();
                           });
-                          getResponse();
                         },
                       ),
                     ],
@@ -165,15 +184,15 @@ class _FamilyScreenState extends State<FamilyScreen> {
               ),
             ),
 
-          if (!isLoading && !errorPresent && responseFamilys.isNotEmpty)
+          if (!isLoading && !errorPresent && familysFiltered.isNotEmpty)
             Expanded(
               child: ListView.separated(
-                itemCount: responseFamilys.length,
+                itemCount: familysFiltered.length,
                 itemBuilder: (BuildContext context, int index) {
                   return CustomListTileForFamilies(
                     userId: widget.userId,
                     villageId: widget.villageId,
-                    family: responseFamilys[index],
+                    family: familysFiltered[index],
                   );
                 },
                 separatorBuilder: (BuildContext context, int index) {
@@ -181,7 +200,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 },
               ),
             ),
-          if (responseFamilys.isEmpty && !isLoading && !errorPresent)
+          if (familysFiltered.isEmpty && !isLoading && !errorPresent)
             Expanded(child: Center(child: Text("No families found."))),
         ],
       ),
