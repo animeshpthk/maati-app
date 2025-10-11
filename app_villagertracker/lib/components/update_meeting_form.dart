@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:app_villagertracker/components/add_family_update_form/datetime_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -29,7 +31,8 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
   String? venue;
   String? notes;
   DateTime? time;
-  List<File> galleryFiles = [];
+  List<String> galleryFiles = [];
+  List<String> docsFiles = [];
   final List<TextEditingController> _controllers = [];
 
   @override
@@ -42,6 +45,8 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
     final attendees = widget.meeting.attendees.isEmpty
         ? ['']
         : widget.meeting.attendees;
+    galleryFiles = widget.meeting.photos ?? [];
+    docsFiles = widget.meeting.docs ?? [];
     _controllers.addAll(attendees.map((a) => TextEditingController(text: a)));
   }
 
@@ -53,23 +58,6 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
     });
   }
 
-  void _deletePhoto(int index) => setState(() {
-    final updatedList = List<File>.from(galleryFiles);
-    updatedList.removeAt(index);
-    galleryFiles = updatedList;
-  });
-
-  Future<void> _getImage(ImageSource source) async {
-    final pickedFile = await picker.pickImage(source: source);
-    if (pickedFile != null) {
-      setState(() => galleryFiles.add(File(pickedFile.path)));
-    } else if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Nothing selected')));
-    }
-  }
-
   MeetingUpdate buildUpdate() {
     final newAttendees = _controllers
         .map((c) => c.text.trim())
@@ -77,19 +65,13 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
         .toList();
     final attendeesField = newAttendees.isEmpty ? null : newAttendees;
 
-    final photosField = galleryFiles.isEmpty
-        ? null
-        : galleryFiles.map((file) {
-            return "https://cdn.example/${file.path.substring(37)}";
-          }).toList();
-
     return MeetingUpdate(
       heldBy: widget.authUserId,
       venue: venue == widget.meeting.venue ? null : venue,
       notes: notes == widget.meeting.notes ? null : notes,
       time: time == widget.meeting.time ? null : time,
       attendees: attendeesField,
-      photos: photosField,
+      photos: galleryFiles == widget.meeting.photos ? null : galleryFiles,
       docs: null,
     );
   }
@@ -211,65 +193,27 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
 
           // Photos
           Text("Add Photos"),
-          IconButton.filled(
-            icon: const Icon(Icons.add_a_photo),
-            onPressed: () => _getImage(ImageSource.camera),
+          PhotosField(
+            picker: picker,
+            onChanged: (updatedList) {
+              setState(() {
+                galleryFiles = updatedList;
+              });
+            },
+            initialValue: widget.meeting.photos,
           ),
-          if (galleryFiles.isNotEmpty)
-            // Replace your Stack with this ListView.builder for galleryFiles
-            SizedBox(
-              height: 150,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: galleryFiles.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () {
-                        // Show confirmation dialog before deleting
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text("Delete Image"),
-                              content: const Text(
-                                "Are you sure you want to delete this image?",
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    _deletePhoto(index);
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: const Text(
-                                    "Delete",
-                                    style: TextStyle(color: Colors.red),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text("Cancel"),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.file(
-                          galleryFiles[index],
-                          width: 120,
-                          height: 120,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+          const SizedBox(height: 20),
+
+          // Photos
+          Text("Add Photos"),
+          DocumentsField(
+            onChanged: (updatedList) {
+              setState(() {
+                docsFiles = updatedList;
+              });
+            },
+            initialValue: widget.meeting.docs,
+          ),
 
           const SizedBox(height: 20),
 
