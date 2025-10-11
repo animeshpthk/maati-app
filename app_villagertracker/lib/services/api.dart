@@ -174,8 +174,8 @@ abstract class ApiClient {
   @MultiPart()
   Future<ApiResponse> uploadFiles(@Part() Map<String, MultipartFile> files);
 
-  @DELETE('/delete_file')
-  Future<HttpResponse> deleteFile(@Body() Map<String, String> url);
+  @DELETE('/delete')
+  Future<ApiResponse> deleteFile(@Body() Map<String, String> url);
 }
 
 class SingletonApiClient {

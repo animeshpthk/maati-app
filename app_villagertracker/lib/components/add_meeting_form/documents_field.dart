@@ -19,6 +19,15 @@ class _DocumentsFieldState extends State<DocumentsField> {
   List<PlatformFile> pickedDocs = [];
   List<String> urlList = [];
   Map<String, MultipartFile> output = {};
+
+  bool fileLimitExceededCheck(List<PlatformFile> files) {
+    const int MAXFILESIZE = 1;
+    for (PlatformFile file in files) {
+      if (file.size > MAXFILESIZE * 1024 * 1024) return true;
+    }
+    return false;
+  }
+
   Future<void> pickDocs() async {
     setState(() {
       _isLoading = true;
@@ -32,14 +41,27 @@ class _DocumentsFieldState extends State<DocumentsField> {
 
     if (result != null) {
       logger.i(result.files);
-      setState(() {
-        pickedDocs = [...pickedDocs, ...result.files];
-      });
-      uploadDocs(result);
+      bool fileLimitExceeded = fileLimitExceededCheck(result.files);
+      if (!fileLimitExceeded) {
+        setState(() {
+          pickedDocs = [...pickedDocs, ...result.files];
+        });
+        await uploadDocs(result);
 
-      logger.i(output);
-      widget.onChanged(urlList);
-      logger.i("onChanged shouldve run");
+        logger.i(output);
+        widget.onChanged(urlList);
+        logger.i("onChanged shouldve run");
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "One or more of the files you uploaded exceeds 1MB file size limit. Please try again.",
+              ),
+            ),
+          );
+        }
+      }
       setState(() {
         _isLoading = false;
       });
@@ -169,13 +191,57 @@ class _DocumentsFieldState extends State<DocumentsField> {
                             content: Text("Delete ${doc.name}?"),
                             actions: [
                               TextButton(
-                                onPressed: () {
+                                onPressed: () async {
                                   final newList = List<PlatformFile>.from(
                                     pickedDocs,
                                   );
+                                  int urlIndex = newList.indexOf(doc);
                                   newList.remove(doc);
-                                  setState(() => pickedDocs = newList);
-                                  Navigator.of(context).pop();
+                                  String url = urlList.removeAt(urlIndex);
+                                  await SingletonApiClient.apiClient
+                                      .deleteFile({'url': url})
+                                      .then((response) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(response.message),
+                                            ),
+                                          );
+                                          widget.onChanged(urlList);
+                                          setState(() => pickedDocs = newList);
+                                          Navigator.of(context).pop();
+                                        }
+                                      })
+                                      .catchError((error) {
+                                        urlList.insert(urlIndex, url);
+                                        if (error is DioException) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  error.error.toString(),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        } else {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  "Unexpected Error: $error",
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      });
                                 },
                                 child: const Text(
                                   "Delete",

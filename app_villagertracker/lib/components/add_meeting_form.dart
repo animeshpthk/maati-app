@@ -150,18 +150,23 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             Text("Add Photos"),
             PhotosField(
               picker: picker,
-              onChanged: (photos) => setState(() {
-                galleryFiles = photos;
-              }),
+              onChanged: (photos) {
+                setState(() {
+                  galleryFiles = photos;
+                });
+              },
             ),
             Divider(),
             Text("Add Documents"),
             DocumentsField(
-              onChanged: (docs) {
+              onChanged: (docs) => {
                 setState(() {
                   pickedDocs = docs;
-                });
-                logger.i(pickedDocs);
+                }),
+                logger.i(pickedDocs),
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Documents uploaded successfully")),
+                ),
               },
             ),
 
