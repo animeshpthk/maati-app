@@ -16,12 +16,12 @@ class DocumentsField extends StatefulWidget {
 
 class _DocumentsFieldState extends State<DocumentsField> {
   bool _isLoading = false;
+  static const int MAXFILESIZE = 1;
   List<PlatformFile> pickedDocs = [];
   List<String> urlList = [];
   Map<String, MultipartFile> output = {};
 
   bool fileLimitExceededCheck(List<PlatformFile> files) {
-    const int MAXFILESIZE = 1;
     for (PlatformFile file in files) {
       if (file.size > MAXFILESIZE * 1024 * 1024) return true;
     }
@@ -56,7 +56,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                "One or more of the files you uploaded exceeds 1MB file size limit. Please try again.",
+                "One or more of the files you uploaded exceeds $MAXFILESIZE MB file size limit. Please try again.",
               ),
             ),
           );
@@ -141,7 +141,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text("Max Size: 2 MB per file"),
+        const Text("Max Size: $MAXFILESIZE MB per file"),
         const SizedBox(height: 8),
         SizedBox(
           height: 140,

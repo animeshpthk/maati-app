@@ -2,6 +2,7 @@ import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/fileresponse.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
@@ -176,6 +177,9 @@ abstract class ApiClient {
 
   @DELETE('/delete')
   Future<ApiResponse> deleteFile(@Body() Map<String, String> url);
+
+  @POST('/access')
+  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3_uri);
 }
 
 class SingletonApiClient {

@@ -1,12 +1,15 @@
 import 'dart:io';
-
+import 'dart:math';
+import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/logger.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:app_villagertracker/services/logger.dart';
 
 class PhotosField extends StatefulWidget {
   final ImagePicker picker;
-  final Function(List<File>) onChanged;
+  final Function(List<String>) onChanged;
+
   const PhotosField({required this.picker, required this.onChanged, super.key});
 
   @override
@@ -14,39 +17,174 @@ class PhotosField extends StatefulWidget {
 }
 
 class _PhotosFieldState extends State<PhotosField> {
-  AppLogger logger = AppLogger();
-  List<File> galleryFiles = [];
-  Future<void> _showPicker() async {
-    final pickedFile = await widget.picker.pickImage(
-      source: ImageSource.camera,
-    );
-    if (pickedFile != null) {
-      setState(() => galleryFiles.add(File(pickedFile.path)));
-      widget.onChanged(galleryFiles);
+  static const int MAXFILESIZE = 1;
+  final AppLogger logger = AppLogger();
+
+  bool _isLoading = false;
+  List<XFile> pickedPhotos = [];
+  List<String> urlList = [];
+  Map<String, MultipartFile> output = {};
+
+  bool fileLimitExceededCheck(List<XFile> files) {
+    for (XFile file in files) {
+      final fileSizeMB = File(file.path).lengthSync() / (1024 * 1024);
+      if (fileSizeMB > MAXFILESIZE) return true;
+    }
+    return false;
+  }
+
+  Future<void> pickPhoto() async {
+    try {
+      final XFile? picked = await widget.picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 70,
+        maxWidth: 1280,
+        maxHeight: 1280,
+      );
+
+      if (picked == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('No image selected')));
+        }
+        return;
+      }
+
+      final List<XFile> newFiles = [picked];
+
+      if (fileLimitExceededCheck(newFiles)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "One or more selected images exceed $MAXFILESIZE MB. Please select smaller files.",
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
+      setState(() => _isLoading = true);
+
+      pickedPhotos = [...pickedPhotos, ...newFiles];
+      await uploadPhotos(newFiles);
+
+      widget.onChanged(urlList);
+    } catch (e, st) {
+      logger.e("pickPhoto error", error: e, stackTrace: st);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Unexpected Error: $e")));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void _dialogBoxShow(int index) {
+  Future<void> uploadPhotos(List<XFile> photos) async {
+    try {
+      Map<String, MultipartFile> temp = {};
+
+      for (XFile photo in photos) {
+        final bytes = await photo.readAsBytes();
+        final file = MultipartFile.fromBytes(bytes, filename: photo.name);
+
+        String fieldName = 'files[${photo.name}]';
+        if (output.containsKey(fieldName) || temp.containsKey(fieldName)) {
+          fieldName =
+              'files[${Random.secure().nextInt(65535).toString()} ${photo.name}]';
+        }
+        temp[fieldName] = file;
+      }
+
+      output.addAll(temp);
+
+      final response = await SingletonApiClient.apiClient.uploadFiles(temp);
+
+      final newUrls = (response.result as Map<String, dynamic>).values
+          .map((value) => value.toString())
+          .toList();
+
+      setState(() {
+        urlList = [...urlList, ...newUrls];
+      });
+
+      logger.i("Uploaded Photos: $newUrls");
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Photos Uploaded Successfully")));
+    } catch (error, st) {
+      logger.e("uploadPhotos error", error: error, stackTrace: st);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Upload failed: ${error.toString()}")),
+        );
+      }
+    }
+  }
+
+  Future<void> deletePhoto(int index) async {
+    final photo = pickedPhotos[index];
+    final url = urlList.length > index ? urlList[index] : null;
+
+    final parentContext = context;
+
     showDialog(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text("Delete Image"),
-        content: const Text("Are you sure you want to delete this image?"),
+      context: parentContext,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text("Delete Photo"),
+        content: Text("Delete ${photo.name}?"),
         actions: [
           TextButton(
-            onPressed: () {
-              setState(() => galleryFiles.removeAt(index));
-              widget.onChanged(galleryFiles);
-              Navigator.of(context).pop();
+            onPressed: () async {
+              setState(() {
+                _isLoading = true;
+              });
+              Navigator.of(dialogContext).pop(); // Close dialog
+
+              try {
+                if (url != null) {
+                  await SingletonApiClient.apiClient.deleteFile({'url': url});
+                }
+
+                if (!mounted) return;
+
+                setState(() {
+                  pickedPhotos.removeAt(index);
+                  if (url != null && urlList.length > index)
+                    urlList.removeAt(index);
+                  widget.onChanged(List<String>.from(urlList));
+                });
+
+                if (parentContext.mounted)
+                  ScaffoldMessenger.of(parentContext).showSnackBar(
+                    const SnackBar(content: Text("Photo deleted successfully")),
+                  );
+                setState(() {
+                  _isLoading = false;
+                });
+              } catch (error) {
+                setState(() {
+                  _isLoading = false;
+                });
+                if (parentContext.mounted) {
+                  ScaffoldMessenger.of(parentContext).showSnackBar(
+                    SnackBar(content: Text("Delete failed: $error")),
+                  );
+                }
+              }
             },
             child: const Text("Delete", style: TextStyle(color: Colors.red)),
           ),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text("Cancel"),
           ),
         ],
-        icon: const Icon(Icons.warning),
       ),
     );
   }
@@ -56,38 +194,61 @@ class _PhotosFieldState extends State<PhotosField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        IconButton.filled(
-          icon: Icon(Icons.add_a_photo),
-          style: IconButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadiusGeometry.all(Radius.circular(10)),
-            ),
-          ),
-          onPressed: () {
-            _showPicker();
-          },
-        ),
-        if (galleryFiles.isNotEmpty) Divider(),
-        if (galleryFiles.isNotEmpty)
-          SizedBox(
-            height: 200,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemExtent: 112.5,
-              itemCount: galleryFiles.length,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: EdgeInsets.only(right: 5),
-                  child: InkWell(
-                    onTap: () {
-                      _dialogBoxShow(index);
-                    },
-                    child: ClipRRect(child: Image.file(galleryFiles[index])),
+        const Text("Max Size: ${MAXFILESIZE} MB per image"),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 200,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              // Add Photo Button
+              InkWell(
+                onTap: pickPhoto,
+                child: Container(
+                  width: 120,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                );
-              },
-            ),
+                  child: const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_a_photo, size: 40, color: Colors.blue),
+                        SizedBox(height: 8),
+                        Text("Add Photo"),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              if (!_isLoading)
+                ...List.generate(pickedPhotos.length, (index) {
+                  final photo = pickedPhotos[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: InkWell(
+                      onTap: () => deletePhoto(index),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(
+                          File(photo.path),
+                          width: 120,
+                          height: 200,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  );
+                })
+              else
+                const Center(child: CircularProgressIndicator()),
+            ],
           ),
+        ),
       ],
     );
   }

@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/datetime_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
@@ -38,7 +36,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   String? _note;
 
   List<String> _attendees = [];
-  List<File> galleryFiles = <File>[];
+  List<String> galleryFiles = <String>[];
   final picker = ImagePicker();
   DateTime? _selectedDateTime;
 
@@ -57,12 +55,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             .map((controller) => controller.text.trim())
             .toList();
       });
-      List<String> images = [];
-      galleryFiles.forEach((file) {
-        images.add("https://cdn.example/${file.path.toString().substring(37)}");
-      });
-      logger.i(images);
-
       Meeting meeting = Meeting.create(
         villageId: widget.villageId,
         attendees: _attendees,
@@ -70,7 +62,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         time: _selectedDateTime ?? DateTime.now(),
         heldBy: widget.heldBy,
         notes: _note,
-        photos: images.isEmpty ? null : images,
+        photos: galleryFiles.isEmpty ? null : galleryFiles,
         docs: pickedDocs,
       );
       logger.i(jsonEncode(meeting.toJson()));
