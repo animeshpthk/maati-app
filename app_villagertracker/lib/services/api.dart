@@ -2,6 +2,7 @@ import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/fileresponse.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/member_update.dart';
@@ -10,6 +11,7 @@ import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'api.g.dart';
@@ -167,6 +169,17 @@ abstract class ApiClient {
     @Path('id2') String updateId,
     @Body() UpdateUpdate updatedbody,
   );
+
+  // NOTE: File Uploads
+  @POST('/upload')
+  @MultiPart()
+  Future<ApiResponse> uploadFiles(@Part() Map<String, MultipartFile> files);
+
+  @DELETE('/delete')
+  Future<ApiResponse> deleteFile(@Body() Map<String, String> url);
+
+  @POST('/access')
+  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3_uri);
 }
 
 class SingletonApiClient {

@@ -1,13 +1,12 @@
 import 'dart:convert';
 
-import 'package:app_villagertracker/components/add_family_update_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 
@@ -33,7 +32,7 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
   // // Variable to store the entered email
   String _name = '';
   String? _notes;
-  List<PlatformFile> _docsFiles = [];
+  List<String> _docsFiles = [];
   bool isLoading = false;
 
   @override
@@ -49,23 +48,15 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
         isLoading = true;
       });
       _formKey.currentState!.save();
-      final List<String> docs = _docsFiles.isEmpty
-          ? []
-          : _docsFiles.map((file) {
-              final trimmedPath = file.path!.substring(
-                file.path!.lastIndexOf('/') + 1,
-              );
-              return "https://cdn.example/$trimmedPath";
-            }).toList();
-      logger.i(docs);
       UpdateUpdate family = UpdateUpdate(
         userId: widget.userId,
         name: _name == widget.update.name ? null : _name,
         notes: _notes == widget.update.notes ? null : _notes,
-        docs: docs.isNotEmpty
-            ? docs == widget.update.docs
+        // TODO: PLEASE IMPLEMENT DOCS PROPERLY
+        docs: _docsFiles.isNotEmpty
+            ? _docsFiles == widget.update.docs
                   ? null
-                  : docs
+                  : _docsFiles
             : null,
       );
       logger.i(jsonEncode(family.toJson()));

@@ -1,12 +1,11 @@
 import 'dart:convert';
 
-import 'package:app_villagertracker/components/add_family_update_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 
@@ -37,24 +36,15 @@ class _UpdatePlotVerificationFormState
   AppLogger logger = AppLogger();
 
   String _notes = '';
-  List<PlatformFile> _docsFiles = [];
+  List<String> _docsFiles = [];
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      final List<String> docs = _docsFiles.isEmpty
-          ? []
-          : _docsFiles.map((file) {
-              final trimmedPath = file.path!.substring(
-                file.path!.lastIndexOf('/') + 1,
-              );
-              return "https://cdn.example/$trimmedPath";
-            }).toList();
-      logger.i(docs);
       PlotVerificationPayload plotv = PlotVerificationPayload(
         userId: widget.userId,
         name: _name == widget.plotv.name ? null : _name,
-        docs: docs.isEmpty ? widget.plotv.docs : docs,
+        docs: _docsFiles.isEmpty ? widget.plotv.docs : _docsFiles,
         notes: _notes == widget.plotv.notes ? null : _notes,
       );
       logger.i(jsonEncode(plotv.toJson()));

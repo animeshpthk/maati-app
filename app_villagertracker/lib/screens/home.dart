@@ -32,6 +32,11 @@ class MyHomePage extends StatelessWidget {
               villageId: villageId,
               userId: userId,
             ),
+            Tile(
+              typeoftile: TileType.getFeedback,
+              villageId: villageId,
+              userId: userId,
+            ),
           ],
         ),
       ),

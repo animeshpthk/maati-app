@@ -1,4 +1,3 @@
-import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'building.g.dart';
 

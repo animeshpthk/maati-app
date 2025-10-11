@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:app_villagertracker/components/add_meeting_form/attendees_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/datetime_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
@@ -10,7 +8,6 @@ import 'package:app_villagertracker/components/add_meeting_form/venue_field.dart
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:image_picker/image_picker.dart';
@@ -39,7 +36,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   String? _note;
 
   List<String> _attendees = [];
-  List<File> galleryFiles = <File>[];
+  List<String> galleryFiles = <String>[];
   final picker = ImagePicker();
   DateTime? _selectedDateTime;
 
@@ -48,7 +45,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   // Store controllers for dynamic fields
   final List<TextEditingController> _controllers = [TextEditingController()];
   // Store picked documents
-  List<PlatformFile> pickedDocs = [];
+  List<String> pickedDocs = [];
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
@@ -58,21 +55,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             .map((controller) => controller.text.trim())
             .toList();
       });
-      List<String> images = [];
-      galleryFiles.forEach((file) {
-        images.add("https://cdn.example/${file.path.toString().substring(37)}");
-      });
-      logger.i(images);
-      final docsField = pickedDocs.isEmpty
-          ? null
-          : pickedDocs.map((file) {
-              final trimmedPath = file.path!.substring(
-                file.path!.lastIndexOf('/') + 1,
-              );
-              return "https://cdn.example/$trimmedPath";
-            }).toList();
-      logger.i(docsField);
-
       Meeting meeting = Meeting.create(
         villageId: widget.villageId,
         attendees: _attendees,
@@ -80,8 +62,8 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         time: _selectedDateTime ?? DateTime.now(),
         heldBy: widget.heldBy,
         notes: _note,
-        photos: images.isEmpty ? null : images,
-        docs: docsField,
+        photos: galleryFiles.isEmpty ? null : galleryFiles,
+        docs: pickedDocs,
       );
       logger.i(jsonEncode(meeting.toJson()));
       await SingletonApiClient.apiClient
@@ -160,16 +142,24 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             Text("Add Photos"),
             PhotosField(
               picker: picker,
-              onChanged: (photos) => setState(() {
-                galleryFiles = photos;
-              }),
+              onChanged: (photos) {
+                setState(() {
+                  galleryFiles = photos;
+                });
+              },
             ),
             Divider(),
             Text("Add Documents"),
             DocumentsField(
-              onChanged: (docs) => setState(() {
-                pickedDocs = docs;
-              }),
+              onChanged: (docs) => {
+                setState(() {
+                  pickedDocs = docs;
+                }),
+                logger.i(pickedDocs),
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Documents uploaded successfully")),
+                ),
+              },
             ),
 
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),

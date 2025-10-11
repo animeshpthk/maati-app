@@ -1,5 +1,4 @@
 import 'package:app_villagertracker/models/building.dart';
-import 'package:app_villagertracker/models/options.dart';
 import 'package:flutter/material.dart';
 
 class PlotStagesTile extends StatelessWidget {

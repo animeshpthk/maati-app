@@ -100,10 +100,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Hero(
-                      tag: "familyloginButton",
+                      tag: "giveFeedbackButton",
                       child: ElevatedButton(
                         onPressed: () {},
-                        child: const Text("Family Login"),
+                        child: const Text("Give Feedback"),
                       ),
                     ),
                     Hero(
