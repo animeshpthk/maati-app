@@ -172,9 +172,7 @@ abstract class ApiClient {
   // NOTE: File Uploads
   @POST('/upload')
   @MultiPart()
-  Future<HttpResponse<Map<String, dynamic>>> uploadFiles(
-    @Part() Map<String, MultipartFile> files,
-  );
+  Future<ApiResponse> uploadFiles(@Part() Map<String, MultipartFile> files);
 
   @DELETE('/delete_file')
   Future<HttpResponse> deleteFile(@Body() Map<String, String> url);

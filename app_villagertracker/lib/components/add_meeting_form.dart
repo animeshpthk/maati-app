@@ -10,7 +10,6 @@ import 'package:app_villagertracker/components/add_meeting_form/venue_field.dart
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:image_picker/image_picker.dart';
@@ -48,7 +47,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   // Store controllers for dynamic fields
   final List<TextEditingController> _controllers = [TextEditingController()];
   // Store picked documents
-  List<PlatformFile> pickedDocs = [];
+  List<String> pickedDocs = [];
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
@@ -63,15 +62,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         images.add("https://cdn.example/${file.path.toString().substring(37)}");
       });
       logger.i(images);
-      final docsField = pickedDocs.isEmpty
-          ? null
-          : pickedDocs.map((file) {
-              final trimmedPath = file.path!.substring(
-                file.path!.lastIndexOf('/') + 1,
-              );
-              return "https://cdn.example/$trimmedPath";
-            }).toList();
-      logger.i(docsField);
 
       Meeting meeting = Meeting.create(
         villageId: widget.villageId,
@@ -81,7 +71,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
         heldBy: widget.heldBy,
         notes: _note,
         photos: images.isEmpty ? null : images,
-        docs: docsField,
+        docs: pickedDocs,
       );
       logger.i(jsonEncode(meeting.toJson()));
       await SingletonApiClient.apiClient
@@ -167,9 +157,12 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             Divider(),
             Text("Add Documents"),
             DocumentsField(
-              onChanged: (docs) => setState(() {
-                pickedDocs = docs;
-              }),
+              onChanged: (docs) {
+                setState(() {
+                  pickedDocs = docs;
+                });
+                logger.i(pickedDocs);
+              },
             ),
 
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),

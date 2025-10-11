@@ -7,7 +7,6 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 
@@ -35,7 +34,7 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
   String _name = '';
   String _selectedValue = "Option_1_1";
   String? _notes;
-  List<PlatformFile> _docsFiles = [];
+  List<String> _docsFiles = [];
   List<String> _optionsList = [];
 
   @override
@@ -67,15 +66,6 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      final List<String> docs = _docsFiles.isEmpty
-          ? []
-          : _docsFiles.map((file) {
-              final trimmedPath = file.path!.substring(
-                file.path!.lastIndexOf('/') + 1,
-              );
-              return "https://cdn.example/$trimmedPath";
-            }).toList();
-      logger.i(docs);
       MemberUpdatePayload memberUpdate = MemberUpdatePayload(
         userId: widget.userId,
         name: _name,
@@ -84,6 +74,7 @@ class _AddFamilyMemberUpdateFormState extends State<AddFamilyMemberUpdateForm> {
         currentStage: _selectedValue,
         nameUpdate: widget.member.name,
         notes: _notes,
+        docs: _docsFiles,
       );
       logger.i(jsonEncode(memberUpdate.toJson()));
       await SingletonApiClient.apiClient

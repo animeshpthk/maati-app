@@ -1,8 +1,13 @@
+import 'dart:math';
+
+import 'package:app_villagertracker/services/api.dart';
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:rename/platform_file_editors/abs_platform_file_editor.dart';
 
 class DocumentsField extends StatefulWidget {
-  final Function(List<PlatformFile>) onChanged;
+  final Function(List<String>) onChanged;
   const DocumentsField({required this.onChanged, super.key});
 
   @override
@@ -10,24 +15,103 @@ class DocumentsField extends StatefulWidget {
 }
 
 class _DocumentsFieldState extends State<DocumentsField> {
+  bool _isLoading = false;
   List<PlatformFile> pickedDocs = [];
+  List<String> urlList = [];
+  Map<String, MultipartFile> output = {};
   Future<void> pickDocs() async {
+    setState(() {
+      _isLoading = true;
+    });
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'csv'],
       allowMultiple: true,
+      withData: true,
     );
 
     if (result != null) {
+      logger.i(result.files);
       setState(() {
         pickedDocs = [...pickedDocs, ...result.files];
       });
-      widget.onChanged(pickedDocs);
+      uploadDocs(result);
+
+      logger.i(output);
+      widget.onChanged(urlList);
+      logger.i("onChanged shouldve run");
+      setState(() {
+        _isLoading = false;
+      });
     } else if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('No documents selected')));
     }
+  }
+
+  Future<void> uploadDocs(FilePickerResult result) async {
+    List<MultipartFile> files = result.files
+        .map(
+          (PlatformFile file) => MultipartFile.fromBytes(
+            file.bytes as List<int>,
+            filename: file.name,
+          ),
+        )
+        .toList();
+    Map<String, MultipartFile> temp = {};
+    for (final file in files) {
+      final customName = file.filename?.split('/').last ?? "_backupName";
+      String fieldName = 'files[$customName]';
+      if (output.containsKey(fieldName) || temp.containsKey(fieldName)) {
+        fieldName =
+            'files[${Random.secure().nextInt(65535).toString()} $customName]';
+      }
+      temp[fieldName] = file;
+    }
+    output.addAll(temp);
+    await SingletonApiClient.apiClient
+        .uploadFiles(temp)
+        .then((response) {
+          logger.i(
+            (response.result as Map<String, dynamic>).values
+                .map((value) => value.toString())
+                .toList(),
+          );
+          logger.i(urlList);
+          setState(() {
+            urlList = [
+              ...urlList,
+              ...(response.result as Map<String, dynamic>).values.map(
+                (value) => value.toString(),
+              ),
+            ];
+          });
+          logger.i(urlList);
+        })
+        .catchError((error) {
+          if (error is DioException) {
+            logger.e(error.error, error: error);
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+            }
+          } else {
+            logger.e(error: error, error.runtimeType);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Unexpected Error: ${error.toString()}"),
+                ),
+              );
+            }
+          }
+          return error;
+        });
   }
 
   @override
@@ -35,6 +119,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Text("Max Size: 2 MB per file"),
         const SizedBox(height: 8),
         SizedBox(
           height: 140,
@@ -70,63 +155,67 @@ class _DocumentsFieldState extends State<DocumentsField> {
               const SizedBox(width: 8),
 
               // Existing Docs
-              ...pickedDocs.map((doc) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: InkWell(
-                    onTap: () {
-                      // Confirm delete
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text("Delete Document"),
-                          content: Text("Delete ${doc.name}?"),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                final newList = List<PlatformFile>.from(
-                                  pickedDocs,
-                                );
-                                newList.remove(doc);
-                                setState(() => pickedDocs = newList);
-                                Navigator.of(context).pop();
-                              },
-                              child: const Text(
-                                "Delete",
-                                style: TextStyle(color: Colors.red),
+              if (!_isLoading) ...[
+                ...pickedDocs.map((doc) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: InkWell(
+                      onTap: () {
+                        // Confirm delete
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text("Delete Document"),
+                            content: Text("Delete ${doc.name}?"),
+                            actions: [
+                              TextButton(
+                                onPressed: () {
+                                  final newList = List<PlatformFile>.from(
+                                    pickedDocs,
+                                  );
+                                  newList.remove(doc);
+                                  setState(() => pickedDocs = newList);
+                                  Navigator.of(context).pop();
+                                },
+                                child: const Text(
+                                  "Delete",
+                                  style: TextStyle(color: Colors.red),
+                                ),
                               ),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              child: const Text("Cancel"),
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text("Cancel"),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: 120,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade400),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.description, size: 40),
+                            const SizedBox(height: 8),
+                            Text(
+                              doc.name,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                      );
-                    },
-                    child: Container(
-                      width: 120,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.description, size: 40),
-                          const SizedBox(height: 8),
-                          Text(
-                            doc.name,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ] else ...[
+                Center(child: CircularProgressIndicator()),
+              ],
             ],
           ),
         ),

@@ -6,6 +6,7 @@ class MemberUpdatePayload {
   final String userId;
   final String name;
   final String age;
+  final List<String> docs;
   final String gender;
   final String nameUpdate;
   final String currentStage;
@@ -15,6 +16,7 @@ class MemberUpdatePayload {
     required this.userId,
     required this.name,
     required this.age,
+    required this.docs,
     required this.gender,
     required this.nameUpdate,
     required this.currentStage,
