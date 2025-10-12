@@ -280,6 +280,10 @@ class _DocumentsFieldState extends State<DocumentsField> {
         .catchError((error) {
           if (error is DioException) {
             logger.e(error.error, error: error);
+            logger.e('❌ Upload failed: ${error.message}');
+            logger.e('Response: ${error.response?.data}');
+            logger.e('Status code: ${error.response?.statusCode}');
+            logger.e('Request options: ${error.requestOptions.uri}');
             if (mounted) {
               ScaffoldMessenger.of(
                 context,

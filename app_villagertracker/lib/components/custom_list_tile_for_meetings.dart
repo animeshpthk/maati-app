@@ -25,72 +25,125 @@ class CustomListTileForMeetings extends StatelessWidget {
             context,
           ).colorScheme.tertiaryContainer, // restored background
 
-          margin: EdgeInsets.all(12),
+          margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.fromLTRB(25.0, 25, 25, 10),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      meeting.heldBy,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    Text(
+                      meeting.time.difference(DateTime.now()).inDays > 0
+                          ? "In ${meeting.time.difference(DateTime.now()).inDays.toString()} days"
+                          : meeting.time.difference(DateTime.now()).inDays == 0
+                          ? meeting.time.difference(DateTime.now()).inHours >= 0
+                                ? "In ${meeting.time.difference(DateTime.now()).inHours.toString()} hours"
+                                : "${-meeting.time.difference(DateTime.now()).inHours} hours ago"
+                          : "${-meeting.time.difference(DateTime.now()).inDays} days ago",
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black.withValues(alpha: 0.5),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20),
                 Text(
-                  meeting.time.difference(DateTime.now()).inDays > 0
-                      ? "In ${meeting.time.difference(DateTime.now()).inDays.toString()} days"
-                      : meeting.time.difference(DateTime.now()).inDays == 0
-                      ? meeting.time.difference(DateTime.now()).inHours >= 0
-                            ? "In ${meeting.time.difference(DateTime.now()).inHours.toString()} hours"
-                            : "${-meeting.time.difference(DateTime.now()).inHours} hours ago"
-                      : "${-meeting.time.difference(DateTime.now()).inDays} days ago",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  meeting.notes ?? "No Notes",
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displaySmall,
                 ),
-                SizedBox(height: 12),
-
-                _buildRow("Attendees:", meeting.attendees.join(", ")),
-                _buildRow(
-                  "Documents:",
-                  meeting.docs?.join(", ") ?? "No Documents",
-                ),
-                _buildRow("Held By:", meeting.heldBy),
-                _buildRow("Meeting ID:", meeting.meetingId!),
-                _buildRow("Notes:", meeting.notes ?? "No Notes"),
-                _buildRow(
-                  "Photos:",
-                  (meeting.photos == null || meeting.photos!.isEmpty)
-                      ? "No Photos"
-                      : meeting.photos!.join(", "),
-                ),
-                _buildRow("Time:", meeting.time.toString().substring(0, 16)),
+                SizedBox(height: 20),
                 _buildRow("Venue:", meeting.venue),
-                _buildRow("Village ID:", meeting.villageId.toString()),
+                _buildRow("Attendees:", meeting.attendees.join(", ")),
+                SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        iconAlignment: IconAlignment.start,
+                        icon: Icon(Icons.link),
+                        onPressed: () {},
+                        label: Text(
+                          "Docs",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.tertiaryFixedDim,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    (SizedBox(width: 40)),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        iconAlignment: IconAlignment.start,
+                        onPressed: () {},
+                        label: Text("Photos"),
+                        icon: Icon(
+                          Icons.image,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.65),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.tertiaryFixedDim,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20),
+                Divider(height: 10, color: Colors.white),
+                SizedBox(height: 5),
                 if (heldBy == meeting.heldBy) ...[
-                  SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: onDelete,
-                          label: Text("Delete"),
-                          icon: Icon(
-                            Icons.delete,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          style: context.buttons.delete,
-                        ),
+                      ElevatedButton.icon(
+                        onPressed: onDelete,
+                        icon: Icon(Icons.delete, color: Colors.white, size: 20),
+                        style: context.buttons.delete,
+                        label: Text('Delete'),
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: onEdit,
-                          icon: Icon(Icons.edit, size: 20),
-                          label: Text("Edit"),
-                        ),
+                      Text(
+                        meeting.time.toString().substring(0, 16),
+                        style: TextStyle(letterSpacing: 2),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: onEdit,
+                        icon: Icon(Icons.edit, size: 20),
+                        style: context.buttons.editButton,
+                        label: Text('Edit'),
                       ),
                     ],
+                  ),
+                ] else ...[
+                  Text(
+                    meeting.time.toString().substring(0, 16),
+                    style: TextStyle(letterSpacing: 2),
                   ),
                 ],
               ],
@@ -111,7 +164,7 @@ Widget _buildRow(String label, String value) {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          flex: 2,
+          flex: 1,
           child: Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
         ),
         Expanded(flex: 3, child: Text(value)),

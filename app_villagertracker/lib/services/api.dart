@@ -2,6 +2,7 @@ import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/fileresponse.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
@@ -9,6 +10,7 @@ import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
+import 'package:app_villagertracker/models/villages.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -170,6 +172,23 @@ abstract class ApiClient {
     @Body() UpdateUpdate updatedbody,
   );
 
+  // NOTE: Feedback
+  @POST('/feedback')
+  Future<ApiResponse> submitFeedback(@Body() FeedbackPayload feedback);
+  @PUT('/feedback/{id1}/action')
+  Future<ApiResponse> updateFeedback();
+  @GET('/feedbacks')
+  Future<ApiResponse> getFeedbacks(
+    @Query('villageId') String? villageId,
+    @Query('plotId') String? plotId,
+    @Query('familyId') String? familyId,
+    @Query('feedbackType') String? feedbackType,
+    @Query('limit') String? limit,
+    @Query('skip') int? skip,
+  );
+  @GET('/feedback/{id}')
+  Future<ApiResponse> getFeedbackById(@Path('id') String feedbackId);
+
   // NOTE: File Uploads
   @POST('/upload')
   @MultiPart()
@@ -180,6 +199,11 @@ abstract class ApiClient {
 
   @POST('/access')
   Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3_uri);
+
+  // NOTE: Remainder
+
+  @GET('/villagesId')
+  Future<ApiResponse<List<Village>>> getVillages();
 }
 
 class SingletonApiClient {
@@ -194,7 +218,7 @@ class SingletonApiClient {
     : _apiClient = ApiClient(
         Dio()
           ..interceptors.addAll([
-            TokenInterceptor(excluding: ['/login', '/register']),
+            TokenInterceptor(excluding: ['/login', '/register', '/feedback']),
             ErrorHandlerInterceptor(),
           ]),
       );

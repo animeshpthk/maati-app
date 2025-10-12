@@ -5,6 +5,7 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/screens/add_feedback.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
@@ -294,6 +295,7 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
         ),
+        GoRoute(path: '/add_feedback', builder: (c, s) => AddFeedbackScreen()),
       ],
     );
   }

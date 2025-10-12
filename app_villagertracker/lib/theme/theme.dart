@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-ThemeData getAppTheme({
-  required Brightness brightness,
-  Color seedColor = Colors.lightGreen,
-}) {
+ThemeData getAppTheme({required Brightness brightness}) {
+  Color seedColor = Color(0xFFC8E6C9);
   final isDark = brightness == Brightness.dark;
 
   final ColorScheme colorScheme = ColorScheme.fromSeed(
     seedColor: seedColor,
+    surface: brightness == Brightness.light ? Color(0xfffff8e1) : null,
+    surfaceContainer: brightness == Brightness.light ? Color(0xfff8f0dc) : null,
     brightness: brightness,
   );
 
@@ -18,13 +18,13 @@ ThemeData getAppTheme({
 
     // AppBar
     appBarTheme: AppBarTheme(
-      backgroundColor: colorScheme.primary,
-      foregroundColor: colorScheme.onPrimary,
+      backgroundColor: seedColor,
+      foregroundColor: colorScheme.onPrimaryFixed,
       elevation: 4,
       titleTextStyle: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
-        color: colorScheme.onPrimary,
+        color: colorScheme.onPrimaryFixed,
       ),
     ),
 
@@ -32,7 +32,7 @@ ThemeData getAppTheme({
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         iconAlignment: IconAlignment.end,
-        backgroundColor: colorScheme.primary,
+        backgroundColor: colorScheme.primary.withValues(),
         foregroundColor: colorScheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
@@ -60,7 +60,7 @@ ThemeData getAppTheme({
 
     // Inputs
     inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(),
       contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       filled: true,
       fillColor: isDark ? Colors.grey[800] : Colors.grey[100],

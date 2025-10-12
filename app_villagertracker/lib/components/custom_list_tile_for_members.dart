@@ -16,7 +16,7 @@ class CustomListTileForMembers extends StatelessWidget {
       padding: const EdgeInsets.only(left: 0, right: 0, top: 12, bottom: 12),
       child: Card(
         elevation: 3,
-        color: Theme.of(context).colorScheme.primaryContainer,
+        color: Theme.of(context).colorScheme.tertiaryContainer,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

@@ -126,7 +126,7 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         children: [
           // Attendees
           Column(
@@ -181,11 +181,15 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
 
           SizedBox(height: 20),
           // Time (can replace with date picker)
-          DateTimeField(
-            initialValue: time,
-            onSaved: (value) => setState(() {
-              time = value;
-            }),
+          Column(
+            children: [
+              DateTimeField(
+                initialValue: time,
+                onSaved: (value) => setState(() {
+                  time = value;
+                }),
+              ),
+            ],
           ),
 
           const SizedBox(height: 20),

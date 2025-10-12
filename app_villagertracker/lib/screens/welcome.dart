@@ -102,7 +102,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     Hero(
                       tag: "giveFeedbackButton",
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          context.push('/add_feedback');
+                        },
                         child: const Text("Give Feedback"),
                       ),
                     ),
