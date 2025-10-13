@@ -2,6 +2,7 @@ import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/login_form.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   final String? reason;
@@ -81,7 +82,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: const Text("Forgot Password?"),
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  context.push('/welcome/signup');
+                                },
                                 child: const Text("Sign Up"),
                               ),
                             ],
