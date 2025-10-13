@@ -1068,11 +1068,12 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<dynamic>> updateFeedback() async {
+  Future<ApiResponse<dynamic>> updateFeedback(FeedbackAction action) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(action.toJson());
     final _options = _setStreamType<ApiResponse<dynamic>>(
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
@@ -1098,7 +1099,7 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<dynamic>> getFeedbacks(
+  Future<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>> getFeedbacks(
     String? villageId,
     String? plotId,
     String? familyId,
@@ -1118,22 +1119,28 @@ class _ApiClient implements ApiClient {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<dynamic>>(
-      Options(method: 'GET', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/feedbacks',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
+    final _options =
+        _setStreamType<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>>(
+          Options(method: 'GET', headers: _headers, extra: _extra)
+              .compose(
+                _dio.options,
+                '/feedbacks',
+                queryParameters: queryParameters,
+                data: _data,
+              )
+              .copyWith(
+                baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl),
+              ),
+        );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<dynamic> _value;
+    late ApiResponse<ResultWithCountAndFilters<FeedbackShort>> _value;
     try {
-      _value = ApiResponse<dynamic>.fromJson(
+      _value = ApiResponse<ResultWithCountAndFilters<FeedbackShort>>.fromJson(
         _result.data!,
-        (json) => json as dynamic,
+        (json) => ResultWithCountAndFilters<FeedbackShort>.fromJson(
+          json as Map<String, dynamic>,
+          (json) => FeedbackShort.fromJson(json as Map<String, dynamic>),
+        ),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -1143,12 +1150,14 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<dynamic>> getFeedbackById(String feedbackId) async {
+  Future<ApiResponse<FeedbackWrapper>> getFeedbackById(
+    String feedbackId,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<dynamic>>(
+    final _options = _setStreamType<ApiResponse<FeedbackWrapper>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -1159,11 +1168,11 @@ class _ApiClient implements ApiClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<dynamic> _value;
+    late ApiResponse<FeedbackWrapper> _value;
     try {
-      _value = ApiResponse<dynamic>.fromJson(
+      _value = ApiResponse<FeedbackWrapper>.fromJson(
         _result.data!,
-        (json) => json as dynamic,
+        (json) => FeedbackWrapper.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);

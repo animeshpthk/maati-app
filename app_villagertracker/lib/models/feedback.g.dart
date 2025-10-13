@@ -59,7 +59,8 @@ FeedbackShort _$FeedbackShortFromJson(Map<String, dynamic> json) =>
       mobile: json['mobile'] as String,
       email: json['email'] as String,
       villageId: json['villageId'] as String,
-      plotId: json['plotId'] as String,
+      plotId: json['plotId'] as String?,
+      familyId: json['familyId'] as String?,
       comments: json['comments'] as String,
       docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
       insertedAt: DateTime.parse(json['insertedAt'] as String),
@@ -76,6 +77,7 @@ Map<String, dynamic> _$FeedbackShortToJson(FeedbackShort instance) =>
       'email': instance.email,
       'villageId': instance.villageId,
       'plotId': instance.plotId,
+      'familyId': instance.familyId,
       'comments': instance.comments,
       'docs': instance.docs,
       'insertedAt': instance.insertedAt.toIso8601String(),
@@ -94,6 +96,14 @@ const _$TypeEnumMap = {
   Type.others: 'others',
 };
 
+FeedbackWrapper _$FeedbackWrapperFromJson(Map<String, dynamic> json) =>
+    FeedbackWrapper(
+      feedback: Feedback.fromJson(json['feedback'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$FeedbackWrapperToJson(FeedbackWrapper instance) =>
+    <String, dynamic>{'feedback': instance.feedback};
+
 Feedback _$FeedbackFromJson(Map<String, dynamic> json) => Feedback(
   feedbackId: json['feedbackId'] as String,
   feedbackType: $enumDecode(_$FeedbackTypeEnumMap, json['feedbackType']),
@@ -102,10 +112,11 @@ Feedback _$FeedbackFromJson(Map<String, dynamic> json) => Feedback(
   mobile: json['mobile'] as String,
   email: json['email'] as String,
   villageId: json['villageId'] as String,
-  plotId: json['plotId'] as String,
+  plotId: json['plotId'] as String?,
+  familyId: json['familyId'] as String?,
   comments: json['comments'] as String,
   docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
-  currentStatus: (json['currentStatus'] as num).toInt(),
+  currentStatus: (json['currentStatus'] as num?)?.toInt(),
   insertedAt: DateTime.parse(json['insertedAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   statusHistory: (json['statusHistory'] as List<dynamic>)
@@ -122,6 +133,7 @@ Map<String, dynamic> _$FeedbackToJson(Feedback instance) => <String, dynamic>{
   'email': instance.email,
   'villageId': instance.villageId,
   'plotId': instance.plotId,
+  'familyId': instance.familyId,
   'comments': instance.comments,
   'docs': instance.docs,
   'currentStatus': instance.currentStatus,

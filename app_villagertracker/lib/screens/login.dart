@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/login_form.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -56,66 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           // Logo with bigger max size
-                          Hero(
-                            tag: "logo",
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.only(left: 80),
-                                  child: Center(
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 400,
-                                        maxHeight: 400,
-                                      ),
-                                      child: Image.asset(
-                                        'assets/logo-final-cropped-upscaled.png',
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                // Dynamic spacer after logo
-                                SizedBox(height: 20),
-
-                                // Title & subtitle
-                                Material(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(context)!.anugrah,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: dynamicFontSize(
-                                            context,
-                                            isSquareish ? 28 : 40,
-                                          ),
-                                          fontWeight: FontWeight.w300,
-                                        ),
-                                      ),
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.easyCTRelief,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Colors.blueAccent,
-                                          fontSize: dynamicFontSize(
-                                            context,
-                                            isSquareish ? 22 : 30,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          LogoHero(),
 
                           // Spacer between titles and form
-                          SizedBox(height: height * 0.02),
+                          SizedBox(height: height * 0.04),
 
                           // Login form
                           FormWidget(
@@ -141,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
+                          LogoTextHero(),
                         ],
                       ),
                     ),

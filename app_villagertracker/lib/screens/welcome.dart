@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,62 +38,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Logo with max size
-                Hero(
-                  tag: "logo",
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(left: 80),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: 400,
-                              maxHeight: 400,
-                            ),
-                            child: Image.asset(
-                              'assets/logo-final-cropped-upscaled.png',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      ),
+                LogoHero(),
 
-                      // Dynamic spacer after logo
-                      SizedBox(height: 20),
+                // Dynamic spacer after logo
+                SizedBox(height: 20),
 
-                      // Title & subtitle
-                      Material(
-                        child: Column(
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.anugrah,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: dynamicFontSize(
-                                  context,
-                                  isSquareish ? 28 : 40,
-                                ),
-                                fontWeight: FontWeight.w300,
-                              ),
-                            ),
-                            Text(
-                              AppLocalizations.of(context)!.easyCTRelief,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.blueAccent,
-                                fontSize: dynamicFontSize(
-                                  context,
-                                  isSquareish ? 22 : 30,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
+                // Title & subtitle
                 const SizedBox(height: 30),
 
                 Column(
@@ -137,6 +88,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     ),
                   ],
                 ),
+                LogoTextHero(),
               ],
             ),
           ),

@@ -13,7 +13,6 @@ import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/models/villages.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'api.g.dart';
@@ -176,9 +175,9 @@ abstract class ApiClient {
   @POST('/feedback')
   Future<ApiResponse> submitFeedback(@Body() FeedbackPayload feedback);
   @PUT('/feedback/{id1}/action')
-  Future<ApiResponse> updateFeedback();
+  Future<ApiResponse> updateFeedback(@Body() FeedbackAction action);
   @GET('/feedbacks')
-  Future<ApiResponse> getFeedbacks(
+  Future<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>> getFeedbacks(
     @Query('villageId') String? villageId,
     @Query('plotId') String? plotId,
     @Query('familyId') String? familyId,
@@ -187,7 +186,9 @@ abstract class ApiClient {
     @Query('skip') int? skip,
   );
   @GET('/feedback/{id}')
-  Future<ApiResponse> getFeedbackById(@Path('id') String feedbackId);
+  Future<ApiResponse<FeedbackWrapper>> getFeedbackById(
+    @Path('id') String feedbackId,
+  );
 
   // NOTE: File Uploads
   @POST('/upload')

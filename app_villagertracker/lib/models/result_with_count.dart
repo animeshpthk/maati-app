@@ -15,3 +15,18 @@ class ResultWithCount<T> {
   Map<String, dynamic> toJson(Object Function(T value) toJsonT) =>
       _$ResultWithCountToJson(this, toJsonT);
 }
+
+@JsonSerializable(genericArgumentFactories: true)
+class ResultWithCountAndFilters<T> {
+  final int count;
+  final List<T> data;
+
+  ResultWithCountAndFilters({required this.count, required this.data});
+  factory ResultWithCountAndFilters.fromJson(
+    Map<String, dynamic> json,
+    T Function(Object? json) fromJsonT,
+  ) => _$ResultWithCountAndFiltersFromJson(json, fromJsonT);
+
+  Map<String, dynamic> toJson(Object Function(T value) toJsonT) =>
+      _$ResultWithCountAndFiltersToJson(this, toJsonT);
+}

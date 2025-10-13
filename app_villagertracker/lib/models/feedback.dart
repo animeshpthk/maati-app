@@ -147,7 +147,8 @@ class FeedbackShort {
   final String mobile;
   final String email;
   final String villageId;
-  final String plotId;
+  final String? plotId;
+  final String? familyId;
   final String comments;
   final List<String> docs;
   final DateTime insertedAt;
@@ -160,7 +161,8 @@ class FeedbackShort {
     required this.mobile,
     required this.email,
     required this.villageId,
-    required this.plotId,
+    this.plotId,
+    this.familyId,
     required this.comments,
     required this.docs,
     required this.insertedAt,
@@ -172,6 +174,15 @@ class FeedbackShort {
 }
 
 @JsonSerializable()
+class FeedbackWrapper {
+  final Feedback feedback;
+  FeedbackWrapper({required this.feedback});
+  factory FeedbackWrapper.fromJson(Map<String, dynamic> json) =>
+      _$FeedbackWrapperFromJson(json);
+  Map<String, dynamic> toJson() => _$FeedbackWrapperToJson(this);
+}
+
+@JsonSerializable()
 class Feedback {
   final String feedbackId;
   final FeedbackType feedbackType;
@@ -180,10 +191,11 @@ class Feedback {
   final String mobile;
   final String email;
   final String villageId;
-  final String plotId;
+  final String? plotId;
+  final String? familyId;
   final String comments;
   final List<String> docs;
-  final int currentStatus;
+  final int? currentStatus;
   final DateTime insertedAt;
   final DateTime updatedAt;
   final List<FeedbackStatusHistory> statusHistory;
@@ -195,10 +207,11 @@ class Feedback {
     required this.mobile,
     required this.email,
     required this.villageId,
-    required this.plotId,
+    this.plotId,
+    this.familyId,
     required this.comments,
     required this.docs,
-    required this.currentStatus,
+    this.currentStatus,
     required this.insertedAt,
     required this.updatedAt,
     required this.statusHistory,
