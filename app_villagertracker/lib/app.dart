@@ -22,6 +22,7 @@ import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/member_details.dart';
 import 'package:app_villagertracker/screens/plot_detail.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
+import 'package:app_villagertracker/screens/signup.dart';
 import 'package:app_villagertracker/screens/update_family_member_update.dart';
 import 'package:app_villagertracker/screens/update_family_update.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
@@ -137,6 +138,11 @@ class _MyAppState extends State<MyApp> {
           builder: (context, state) =>
               LoginScreen(reason: state.uri.queryParameters['reason']),
         ),
+        GoRoute(
+          path: '/welcome/signup',
+          builder: (context, state) => SignupScreen(),
+        ),
+
         GoRoute(
           path: '/meetings/:villageId/:userId',
           pageBuilder: (context, state) => MaterialPage(
