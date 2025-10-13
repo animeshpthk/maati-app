@@ -1,85 +1,92 @@
 import 'package:flutter/material.dart';
 
 class AttendeesField extends StatefulWidget {
-  final List<TextEditingController> controllers;
   final Function(List<String>) onChanged;
-  const AttendeesField({
-    required this.controllers,
-    required this.onChanged,
-    super.key,
-  });
+  final List<String>? initialValue; // optional prepopulated attendees
+
+  const AttendeesField({required this.onChanged, this.initialValue, super.key});
 
   @override
   State<AttendeesField> createState() => _AttendeesFieldState();
 }
 
 class _AttendeesFieldState extends State<AttendeesField> {
-  // Add a new field
-  void _addField() {
-    setState(() {
-      widget.controllers.add(TextEditingController());
-    });
-  }
-
-  // Remove a field
-  void _removeField(int index) {
-    setState(() {
-      widget.controllers[index].dispose();
-      widget.controllers.removeAt(index);
-    });
-  }
+  final TextEditingController _controller = TextEditingController();
+  late final List<String> _attendees;
+  String? _errorText;
 
   @override
   void initState() {
     super.initState();
-    if (widget.controllers.isEmpty) {
-      widget.controllers.add(TextEditingController());
+    _attendees = widget.initialValue != null
+        ? List.from(widget.initialValue!)
+        : [];
+  }
+
+  void _addAttendee(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _errorText = "Name cannot be empty");
+      return;
     }
+
+    if (_attendees.contains(trimmed)) {
+      setState(() => _errorText = "Duplicate name");
+      return;
+    }
+
+    setState(() {
+      _attendees.add(trimmed);
+      _controller.clear();
+      _errorText = null;
+    });
+
+    widget.onChanged(_attendees);
+  }
+
+  void _removeAttendee(int index) {
+    setState(() {
+      _attendees.removeAt(index);
+    });
+
+    widget.onChanged(_attendees);
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Flexible(
-          fit: FlexFit.loose,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: widget.controllers.length,
-            itemBuilder: (context, index) {
-              return Row(
-                children: [
-                  Flexible(
-                    child: TextFormField(
-                      controller: widget.controllers[index],
-                      decoration: InputDecoration(
-                        labelText: "Attendee ${index + 1}",
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return "Required";
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle, color: Colors.red),
-                    onPressed: widget.controllers.length > 1
-                        ? () => _removeField(index)
-                        : null,
-                  ),
-                ],
-              );
-            },
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(_attendees.length, (index) {
+            return Chip(
+              label: Text(_attendees[index]),
+              onDeleted: () => _removeAttendee(index),
+            );
+          }),
         ),
         const SizedBox(height: 12),
-        ElevatedButton.icon(
-          onPressed: _addField,
-          icon: const Icon(Icons.add),
-          label: const Text("Add Field"),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                decoration: InputDecoration(
+                  labelText: "Add attendee",
+                  border: const OutlineInputBorder(),
+                  errorText: _errorText,
+                ),
+                onSubmitted: _addAttendee,
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () => _addAttendee(_controller.text),
+              child: const Text("Add"),
+            ),
+          ],
         ),
       ],
     );

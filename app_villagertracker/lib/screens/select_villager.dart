@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/home_drawer.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
@@ -59,78 +60,13 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
         toggleTheme: widget.toggleTheme,
         toggleLocale: widget.toggleLocale,
       ),
-      body: Stack(
-        children: [
-          Positioned(
-            top: 80,
-            left: 100,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(10, 10, 0, 10),
-              child: Center(
-                child: Opacity(
-                  opacity: 0.4,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
-                    child: Image.asset(
-                      'assets/logo-final-cropped-upscaled.png',
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -130,
-            left: 185,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(10, 10, 0, 10),
-              child: Center(
-                child: Opacity(
-                  opacity: 0.4,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
-                    child: Material(
-                      child: Column(
-                        spacing: 0,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.anugrah,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: dynamicFontSize(
-                                context,
-                                isSquareish ? 28 : 80,
-                              ),
-                              fontWeight: FontWeight.w300,
-                              color: Color(
-                                0xff55472a,
-                              ), //Colors.brown.withAlpha(255),
-                            ),
-                          ),
-                          Text(
-                            AppLocalizations.of(context)!.easyCTRelief,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(
-                                0xff55472a,
-                              ), //Colors.brown.withAlpha(255),
-                              fontSize: dynamicFontSize(
-                                context,
-                                isSquareish ? 22 : 40,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        child: Stack(
+          children: [
+            Positioned(top: 80, left: 20, child: LogoHero(alpha: 0.4)),
+            Positioned(bottom: 80, left: 190, child: LogoTextHero(alpha: 0.4)),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 10,
@@ -145,8 +81,8 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
                   )
                   .toList(),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -17,6 +17,25 @@ class CustomListTileForMeetings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget _buildRow(String label, String value) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 1,
+              child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(style: Theme.of(context).textTheme.titleLarge, value),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
         Card(
@@ -41,7 +60,9 @@ class CustomListTileForMeetings extends StatelessWidget {
                       meeting.heldBy,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Colors.black.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
                     Text(
@@ -54,7 +75,9 @@ class CustomListTileForMeetings extends StatelessWidget {
                           : "${-meeting.time.difference(DateTime.now()).inDays} days ago",
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Colors.black.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
                   ],
@@ -87,7 +110,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                           ).colorScheme.tertiaryFixedDim,
                           foregroundColor: Theme.of(
                             context,
-                          ).colorScheme.onSurface,
+                          ).colorScheme.onTertiaryFixed,
                         ),
                       ),
                     ),
@@ -101,7 +124,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                           Icons.image,
                           color: Theme.of(
                             context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.65),
+                          ).colorScheme.onTertiaryFixed.withValues(alpha: 0.65),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(
@@ -109,7 +132,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                           ).colorScheme.tertiaryFixedDim,
                           foregroundColor: Theme.of(
                             context,
-                          ).colorScheme.onSurface,
+                          ).colorScheme.onTertiaryFixed,
                         ),
                       ),
                     ),
@@ -121,22 +144,34 @@ class CustomListTileForMeetings extends StatelessWidget {
                 if (heldBy == meeting.heldBy) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 5,
                     children: [
-                      ElevatedButton.icon(
-                        onPressed: onDelete,
-                        icon: Icon(Icons.delete, color: Colors.white, size: 20),
-                        style: context.buttons.delete,
-                        label: Text('Delete'),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: onDelete,
+                          icon: Icon(
+                            Icons.delete,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          style: context.buttons.delete,
+                          label: Text('Delete'),
+                        ),
                       ),
-                      Text(
-                        meeting.time.toString().substring(0, 16),
-                        style: TextStyle(letterSpacing: 2),
+                      Expanded(
+                        child: Text(
+                          meeting.time.toString().substring(0, 16),
+                          style: TextStyle(letterSpacing: 2),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      ElevatedButton.icon(
-                        onPressed: onEdit,
-                        icon: Icon(Icons.edit, size: 20),
-                        style: context.buttons.editButton,
-                        label: Text('Edit'),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: onEdit,
+                          icon: Icon(Icons.edit, size: 20),
+                          style: context.buttons.editButton,
+                          label: Text('Edit'),
+                        ),
                       ),
                     ],
                   ),
@@ -155,20 +190,4 @@ class CustomListTileForMeetings extends StatelessWidget {
       ],
     );
   }
-}
-
-Widget _buildRow(String label, String value) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4.0),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 1,
-          child: Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        Expanded(flex: 3, child: Text(value)),
-      ],
-    ),
-  );
 }

@@ -141,6 +141,7 @@ ThemeData getAppTheme({required Brightness brightness}) {
         delete: ElevatedButton.styleFrom(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
+          padding: EdgeInsets.zero,
         ),
         submit: ElevatedButton.styleFrom(
           backgroundColor: Colors.green.shade600,
@@ -153,6 +154,7 @@ ThemeData getAppTheme({required Brightness brightness}) {
         editButton: ElevatedButton.styleFrom(
           backgroundColor: colorScheme.tertiary,
           foregroundColor: colorScheme.onTertiary,
+          padding: EdgeInsets.zero,
         ),
       ),
     ],

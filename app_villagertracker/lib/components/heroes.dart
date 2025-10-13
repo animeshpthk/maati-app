@@ -39,16 +39,8 @@ class LogoTextHero extends StatelessWidget {
   final double? alpha;
   const LogoTextHero({this.alpha, super.key});
 
-  double dynamicFontSize(BuildContext context, double base) {
-    final width = MediaQuery.of(context).size.width;
-    // Wider = bigger fonts, narrower = smaller fonts
-    return (base * (width / 400)).clamp(base * 0.8, base * 1.6);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isSquareish = (size.height / size.width) < 1.3;
     return Hero(
       tag: "logoText",
       child: Material(
@@ -58,11 +50,9 @@ class LogoTextHero extends StatelessWidget {
               AppLocalizations.of(context)!.anugrah,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: dynamicFontSize(context, isSquareish ? 28 : 40),
+                fontSize: 80,
                 fontWeight: FontWeight.w300,
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: alpha ?? 1.0),
+                color: Colors.brown.withValues(alpha: alpha ?? 1.0),
               ),
             ),
             Text(
@@ -70,7 +60,7 @@ class LogoTextHero extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.brown.withValues(alpha: alpha ?? 1.0),
-                fontSize: dynamicFontSize(context, isSquareish ? 22 : 30),
+                fontSize: 60,
               ),
             ),
           ],

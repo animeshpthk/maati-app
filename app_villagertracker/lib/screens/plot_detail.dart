@@ -32,6 +32,7 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
   bool isLoading = true;
   bool isError = false;
   final AppLogger logger = AppLogger();
+  String buildingType = "";
 
   List<Stage> _optionsList = [];
 
@@ -44,6 +45,9 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
         .getBuildingsByVillageId(widget.villageId)
         .then(
           (options) => setState(() {
+            buildingType = options.result!.items
+                .firstWhere((op) => op.typeId == plot.typeId)
+                .name;
             _optionsList = options.result!.items
                 .firstWhere((op) => op.typeId == plot.typeId)
                 .stages
@@ -91,26 +95,22 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.plot.name)),
       body: Padding(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(30),
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              _buildRow("Plot Name:", widget.plot.name),
-              _buildRow("Deleted:", widget.plot.deleted.toString()),
-              _buildRow("Type ID:", widget.plot.typeId),
-              _buildRow(
-                "Stages:",
-                (widget.plot.stagesCompleted.isEmpty)
-                    ? "No Stages Completed"
-                    : widget.plot.stagesCompleted
-                          .map((stage) => stage.toString())
-                          .toString(),
+              Text(
+                widget.plot.name,
+                style: Theme.of(
+                  context,
+                ).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
               ),
-              _buildRow("Type ID:", widget.plot.typeId),
+              _buildRow("Type:", buildingType),
               _buildRow("Village ID:", widget.plot.villageId.toString()),
               _buildRow(
-                "Family ID:",
-                widget.plot.familyId?.toString() ?? "Not Assigned",
+                "Family:",
+                widget.plot.familyId == null ? "Not Assigned" : "Assigned",
               ),
 
               SizedBox(height: 50),

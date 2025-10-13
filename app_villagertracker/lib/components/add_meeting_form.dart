@@ -123,7 +123,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
           spacing: 10,
           children: [
             AttendeesField(
-              controllers: _controllers,
               onChanged: (attendees) => setState(() {
                 _attendees = attendees;
               }),

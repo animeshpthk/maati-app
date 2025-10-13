@@ -26,7 +26,7 @@ class CustomListTileForPlots extends StatelessWidget {
             context,
           ).colorScheme.tertiaryContainer, // restored background
 
-          margin: EdgeInsets.all(12),
+          margin: EdgeInsets.symmetric(vertical: 12, horizontal: 0),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
