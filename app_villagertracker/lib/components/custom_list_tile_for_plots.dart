@@ -38,30 +38,32 @@ class CustomListTileForPlots extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    "Plot Details",
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        plot.name,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                   SizedBox(height: 12),
 
-                  _buildRow("Plot Name:", plot.name),
-                  _buildRow("Deleted:", plot.deleted.toString()),
-                  _buildRow("Type ID:", plot.typeId),
-                  _buildRow(
-                    "Stages:",
-                    (plot.stagesCompleted.isEmpty)
-                        ? "No Stages Completed"
-                        : plot.stagesCompleted
-                              .map((stage) => stage.toString())
-                              .toString(),
-                  ),
-                  _buildRow("Type ID:", plot.typeId),
                   _buildRow("Village ID:", plot.villageId.toString()),
-                  _buildRow(
-                    "Family ID:",
-                    plot.familyId?.toString() ?? "Not Assigned",
+                  SizedBox(height: 20),
+                  Divider(height: 10, color: Colors.white),
+                  SizedBox(height: 5),
+                  Center(
+                    child: Text(
+                      plot.familyId.toString().isEmpty
+                          ? "NOT ASSIGNED"
+                          : "ASSIGNED",
+                      style: TextStyle(letterSpacing: 2),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ],
               ),

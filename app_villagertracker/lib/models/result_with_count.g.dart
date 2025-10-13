@@ -21,3 +21,19 @@ Map<String, dynamic> _$ResultWithCountToJson<T>(
   'count': instance.count,
   'items': instance.items.map(toJsonT).toList(),
 };
+
+ResultWithCountAndFilters<T> _$ResultWithCountAndFiltersFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) => ResultWithCountAndFilters<T>(
+  count: (json['count'] as num).toInt(),
+  data: (json['data'] as List<dynamic>).map(fromJsonT).toList(),
+);
+
+Map<String, dynamic> _$ResultWithCountAndFiltersToJson<T>(
+  ResultWithCountAndFilters<T> instance,
+  Object? Function(T value) toJsonT,
+) => <String, dynamic>{
+  'count': instance.count,
+  'data': instance.data.map(toJsonT).toList(),
+};

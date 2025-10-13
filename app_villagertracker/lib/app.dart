@@ -5,6 +5,8 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/models/feedback.dart' as fb;
+import 'package:app_villagertracker/screens/add_feedback.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
@@ -13,6 +15,7 @@ import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
+import 'package:app_villagertracker/screens/feedback_detail.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
@@ -23,6 +26,7 @@ import 'package:app_villagertracker/screens/update_family_member_update.dart';
 import 'package:app_villagertracker/screens/update_family_update.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
 import 'package:app_villagertracker/screens/verify_member_updates.dart';
+import 'package:app_villagertracker/screens/view_feedbacks.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/app_preferences.dart';
@@ -292,6 +296,21 @@ class _MyAppState extends State<MyApp> {
               familyId: s.pathParameters['familyId']!,
               member: s.extra as Member,
             ),
+          ),
+        ),
+        GoRoute(path: '/add_feedback', builder: (c, s) => AddFeedbackScreen()),
+        GoRoute(
+          path: '/view_feedbacks/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: ViewFeedbackScreen(
+              villageId: s.pathParameters['villageId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/feedback_details/:id',
+          builder: (c, s) => AuthGuard(
+            child: FeedbackDetailsScreen(feedbackId: s.pathParameters['id']!),
           ),
         ),
       ],

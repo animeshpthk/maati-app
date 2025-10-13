@@ -3,14 +3,21 @@ import 'dart:math';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class PhotosField extends StatefulWidget {
   final ImagePicker picker;
   final Function(List<String>) onChanged;
+  final List<String>? initialValue;
 
-  const PhotosField({required this.picker, required this.onChanged, super.key});
+  const PhotosField({
+    required this.picker,
+    required this.onChanged,
+    this.initialValue,
+    super.key,
+  });
 
   @override
   State<PhotosField> createState() => _PhotosFieldState();
@@ -18,12 +25,93 @@ class PhotosField extends StatefulWidget {
 
 class _PhotosFieldState extends State<PhotosField> {
   static const int MAXFILESIZE = 1;
+  final Dio dio = Dio();
   final AppLogger logger = AppLogger();
 
   bool _isLoading = false;
   List<XFile> pickedPhotos = [];
   List<String> urlList = [];
   Map<String, MultipartFile> output = {};
+
+  @override
+  void initState() {
+    super.initState();
+    urlList = widget.initialValue ?? [];
+    if (urlList.isNotEmpty) {
+      getInitialData();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text("Max Size: ${MAXFILESIZE} MB per image"),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 200,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              // Add Photo Button
+              InkWell(
+                onTap: pickPhoto,
+                child: Container(
+                  width: 120,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_a_photo, size: 40, color: Colors.blue),
+                        SizedBox(height: 8),
+                        Text("Add Photo"),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              if (!_isLoading)
+                ...List.generate(pickedPhotos.length, (index) {
+                  final photo = pickedPhotos[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: InkWell(
+                      onTap: () => deletePhoto(index),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: FutureBuilder<Uint8List>(
+                          future: photo.readAsBytes(),
+                          builder: (context, snapshot) {
+                            if (!snapshot.hasData)
+                              return Center(child: CircularProgressIndicator());
+                            return Image.memory(
+                              snapshot.data!,
+                              width: 120,
+                              height: 200,
+                              fit: BoxFit.cover,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                })
+              else
+                const Center(child: CircularProgressIndicator()),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   bool fileLimitExceededCheck(List<XFile> files) {
     for (XFile file in files) {
@@ -189,67 +277,38 @@ class _PhotosFieldState extends State<PhotosField> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text("Max Size: ${MAXFILESIZE} MB per image"),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 200,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              // Add Photo Button
-              InkWell(
-                onTap: pickPhoto,
-                child: Container(
-                  width: 120,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_a_photo, size: 40, color: Colors.blue),
-                        SizedBox(height: 8),
-                        Text("Add Photo"),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              if (!_isLoading)
-                ...List.generate(pickedPhotos.length, (index) {
-                  final photo = pickedPhotos[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () => deletePhoto(index),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.file(
-                          File(photo.path),
-                          width: 120,
-                          height: 200,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  );
-                })
-              else
-                const Center(child: CircularProgressIndicator()),
-            ],
-          ),
-        ),
-      ],
-    );
+  void getInitialData() async {
+    setState(() {
+      _isLoading = true;
+    });
+    for (String url in urlList) {
+      await SingletonApiClient.apiClient.getFile({'s3_uri': url}).then((
+        response,
+      ) async {
+        String fileUrl = response.result!.url;
+        final pic = await dio.get<List<int>>(
+          fileUrl,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        if (pic.statusCode == 200 && pic.data != null) {
+          XFile newpic = XFile.fromData(
+            Uint8List.fromList(pic.data!),
+            path: null,
+            name: fileUrl.split('/').last,
+            mimeType: 'image/jpeg',
+          );
+          List<XFile> newpickedPhotos = [...pickedPhotos];
+          newpickedPhotos.add(newpic);
+          setState(() {
+            pickedPhotos = newpickedPhotos;
+          });
+        } else {
+          throw Exception('Download Failed: ${pic.statusCode}');
+        }
+      });
+    }
+    setState(() {
+      _isLoading = false;
+    });
   }
 }

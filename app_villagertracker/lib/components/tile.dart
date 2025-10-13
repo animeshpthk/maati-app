@@ -35,7 +35,7 @@ class Tile extends StatelessWidget {
         break;
       case TileType.getFeedback:
         title = "Get Feedback";
-        route = "/home?";
+        route = "/view_feedbacks";
     }
 
     return ElevatedButton(
