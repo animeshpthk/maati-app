@@ -109,7 +109,7 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
               _buildRow("Type:", buildingType),
               _buildRow("Village ID:", widget.plot.villageId.toString()),
               _buildRow(
-                "Family ID:",
+                "Family:",
                 widget.plot.familyId == null ? "Not Assigned" : "Assigned",
               ),
 
