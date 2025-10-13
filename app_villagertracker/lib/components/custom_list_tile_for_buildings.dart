@@ -15,37 +15,22 @@ class CustomListTileForBuildings extends StatelessWidget {
             context,
           ).colorScheme.tertiaryContainer, // restored background
 
-          margin: EdgeInsets.all(12),
+          margin: EdgeInsets.symmetric(horizontal: 0, vertical: 2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Building Details",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            padding: const EdgeInsets.symmetric(
+              vertical: 40.0,
+              horizontal: 16.0,
+            ),
+            child: Center(
+              child: Text(
+                building.name,
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-                SizedBox(height: 12),
-
-                _buildRow("Building Name:", building.name),
-                _buildRow("Deleted:", building.deleted.toString()),
-                _buildRow("Type ID:", building.typeId),
-                _buildRow(
-                  "Stages:",
-                  (building.stages.isEmpty)
-                      ? "No Stages"
-                      : building.stages
-                            .map((stage) => stage.stageId.toString())
-                            .toString(),
-                ),
-                _buildRow("Type ID:", building.typeId),
-                _buildRow("Village ID:", building.villageId.toString()),
-              ],
+              ),
             ),
           ),
         ),

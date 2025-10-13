@@ -123,7 +123,6 @@ class _AddPlotFormState extends State<AddPlotForm> {
                 _name = name;
               }),
             ),
-            Divider(),
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
@@ -148,7 +147,6 @@ class _AddPlotFormState extends State<AddPlotForm> {
               validator: (value) =>
                   value == null ? "Please select an option" : null,
             ),
-            Divider(),
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
           ],
         ),

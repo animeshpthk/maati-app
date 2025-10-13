@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/add_plot_form.dart';
+import 'package:app_villagertracker/components/heroes.dart';
 import 'package:flutter/material.dart';
 
 class AddPlotScreen extends StatelessWidget {
@@ -11,7 +12,13 @@ class AddPlotScreen extends StatelessWidget {
       appBar: AppBar(title: Text("Add Plot")),
       body: Padding(
         padding: EdgeInsetsGeometry.all(40),
-        child: AddPlotForm(villageId: villageId),
+        child: Stack(
+          children: [
+            Positioned(top: 60, left: 0, child: LogoHero(alpha: 0.4)),
+            Positioned(bottom: 80, left: 170, child: LogoTextHero(alpha: 0.4)),
+            Center(child: AddPlotForm(villageId: villageId)),
+          ],
+        ),
       ),
     );
   }
