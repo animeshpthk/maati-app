@@ -13,38 +13,42 @@ class MyHomePage extends StatelessWidget {
       appBar: AppBar(title: Text(villageId)),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
-        child: Stack(
-          children: [
-            Positioned(top: 80, left: 20, child: LogoHero(alpha: 0.4)),
-            Positioned(bottom: 80, left: 190, child: LogoTextHero(alpha: 0.4)),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 20,
-              children: [
-                Tile(
-                  typeoftile: TileType.meetings,
-                  villageId: villageId,
-                  userId: userId,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              Positioned(
+                top: constraints.maxHeight * 0.1,
+                left: 0,
+                right: 0,
+                child: LogoHero(alpha: 0.4),
+              ),
+              Positioned(
+                bottom: constraints.maxHeight * 0.1,
+                left: 0,
+                right: 0,
+                child: LogoTextHero(alpha: 0.4),
+              ),
+              Positioned(
+                top: constraints.maxHeight * 0.43,
+                left: 0,
+                right: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 20,
+                  children: TileType.values
+                      .map(
+                        (tile) => Tile(
+                          typeoftile: tile,
+                          villageId: villageId,
+                          userId: userId,
+                        ),
+                      )
+                      .toList(),
                 ),
-                Tile(
-                  typeoftile: TileType.communityFacilities,
-                  villageId: villageId,
-                  userId: userId,
-                ),
-                Tile(
-                  typeoftile: TileType.families,
-                  villageId: villageId,
-                  userId: userId,
-                ),
-                Tile(
-                  typeoftile: TileType.getFeedback,
-                  villageId: villageId,
-                  userId: userId,
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -18,7 +18,7 @@ ThemeData getAppTheme({required Brightness brightness}) {
 
     // AppBar
     appBarTheme: AppBarTheme(
-      backgroundColor: seedColor,
+      backgroundColor: colorScheme.primaryFixed,
       foregroundColor: colorScheme.onPrimaryFixed,
       elevation: 4,
       titleTextStyle: TextStyle(

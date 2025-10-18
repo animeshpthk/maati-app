@@ -62,26 +62,44 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
-        child: Stack(
-          children: [
-            Positioned(top: 80, left: 20, child: LogoHero(alpha: 0.4)),
-            Positioned(bottom: 80, left: 190, child: LogoTextHero(alpha: 0.4)),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 10,
-              children: villageList
-                  .map(
-                    (villageId) => ElevatedButton(
-                      onPressed: () {
-                        context.push('/home/$villageId');
-                      },
-                      child: Text(villageId),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              Positioned(
+                top: constraints.maxHeight / 10,
+                left: 0,
+                right: 0,
+                child: LogoHero(alpha: 0.4),
+              ),
+              Positioned(
+                bottom: constraints.maxHeight / 10,
+                left: 0,
+                right: 0,
+                child: LogoTextHero(alpha: 0.4),
+              ),
+              Positioned(
+                top: constraints.maxHeight * 0.15,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 10,
+                  children: villageList
+                      .map(
+                        (villageId) => ElevatedButton(
+                          onPressed: () {
+                            context.push('/home/$villageId');
+                          },
+                          child: Text(villageId),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
