@@ -83,7 +83,7 @@ class _CustomListTileForFamilyUpdatesState
                 _buildRow("Update Name", widget.update.name.toString()),
                 _buildRow(
                   "Update Docs:",
-                  widget.update.docs.isEmpty
+                  widget.update.docs == null || widget.update.docs!.isEmpty
                       ? "No Docs"
                       : widget.update.docs.toString(),
                 ),

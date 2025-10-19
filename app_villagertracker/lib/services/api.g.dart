@@ -722,17 +722,19 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getFamilyUpdates(
+    String villageId,
     String familyId,
+    String userId,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'userId': userId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<ResultWithCount<FamilyUpdate>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/updates/${familyId}?type=family',
+            '/updates/${villageId}/${familyId}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -746,50 +748,6 @@ class _ApiClient implements ApiClient {
         (json) => ResultWithCount<FamilyUpdate>.fromJson(
           json as Map<String, dynamic>,
           (json) => FamilyUpdate.fromJson(json as Map<String, dynamic>),
-        ),
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<ApiResponse<ResultWithCount<MemberUpdate>>> getMemberUpdates(
-    String familyId,
-    String name,
-    String age,
-    String gender, {
-    String type = "member",
-  }) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'name': name,
-      r'age': age,
-      r'gender': gender,
-      r'type': type,
-    };
-    final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<ResultWithCount<MemberUpdate>>>(
-      Options(method: 'GET', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/updates/${familyId}',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<ResultWithCount<MemberUpdate>> _value;
-    try {
-      _value = ApiResponse<ResultWithCount<MemberUpdate>>.fromJson(
-        _result.data!,
-        (json) => ResultWithCount<MemberUpdate>.fromJson(
-          json as Map<String, dynamic>,
-          (json) => MemberUpdate.fromJson(json as Map<String, dynamic>),
         ),
       );
     } on Object catch (e, s) {
@@ -834,40 +792,6 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<MemberUpdate>> insertMemberUpdate(
-    String familyId,
-    MemberUpdatePayload update,
-  ) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(update.toJson());
-    final _options = _setStreamType<ApiResponse<MemberUpdate>>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/member_updates/insert/${familyId}',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<MemberUpdate> _value;
-    try {
-      _value = ApiResponse<MemberUpdate>.fromJson(
-        _result.data!,
-        (json) => MemberUpdate.fromJson(json as Map<String, dynamic>),
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
   Future<ApiResponse<dynamic>> verifyFamilyUpdate(
     FamilyUpdateVerifyPayload verification,
   ) async {
@@ -880,40 +804,7 @@ class _ApiClient implements ApiClient {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/verification/verify',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<dynamic> _value;
-    try {
-      _value = ApiResponse<dynamic>.fromJson(
-        _result.data!,
-        (json) => json as dynamic,
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<ApiResponse<dynamic>> verifyMemberUpdate(
-    MemberUpdateVerifyPayload verification,
-  ) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(verification.toJson());
-    final _options = _setStreamType<ApiResponse<dynamic>>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/verification/verify',
+            '/member_updates/insert/{id}',
             queryParameters: queryParameters,
             data: _data,
           )

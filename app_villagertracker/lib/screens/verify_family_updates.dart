@@ -12,10 +12,12 @@ import 'package:provider/provider.dart';
 class VerifyFamilyUpdateScreen extends StatefulWidget {
   final String familyId;
   final String userId;
+  final String villageId;
   final Family family;
   const VerifyFamilyUpdateScreen({
     required this.familyId,
     required this.userId,
+    required this.villageId,
     required this.family,
     super.key,
   });
@@ -37,7 +39,7 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
       errorPresent = false;
     });
     await SingletonApiClient.apiClient
-        .getFamilyUpdates(widget.familyId)
+        .getFamilyUpdates(widget.villageId, widget.familyId, widget.userId)
         .then((value) {
           setState(() {
             response = value.result?.items.toList() ?? [];
@@ -67,21 +69,21 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
             ).showSnackBar(SnackBar(content: Text(value.message.toString())));
           }
         })
-        .catchError((error) {
+        .catchError((error, stacktrace) {
           setState(() {
             isLoading = false;
             errorPresent = true;
           });
-
           if (error is DioException) {
-            logger.e(error.error.toString(), error: error);
+            logger.e(error.response, error: error);
             if (mounted) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(error.error.toString())));
             }
           } else {
-            logger.e(error: error, "Unknown Error");
+            logger.e(error: error, "Unknown Error", stackTrace: stacktrace);
+            logger.e(error.toString());
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(

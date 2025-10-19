@@ -6,16 +6,19 @@ import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/fileresponse.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
-import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/result_with_count.dart';
 import 'package:app_villagertracker/models/villages.dart';
 import 'package:app_villagertracker/services/interceptor.dart';
+import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'api.g.dart';
+
+AppLogger alogger = AppLogger();
 
 @RestApi(baseUrl: 'https://villagerelocation.onrender.com/')
 abstract class ApiClient {
@@ -122,18 +125,12 @@ abstract class ApiClient {
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);
 
-  @GET('/updates/{id}?type=family')
+  @GET('/updates/{id1}/{id2}')
   Future<ApiResponse<ResultWithCount<FamilyUpdate>>> getFamilyUpdates(
-    @Path('id') String familyId,
+    @Path('id1') String villageId,
+    @Path('id2') String familyId,
+    @Query('userId') String userId,
   );
-  @GET('/updates/{id}')
-  Future<ApiResponse<ResultWithCount<MemberUpdate>>> getMemberUpdates(
-    @Path('id') String familyId,
-    @Query('name') String name,
-    @Query('age') String age,
-    @Query('gender') String gender, {
-    @Query('type') String type = "member",
-  });
 
   @POST('/family_updates/insert/{id}')
   Future<ApiResponse<FamilyUpdate>> insertFamilyUpdate(
@@ -141,17 +138,9 @@ abstract class ApiClient {
     @Body() FamilyUpdatePayload update,
   );
   @POST('/member_updates/insert/{id}')
-  Future<ApiResponse<MemberUpdate>> insertMemberUpdate(
-    @Path('id') String familyId,
-    @Body() MemberUpdatePayload update,
-  );
   @POST('/verification/verify')
   Future<ApiResponse<dynamic>> verifyFamilyUpdate(
     @Body() FamilyUpdateVerifyPayload verification,
-  );
-  @POST('/verification/verify')
-  Future<ApiResponse<dynamic>> verifyMemberUpdate(
-    @Body() MemberUpdateVerifyPayload verification,
   );
 
   @DELETE('/updates/delete')
@@ -221,6 +210,24 @@ class SingletonApiClient {
           ..interceptors.addAll([
             TokenInterceptor(excluding: ['/login', '/register', '/feedback']),
             ErrorHandlerInterceptor(),
+            InterceptorsWrapper(
+              onResponse: (response, handler) {
+                if (!kReleaseMode) {
+                  alogger.i(
+                    "Response from ${response.requestOptions.uri}:\n${response.data}",
+                  );
+                }
+                handler.next(response);
+              },
+              onError: (error, handler) {
+                if (!kReleaseMode) {
+                  alogger.e(
+                    "Error from ${error.requestOptions.uri}:\n${error.response?.data}",
+                  );
+                }
+                handler.next(error);
+              },
+            ),
           ]),
       );
 

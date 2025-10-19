@@ -28,27 +28,27 @@ class FamilyUpdate {
   final String updateId;
   final String currentStage;
   final String name;
-  final List<String> docs;
+  final List<String>? docs;
   final String? notes;
   final int status;
   final String verifiedBy;
   final String insertedBy;
   final DateTime verifiedAt;
+  final DateTime insertedAt;
 
   /// List of maps representing status history
-  final List<Map<String, dynamic>> statusHistory;
 
   FamilyUpdate({
     required this.updateId,
     required this.currentStage,
     required this.name,
-    required this.docs,
+    this.docs,
     this.notes,
     required this.status,
     required this.verifiedBy,
     required this.insertedBy,
     required this.verifiedAt,
-    required this.statusHistory,
+    required this.insertedAt,
   });
 
   factory FamilyUpdate.fromJson(Map<String, dynamic> json) =>

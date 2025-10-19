@@ -222,6 +222,7 @@ class _MyAppState extends State<MyApp> {
             child: VerifyFamilyUpdateScreen(
               familyId: state.pathParameters['familyId']!,
               userId: state.pathParameters['userId']!,
+              villageId: state.pathParameters['villageId']!,
               family: state.extra as Family,
             ),
           ),
