@@ -130,6 +130,9 @@ abstract class ApiClient {
     @Path('id1') String villageId,
     @Path('id2') String familyId,
     @Query('userId') String userId,
+    @Query('currentStage') String? currentStage,
+    @Query('fromDate') String? fromDate,
+    @Query('toDate') String? toDate,
   );
 
   @POST('/family_updates/insert/{id}')

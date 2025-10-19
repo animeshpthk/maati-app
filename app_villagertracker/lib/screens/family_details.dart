@@ -1,6 +1,5 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
 import 'package:app_villagertracker/components/custom_stages_tile.dart';
-import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -8,7 +7,6 @@ import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 class FamilyDetailsScreen extends StatefulWidget {
   final String familyId;
@@ -146,6 +144,12 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   itemBuilder: (c, i) => StagesTile(
                     isDone: _checkCheck(family!, _optionsList[i]),
                     stage: _optionsList[i],
+                    onPressed: () {
+                      context.push(
+                        '/view_updates_family/${widget.villageId}/${widget.userId}/${widget.familyId}?currentStage=${_optionsList[i].stageId.toString()}',
+                        extra: family!,
+                      );
+                    },
                   ),
                 ),
               SizedBox(height: 50),

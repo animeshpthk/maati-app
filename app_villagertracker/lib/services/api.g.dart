@@ -725,9 +725,18 @@ class _ApiClient implements ApiClient {
     String villageId,
     String familyId,
     String userId,
+    String? currentStage,
+    String? fromDate,
+    String? toDate,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'userId': userId};
+    final queryParameters = <String, dynamic>{
+      r'userId': userId,
+      r'currentStage': currentStage,
+      r'fromDate': fromDate,
+      r'toDate': toDate,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<ResultWithCount<FamilyUpdate>>>(

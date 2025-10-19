@@ -13,11 +13,13 @@ class VerifyFamilyUpdateScreen extends StatefulWidget {
   final String familyId;
   final String userId;
   final String villageId;
+  final String? currentStage;
   final Family family;
   const VerifyFamilyUpdateScreen({
     required this.familyId,
     required this.userId,
     required this.villageId,
+    this.currentStage,
     required this.family,
     super.key,
   });
@@ -39,7 +41,14 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
       errorPresent = false;
     });
     await SingletonApiClient.apiClient
-        .getFamilyUpdates(widget.villageId, widget.familyId, widget.userId)
+        .getFamilyUpdates(
+          widget.villageId,
+          widget.familyId,
+          widget.userId,
+          widget.currentStage,
+          null,
+          null,
+        )
         .then((value) {
           setState(() {
             response = value.result?.items.toList() ?? [];
@@ -101,78 +110,69 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
     getResponse();
   }
 
+  Future<void> viewUpdatesPage() {
+    return context.push(
+      '/add_family_update/:villageId/${widget.userId}/:familyId',
+      extra: widget.family,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Family Updates"),
-        actions: [
-          if (accessLevel == 1)
-            ElevatedButton.icon(
-              onPressed: () async {
-                await context.push(
-                  '/add_family_update/:villageId/${widget.userId}/:familyId',
-                  extra: widget.family,
-                );
-                getResponse();
-              },
-              label: Text("Add"),
-              icon: Icon(Icons.add),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                foregroundColor: Theme.of(
-                  context,
-                ).colorScheme.onPrimaryContainer,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: EdgeInsetsDirectional.symmetric(
-                  vertical: 10,
-                  horizontal: 20,
+      appBar: AppBar(title: const Text("Family Updates")),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+        child: Column(
+          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (accessLevel == 1)
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await viewUpdatesPage();
+                  getResponse();
+                },
+                label: Text("Add"),
+                icon: Icon(Icons.add),
+              ),
+            if (isLoading)
+              Expanded(child: Center(child: CircularProgressIndicator())),
+            if (errorPresent)
+              Expanded(
+                child: Center(
+                  child: Icon(
+                    Icons.warning,
+                    size: 200,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.15),
+                  ),
                 ),
               ),
-            ),
-          SizedBox(width: 10),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (isLoading)
-            Expanded(child: Center(child: CircularProgressIndicator())),
-          if (errorPresent)
-            Expanded(
-              child: Center(
-                child: Icon(
-                  Icons.warning,
-                  size: 200,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
-                ),
-              ),
-            ),
 
-          if (!isLoading && !errorPresent)
-            Expanded(
-              child: ListView.separated(
-                itemCount: response.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return CustomListTileForFamilyUpdates(
-                    update: response[index],
-                    familyId: widget.familyId,
-                    userId: widget.userId,
-                    refresh: () {
-                      getResponse();
-                    },
-                  );
-                },
-                separatorBuilder: (BuildContext context, int index) {
-                  return SizedBox(height: 10);
-                },
+            if (!isLoading && !errorPresent)
+              Expanded(
+                child: ListView.separated(
+                  itemCount: response.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return CustomListTileForFamilyUpdates(
+                      update: response[index],
+                      familyId: widget.familyId,
+                      userId: widget.userId,
+                      refresh: () {
+                        getResponse();
+                      },
+                    );
+                  },
+                  separatorBuilder: (BuildContext context, int index) {
+                    return SizedBox(height: 10);
+                  },
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

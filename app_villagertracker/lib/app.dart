@@ -223,6 +223,7 @@ class _MyAppState extends State<MyApp> {
               familyId: state.pathParameters['familyId']!,
               userId: state.pathParameters['userId']!,
               villageId: state.pathParameters['villageId']!,
+              currentStage: state.uri.queryParameters['currentStage'],
               family: state.extra as Family,
             ),
           ),

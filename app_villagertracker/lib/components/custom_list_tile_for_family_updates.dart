@@ -55,7 +55,6 @@ class _CustomListTileForFamilyUpdatesState
         Card(
           elevation: 3,
           color: levelColor,
-          margin: const EdgeInsets.only(left: 12, right: 12, top: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
