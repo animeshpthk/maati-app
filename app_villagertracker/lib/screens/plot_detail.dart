@@ -42,7 +42,7 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
       isError = false;
     });
     await SingletonApiClient.apiClient
-        .getBuildingsByVillageId(widget.villageId)
+        .getBuildingsByVillageId(widget.villageId, widget.userId)
         .then(
           (options) => setState(() {
             buildingType = options.result!.items

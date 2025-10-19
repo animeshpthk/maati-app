@@ -105,12 +105,15 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<List<Meeting>>> getMeetingsByVillageId(String id) async {
+  Future<ApiResponse<ResultWithCount<Meeting>>> getMeetingsByVillageId(
+    String id,
+    String userId,
+  ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'userId': userId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<List<Meeting>>>(
+    final _options = _setStreamType<ApiResponse<ResultWithCount<Meeting>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -121,17 +124,14 @@ class _ApiClient implements ApiClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<List<Meeting>> _value;
+    late ApiResponse<ResultWithCount<Meeting>> _value;
     try {
-      _value = ApiResponse<List<Meeting>>.fromJson(
+      _value = ApiResponse<ResultWithCount<Meeting>>.fromJson(
         _result.data!,
-        (json) => json is List<dynamic>
-            ? json
-                  .map<Meeting>(
-                    (i) => Meeting.fromJson(i as Map<String, dynamic>),
-                  )
-                  .toList()
-            : List.empty(),
+        (json) => ResultWithCount<Meeting>.fromJson(
+          json as Map<String, dynamic>,
+          (json) => Meeting.fromJson(json as Map<String, dynamic>),
+        ),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -278,9 +278,10 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<ResultWithCount<Building>>> getBuildingsByVillageId(
     String id,
+    String userId,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'userId': userId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<ResultWithCount<Building>>>(
@@ -313,9 +314,10 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     String id,
+    String userId,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'userId': userId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<ResultWithCount<Plot>>>(

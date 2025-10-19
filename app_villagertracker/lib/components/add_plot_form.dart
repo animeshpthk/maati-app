@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
 import 'package:app_villagertracker/models/building.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -28,8 +30,9 @@ class _AddPlotFormState extends State<AddPlotForm> {
   List<Map<String, String>> buildingTypeIdList = [];
 
   void _getTypeIds() async {
+    User? user = await AuthStorage.instance.getUser();
     await SingletonApiClient.apiClient
-        .getBuildingsByVillageId(widget.villageId)
+        .getBuildingsByVillageId(widget.villageId, user!.userId)
         .then((response) {
           setState(() {
             buildingTypeIdList = response.result!.items

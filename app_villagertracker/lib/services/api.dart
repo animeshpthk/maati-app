@@ -40,8 +40,9 @@ abstract class ApiClient {
   // NOTE: Meetings
 
   @GET('/meetings/{id}')
-  Future<ApiResponse<List<Meeting>>> getMeetingsByVillageId(
+  Future<ApiResponse<ResultWithCount<Meeting>>> getMeetingsByVillageId(
     @Path("id") String id,
+    @Query("userId") String userId,
   );
   @GET('/meetings/heldby/{id}')
   Future<ApiResponse<List<Meeting>>> getMeetingsByHeldBy(@Path("id") String id);
@@ -66,12 +67,14 @@ abstract class ApiClient {
   @GET('/buildings/{id}')
   Future<ApiResponse<ResultWithCount<Building>>> getBuildingsByVillageId(
     @Path("id") String id,
+    @Query("userId") String userId,
   );
 
   // NOTE: Plots
   @GET('/plots/{id}')
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     @Path("id") String id,
+    @Query("userId") String userId,
   );
 
   @POST('/plots/insert')
