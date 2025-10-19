@@ -53,32 +53,31 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        children: [
-                          Icon(Icons.person, size: 100),
-                          Text("Mukhiya Photo"),
-                        ],
+                      Expanded(
+                        child: Column(
+                          children: [Icon(Icons.person, size: 100)],
+                        ),
                       ),
-                      Text(
-                        "Family Details",
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                      Expanded(child: Spacer()),
+                      Expanded(
+                        flex: 4,
+                        child: Column(
+                          children: [
+                            // Always visible rows
+                            _buildRow(
+                              "Mukhiya Name:",
+                              widget.family.mukhiyaName.toString(),
+                            ),
+                            _buildRow(
+                              "Relocation Option:",
+                              widget.family.relocationOption.toString(),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-
-                  // Always visible rows
-                  _buildRow("Family ID:", widget.family.familyId),
-                  _buildRow(
-                    "Mukhiya Name",
-                    widget.family.mukhiyaName.toString(),
-                  ),
-                  _buildRow(
-                    "Relocation Option:",
-                    widget.family.relocationOption,
-                  ),
 
                   // Expandable section
                 ],

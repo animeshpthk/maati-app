@@ -40,7 +40,8 @@ class _MeetingScreenState extends State<MeetingScreen> {
         .getMeetingsByVillageId(widget.villageId)
         .then((value) {
           setState(() {
-            response = value.result?.toList() ?? [];
+            response = [...value.result?.toList() ?? []]
+              ..sort((a, b) => -a.time.compareTo(b.time));
             filteredresponse = response;
             isLoading = false;
           });

@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 class CustomListTileForMembers extends StatelessWidget {
   final Member member;
-  final VoidCallback onTap;
-  const CustomListTileForMembers({
-    super.key,
-    required this.member,
-    required this.onTap,
-  });
+  const CustomListTileForMembers({super.key, required this.member});
 
   @override
   Widget build(BuildContext context) {
@@ -19,34 +14,17 @@ class CustomListTileForMembers extends StatelessWidget {
         color: Theme.of(context).colorScheme.tertiaryContainer,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 20),
-                _buildRow("Member name:", member.name),
-                _buildRow("Member age:", member.age),
-                _buildRow("Member gender:", member.gender),
-                _buildRow("Member choice:", member.relocationOption),
-                const SizedBox(height: 20),
-                //ElevatedButton(
-                //  onPressed: onEdit,
-                //  style: ElevatedButton.styleFrom(
-                //    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                //    shape: RoundedRectangleBorder(
-                //      borderRadius: BorderRadius.circular(12),
-                //    ),
-                //  ),
-                //  child: const Text(
-                //    "View Member Updates",
-                //    style: TextStyle(color: Colors.white),
-                //  ),
-                //),
-              ],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 20),
+              _buildRow("Member name:", member.name),
+              _buildRow("Member age:", member.age),
+              _buildRow("Member gender:", member.gender),
+              const SizedBox(height: 20),
+            ],
           ),
         ),
       ),

@@ -32,12 +32,10 @@ Family _$FamilyFromJson(Map<String, dynamic> json) => Family(
   mukhiyaHealth: json['mukhiyaHealth'] as String,
   relocationOption: Family._toString(json['relocationOption']),
   currentStage: json['currentStage'] as String,
-  currentOptionStage: _toInt(json['currentOptionStage']),
-  currentOptionSubStage: _toInt(json['currentOptionSubStage']),
   members: (json['members'] as List<dynamic>)
       .map((e) => Member.fromJson(e as Map<String, dynamic>))
       .toList(),
-  plots: (json['plots'] as List<dynamic>).map((e) => e as String).toList(),
+  plotId: json['plotId'] as String?,
   docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
   photos: (json['photos'] as List<dynamic>).map((e) => e as String).toList(),
   stagesCompleted: (json['stagesCompleted'] as List<dynamic>)
@@ -56,10 +54,8 @@ Map<String, dynamic> _$FamilyToJson(Family instance) => <String, dynamic>{
   'mukhiyaHealth': instance.mukhiyaHealth,
   'relocationOption': Family._fromString(instance.relocationOption),
   'currentStage': instance.currentStage,
-  'currentOptionStage': instance.currentOptionStage,
-  'currentOptionSubStage': instance.currentOptionSubStage,
   'members': instance.members,
-  'plots': instance.plots,
+  'plotId': instance.plotId,
   'docs': instance.docs,
   'photos': instance.photos,
   'stagesCompleted': instance.stagesCompleted,
@@ -71,13 +67,6 @@ Member _$MemberFromJson(Map<String, dynamic> json) => Member(
   gender: json['gender'] as String,
   healthStatus: json['healthStatus'] as String,
   photo: json['photo'] as String,
-  currentStage: json['currentStage'] as String,
-  currentOptionStage: _toInt(json['currentOptionStage']),
-  currentOptionSubStage: _toInt(json['currentOptionSubStage']),
-  relocationOption: json['relocationOption'] as String,
-  stagesCompleted: (json['stagesCompleted'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
 );
 
 Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
@@ -86,11 +75,6 @@ Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
   'gender': instance.gender,
   'healthStatus': instance.healthStatus,
   'photo': instance.photo,
-  'currentStage': instance.currentStage,
-  'currentOptionStage': instance.currentOptionStage,
-  'currentOptionSubStage': instance.currentOptionSubStage,
-  'relocationOption': instance.relocationOption,
-  'stagesCompleted': instance.stagesCompleted,
 };
 
 UpdateDelete _$UpdateDeleteFromJson(Map<String, dynamic> json) => UpdateDelete(

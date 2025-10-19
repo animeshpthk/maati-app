@@ -130,12 +130,6 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                 itemCount: family!.members.length,
                 itemBuilder: (context, index) {
                   return CustomListTileForMembers(
-                    onTap: () {
-                      context.push(
-                        '/families/${widget.villageId}/${widget.userId}/${widget.familyId}/${family!.members[index].name}${DateTime.now().millisecondsSinceEpoch}',
-                        extra: family!.members[index],
-                      );
-                    },
                     member: family!.members[index],
                   );
                 },

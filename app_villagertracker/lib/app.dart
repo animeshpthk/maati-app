@@ -3,15 +3,12 @@ import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
-import 'package:app_villagertracker/models/member_update.dart';
 import 'package:app_villagertracker/models/user.dart';
-import 'package:app_villagertracker/models/feedback.dart' as fb;
 import 'package:app_villagertracker/screens/add_feedback.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
-import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
@@ -19,14 +16,11 @@ import 'package:app_villagertracker/screens/feedback_detail.dart';
 import 'package:app_villagertracker/screens/home.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
-import 'package:app_villagertracker/screens/member_details.dart';
 import 'package:app_villagertracker/screens/plot_detail.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
 import 'package:app_villagertracker/screens/signup.dart';
-import 'package:app_villagertracker/screens/update_family_member_update.dart';
 import 'package:app_villagertracker/screens/update_family_update.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
-import 'package:app_villagertracker/screens/verify_member_updates.dart';
 import 'package:app_villagertracker/screens/view_feedbacks.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -214,27 +208,6 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path: '/families/:villageId/:userId/:familyId/:memberId',
-          builder: (context, state) => AuthGuard(
-            child: MemberDetailsScreen(
-              villageId: state.pathParameters["villageId"]!,
-              userId: state.pathParameters["userId"]!,
-              familyId: state.pathParameters["familyId"]!,
-              member: state.extra as Member,
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/family_update_member/:villageId/:userId/:familyId',
-          builder: (context, state) => AuthGuard(
-            child: EditFamilyMemberScreen(
-              userId: state.pathParameters["userId"]!,
-              familyId: state.pathParameters["familyId"]!,
-              member: state.extra as Member,
-            ),
-          ),
-        ),
-        GoRoute(
           path: '/family_update_family/:villageId/:userId/:familyId',
           builder: (context, state) => AuthGuard(
             child: EditFamilyScreen(
@@ -254,16 +227,6 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path: '/view_updates_member/:villageId/:userId/:familyId',
-          builder: (context, state) => AuthGuard(
-            child: VerifyMemberUpdateScreen(
-              familyId: state.pathParameters['familyId']!,
-              userId: state.pathParameters['userId']!,
-              member: state.extra as Member,
-            ),
-          ),
-        ),
-        GoRoute(
           path: '/update_family_update/:villageId/:userId/:familyId',
           builder: (c, s) => AuthGuard(
             child: UpdateFamilyUpdateScreen(
@@ -274,33 +237,11 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path:
-              '/update_member_update/:villageId/:userId/:familyId/:nameUpdate',
-          builder: (c, s) => AuthGuard(
-            child: UpdateMemberUpdateScreen(
-              nameUpdate: s.pathParameters['nameUpdate']!,
-              userId: s.pathParameters['userId']!,
-              update: s.extra as MemberUpdate,
-              familyId: s.pathParameters['familyId']!,
-            ),
-          ),
-        ),
-        GoRoute(
           path: '/add_family_update/:villageId/:userId/:familyId',
           builder: (c, s) => AuthGuard(
             child: EditFamilyScreen(
               userId: s.pathParameters['userId']!,
               family: s.extra as Family,
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/add_member_update/:villageId/:userId/:familyId',
-          builder: (c, s) => AuthGuard(
-            child: EditFamilyMemberScreen(
-              userId: s.pathParameters['userId']!,
-              familyId: s.pathParameters['familyId']!,
-              member: s.extra as Member,
             ),
           ),
         ),

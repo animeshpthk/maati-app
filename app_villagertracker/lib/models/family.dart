@@ -55,13 +55,13 @@ class Family {
   final String relocationOption;
 
   final String currentStage;
-  @JsonKey(fromJson: _toInt)
-  final int currentOptionStage;
-  @JsonKey(fromJson: _toInt)
-  final int currentOptionSubStage;
+  //@JsonKey(fromJson: _toInt)
+  //final int currentOptionStage;
+  //@JsonKey(fromJson: _toInt)
+  //final int currentOptionSubStage;
 
   final List<Member> members;
-  final List<String> plots;
+  final String? plotId;
 
   final List<String> docs;
   final List<String> photos;
@@ -79,10 +79,10 @@ class Family {
     required this.mukhiyaHealth,
     required this.relocationOption,
     required this.currentStage,
-    required this.currentOptionStage,
-    required this.currentOptionSubStage,
+    //required this.currentOptionStage,
+    //required this.currentOptionSubStage,
     required this.members,
-    required this.plots,
+    this.plotId,
     required this.docs,
     required this.photos,
     required this.stagesCompleted,
@@ -103,13 +103,6 @@ class Member {
   final String gender;
   final String healthStatus;
   final String photo;
-  final String currentStage;
-  @JsonKey(fromJson: _toInt)
-  final int currentOptionStage;
-  @JsonKey(fromJson: _toInt)
-  final int currentOptionSubStage;
-  final String relocationOption;
-  final List<String> stagesCompleted;
 
   Member({
     required this.name,
@@ -117,11 +110,6 @@ class Member {
     required this.gender,
     required this.healthStatus,
     required this.photo,
-    required this.currentStage,
-    required this.currentOptionStage,
-    required this.currentOptionSubStage,
-    required this.relocationOption,
-    required this.stagesCompleted,
   });
 
   factory Member.fromJson(Map<String, dynamic> json) => _$MemberFromJson(json);
