@@ -70,7 +70,6 @@ class TokenInterceptor extends Interceptor {
     try {
       if (!excluding.contains(options.path)) {
         final token = await AuthStorage.instance.getAccessToken();
-        final AppLogger logger = AppLogger();
         if (token != null && token.isNotEmpty) {
           options.headers["Authorization"] = "Bearer $token";
         }

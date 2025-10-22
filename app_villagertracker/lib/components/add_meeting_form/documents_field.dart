@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:app_villagertracker/components/document_previewer.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
@@ -74,104 +75,82 @@ class _DocumentsFieldState extends State<DocumentsField> {
               // Existing Docs
               if (!_isLoading) ...[
                 ...pickedDocs.map((doc) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () {
-                        // Confirm delete
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text("Delete Document"),
-                            content: Text("Delete ${doc.name}?"),
-                            actions: [
-                              TextButton(
-                                onPressed: () async {
-                                  final newList = List<PlatformFile>.from(
-                                    pickedDocs,
-                                  );
-                                  int urlIndex = newList.indexOf(doc);
-                                  newList.remove(doc);
-                                  String url = urlList.removeAt(urlIndex);
-                                  await SingletonApiClient.apiClient
-                                      .deleteFile({'url': url})
-                                      .then((response) {
+                  return DocumentPreviewer(
+                    onPressed: () {
+                      // Confirm delete
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text("Delete Document"),
+                          content: Text("Delete ${doc.name}?"),
+                          actions: [
+                            TextButton(
+                              onPressed: () async {
+                                final newList = List<PlatformFile>.from(
+                                  pickedDocs,
+                                );
+                                int urlIndex = newList.indexOf(doc);
+                                newList.remove(doc);
+                                String url = urlList.removeAt(urlIndex);
+                                await SingletonApiClient.apiClient
+                                    .deleteFile({'url': url})
+                                    .then((response) {
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(response.message),
+                                          ),
+                                        );
+                                        widget.onChanged(urlList);
+                                        setState(() => pickedDocs = newList);
+                                        Navigator.of(context).pop();
+                                      }
+                                    })
+                                    .catchError((error) {
+                                      urlList.insert(urlIndex, url);
+                                      if (error is DioException) {
                                         if (context.mounted) {
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(
                                             SnackBar(
-                                              content: Text(response.message),
+                                              content: Text(
+                                                error.error.toString(),
+                                              ),
                                             ),
                                           );
-                                          widget.onChanged(urlList);
-                                          setState(() => pickedDocs = newList);
-                                          Navigator.of(context).pop();
                                         }
-                                      })
-                                      .catchError((error) {
-                                        urlList.insert(urlIndex, url);
-                                        if (error is DioException) {
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  error.error.toString(),
-                                                ),
+                                      } else {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "Unexpected Error: $error",
                                               ),
-                                            );
-                                          }
-                                        } else {
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  "Unexpected Error: $error",
-                                                ),
-                                              ),
-                                            );
-                                          }
+                                            ),
+                                          );
                                         }
-                                      });
-                                },
-                                child: const Text(
-                                  "Delete",
-                                  style: TextStyle(color: Colors.red),
-                                ),
+                                      }
+                                    });
+                              },
+                              child: const Text(
+                                "Delete",
+                                style: TextStyle(color: Colors.red),
                               ),
-                              TextButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: const Text("Cancel"),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      child: Container(
-                        width: 120,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade400),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.description, size: 40),
-                            const SizedBox(height: 8),
-                            Text(
-                              doc.name,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text("Cancel"),
                             ),
                           ],
                         ),
-                      ),
-                    ),
+                      );
+                    },
+                    doc: doc,
                   );
                 }),
               ] else ...[

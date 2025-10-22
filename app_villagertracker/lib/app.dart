@@ -36,7 +36,6 @@ import 'package:provider/provider.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
-
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -44,10 +43,8 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Brightness currentBrightness = Brightness.light;
   Locale _locale = const Locale('en');
-
   AppLogger logger = AppLogger();
   late Future<void> _initialized;
-
   void _toggleTheme() async {
     bool dark = currentBrightness == Brightness.dark;
     setState(() {
@@ -69,7 +66,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   late final GoRouter _router;
-
   Future<void> _checkAuth() async {
     final isValidToken = await SingletonApiClient.checkTokenValid();
     if (!isValidToken) AuthStorage.instance.clearAll();
@@ -77,7 +73,6 @@ class _MyAppState extends State<MyApp> {
     final initialLocation = (token != null && token.isNotEmpty && isValidToken)
         ? '/home'
         : '/welcome';
-
     final user = await AuthStorage.instance.getUser();
     final accessLevel = user?.role.status ?? 1;
     if (mounted) {
@@ -136,7 +131,6 @@ class _MyAppState extends State<MyApp> {
           path: '/welcome/signup',
           builder: (context, state) => SignupScreen(),
         ),
-
         GoRoute(
           path: '/meetings/:villageId/:userId',
           pageBuilder: (context, state) => MaterialPage(
@@ -281,7 +275,6 @@ class _MyAppState extends State<MyApp> {
     try {
       final dark = await AppPreferences.loadDarkMode();
       final localeCode = await AppPreferences.loadLocale();
-
       setState(() {
         currentBrightness = dark ? Brightness.dark : Brightness.light;
         _locale = Locale(localeCode);
