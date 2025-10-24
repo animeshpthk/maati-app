@@ -52,6 +52,8 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
       final responseP = await SingletonApiClient.apiClient.getPlotByVillageId(
         widget.villageId,
         user!.userId,
+        null,
+        null,
       );
       final itemsB = responseB.result?.items ?? [];
       final itemsP = responseP.result?.items ?? [];

@@ -14,6 +14,7 @@ import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/feedback_detail.dart';
 import 'package:app_villagertracker/screens/home.dart';
+import 'package:app_villagertracker/screens/houses.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/plot_detail.dart';
@@ -254,6 +255,15 @@ class _MyAppState extends State<MyApp> {
           path: '/feedback_details/:id',
           builder: (c, s) => AuthGuard(
             child: FeedbackDetailsScreen(feedbackId: s.pathParameters['id']!),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: HouseScreen(
+              villageId: s.pathParameters['villageId']!,
+              userId: s.pathParameters['userId']!,
+            ),
           ),
         ),
       ],

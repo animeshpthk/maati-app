@@ -12,6 +12,8 @@ ResultWithCount<T> _$ResultWithCountFromJson<T>(
 ) => ResultWithCount<T>(
   count: (json['count'] as num).toInt(),
   items: (json['items'] as List<dynamic>).map(fromJsonT).toList(),
+  limit: (json['limit'] as num?)?.toInt(),
+  page: (json['page'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$ResultWithCountToJson<T>(
@@ -20,6 +22,8 @@ Map<String, dynamic> _$ResultWithCountToJson<T>(
 ) => <String, dynamic>{
   'count': instance.count,
   'items': instance.items.map(toJsonT).toList(),
+  'limit': instance.limit,
+  'page': instance.page,
 };
 
 ResultWithCountAndFilters<T> _$ResultWithCountAndFiltersFromJson<T>(
@@ -28,6 +32,8 @@ ResultWithCountAndFilters<T> _$ResultWithCountAndFiltersFromJson<T>(
 ) => ResultWithCountAndFilters<T>(
   count: (json['count'] as num).toInt(),
   data: (json['data'] as List<dynamic>).map(fromJsonT).toList(),
+  limit: (json['limit'] as num?)?.toInt(),
+  page: (json['page'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$ResultWithCountAndFiltersToJson<T>(
@@ -36,4 +42,6 @@ Map<String, dynamic> _$ResultWithCountAndFiltersToJson<T>(
 ) => <String, dynamic>{
   'count': instance.count,
   'data': instance.data.map(toJsonT).toList(),
+  'limit': instance.limit,
+  'page': instance.page,
 };

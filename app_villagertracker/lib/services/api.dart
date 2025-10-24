@@ -4,6 +4,7 @@ import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/fileresponse.dart';
+import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/options.dart';
@@ -62,6 +63,27 @@ abstract class ApiClient {
     @Body() MeetingUpdate updatedMeeting,
   );
 
+  // NOTE: Houses
+  @POST('/house/insert')
+  Future<ApiResponse> insertHouse(@Body() HousePayload house);
+  @PUT('/house/{plotId}')
+  Future<ApiResponse> updateHouse(
+    @Path('plotId') String plotId,
+    @Body() HouseUpdate updatedHouse,
+  );
+  @DELETE('/house/{plotId}')
+  Future<ApiResponse> deleteHouse(@Path('plotId') String plotId);
+  @GET('/house/one/{plotId}')
+  Future<ApiResponse<House>> getHouseByPlotId(@Path('plotId') String plotId);
+  @GET('/house/{villageId}')
+  Future<ApiResponse<ResultWithCount<House>>> getHousesByVillageId(
+    @Path('villageId') String villageId,
+    @Query("userId") String userId,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
+    @Query('deleted') int? deleted,
+  );
+
   // NOTE: Buildings
 
   @GET('/buildings/{id}')
@@ -75,7 +97,11 @@ abstract class ApiClient {
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     @Path("id") String id,
     @Query("userId") String userId,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
   );
+  @GET('plots/one/{id}')
+  Future<ApiResponse<Plot>> getPlotByPlotId(@Path('id') String plotId);
 
   @POST('/plots/insert')
   Future<ApiResponse<Plot>> insertPlot(@Body() PlotPayload newPlot);
@@ -220,7 +246,7 @@ class SingletonApiClient {
               onResponse: (response, handler) {
                 if (!kReleaseMode) {
                   alogger.i(
-                    "Response from ${response.requestOptions.uri}:\n${response.data}",
+                    "${response.requestOptions.uri}:\n${response.data}",
                   );
                 }
                 handler.next(response);
