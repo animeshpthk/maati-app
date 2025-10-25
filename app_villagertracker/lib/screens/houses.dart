@@ -186,6 +186,12 @@ class _HouseScreenState extends State<HouseScreen> {
                     return CustomListTileForHouses(
                       house: house,
                       villageName: widget.villageId,
+                      onTap: () {
+                        context.push(
+                          '/houses/${widget.villageId}/${widget.userId}/${house.plotId}',
+                          extra: house,
+                        );
+                      },
                       onEdit: () {
                         // Navigator.push(
                         //   context,

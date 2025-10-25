@@ -3,6 +3,7 @@ import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
+import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/add_feedback.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
@@ -14,6 +15,8 @@ import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/feedback_detail.dart';
 import 'package:app_villagertracker/screens/home.dart';
+import 'package:app_villagertracker/screens/home_detail.dart';
+import 'package:app_villagertracker/screens/house_detail.dart';
 import 'package:app_villagertracker/screens/houses.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
@@ -263,6 +266,27 @@ class _MyAppState extends State<MyApp> {
             child: HouseScreen(
               villageId: s.pathParameters['villageId']!,
               userId: s.pathParameters['userId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId/:houseId',
+          builder: (c, s) => AuthGuard(
+            child: HouseDetailsScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              house: s.extra as House,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId/:houseId/homes/:typeId/:homeId',
+          builder: (c, s) => AuthGuard(
+            child: HomeDetailsScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              home: s.extra as HomeDetail,
+              typeId: s.pathParameters['typeId']!,
             ),
           ),
         ),
