@@ -1,48 +1,53 @@
-import 'package:app_villagertracker/components/custom_list_tile_for_members.dart';
-import 'package:app_villagertracker/components/custom_stages_tile.dart';
-import 'package:app_villagertracker/models/family.dart';
-import 'package:app_villagertracker/models/options.dart';
+import 'package:app_villagertracker/components/plot_option_tile.dart';
+import 'package:app_villagertracker/main.dart';
+import 'package:app_villagertracker/models/building.dart';
+import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-class MemberDetailsScreen extends StatefulWidget {
-  final String familyId;
+class HomeDetailsScreen extends StatefulWidget {
   final String userId;
   final String villageId;
-  final Member member;
-  const MemberDetailsScreen({
+  final String typeId;
+  final HomeDetail home;
+  const HomeDetailsScreen({
     super.key,
-    required this.familyId,
     required this.userId,
     required this.villageId,
-    required this.member,
+    required this.home,
+    required this.typeId,
   });
 
   @override
-  State<MemberDetailsScreen> createState() => _MemberDetailsScreenState();
+  State<HomeDetailsScreen> createState() => _HomeDetailsScreenState();
 }
 
-class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
+class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
   bool isLoading = true;
   bool isError = false;
   final AppLogger logger = AppLogger();
+  String buildingType = "";
 
-  List<OptionStage> _optionsList = [];
+  List<Stage> _optionsList = [];
 
-  Future _getOptions(Member member) async {
+  Future _getOptions(HomeDetail home) async {
     setState(() {
       isLoading = true;
       isError = false;
     });
     await SingletonApiClient.apiClient
-        .getOptions()
+        .getBuildingsByVillageId(widget.villageId, widget.userId)
         .then(
           (options) => setState(() {
+            buildingType = options.result!.items
+                .firstWhere((op) => op.typeId == widget.typeId)
+                .name;
             _optionsList = options.result!.items
-                .firstWhere((op) => op.optionId == member.relocationOption)
+                .firstWhere((op) => op.typeId == widget.typeId)
                 .stages
                 .where((stage) => stage.deleted == false)
                 .toList();
@@ -73,52 +78,65 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
         });
   }
 
-  bool _checkCheck(Member member, OptionStage stage) =>
-      member.stagesCompleted.contains(stage.stageId);
+  bool _checkCheck(HomeDetail home, Stage stage) =>
+      home.stagesCompleted.contains(stage.stageId);
 
   @override
   void initState() {
     super.initState();
-    _getOptions(widget.member);
+    _getOptions(widget.home);
   }
 
   @override
   Widget build(BuildContext context) {
+    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.familyId)),
+      appBar: AppBar(title: Text(widget.home.mukhiyaName)),
       body: Padding(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(30),
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              Icon(Icons.person_outline_rounded, size: 250),
-              _buildRow("Member Name", widget.member.name),
-              _buildRow("Member Age", widget.member.age),
-              _buildRow("Member Health", widget.member.healthStatus),
+              Text(
+                widget.home.mukhiyaName,
+                style: Theme.of(
+                  context,
+                ).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              _buildRow("Type:", buildingType),
+              _buildRow("Village ID:", widget.villageId.toString()),
 
               SizedBox(height: 50),
-
               Text("Stages", style: Theme.of(context).textTheme.headlineLarge),
-              SizedBox(height: 50),
+              SizedBox(height: 20),
               if (_optionsList.isNotEmpty)
                 ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: _optionsList.length,
-                  itemBuilder: (c, i) => StagesTile(
-                    isDone: _checkCheck(widget.member, _optionsList[i]),
+                  itemBuilder: (c, i) => PlotStagesTile(
+                    isDone: _checkCheck(widget.home, _optionsList[i]),
                     stage: _optionsList[i],
                   ),
                 ),
               SizedBox(height: 50),
               ElevatedButton(
-                onPressed: () {
-                  context.push(
-                    '/view_updates_member/${widget.villageId}/${widget.userId}/${widget.familyId}',
-                    extra: widget.member,
-                  );
+                onPressed: () async {
+                  // await Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => AuthGuard(
+                  //       child: HomeVerificationScreen(
+                  //         home: widget.home,
+                  //         userId: widget.userId,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // );
+                  // _getOptions(widget.home);
                 },
-                child: Text("View Member Updates"),
+                child: Text("View Home Updates"),
               ),
             ],
             if (isLoading && !isError)

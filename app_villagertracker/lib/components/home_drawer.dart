@@ -178,6 +178,13 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           response.token!,
                         );
                         await AuthStorage.instance.setUser(response.user!);
+                      } else {
+                        AuthStorage.instance.clearAll();
+                        if (context.mounted) {
+                          context.pushReplacement(
+                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                          );
+                        }
                       }
                     })
                     .catchError((error) {

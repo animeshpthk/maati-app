@@ -34,8 +34,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isSquareish = (size.height / size.width) < 1.3;
     return Stack(
       children: [
         PopScope(

@@ -14,12 +14,29 @@ class EditPlotScreen extends StatelessWidget {
       appBar: AppBar(title: const Text("Edit Plot")),
       body: Padding(
         padding: const EdgeInsets.all(40),
-        child: Stack(
-          children: [
-            Positioned(top: 60, left: 0, child: LogoHero(alpha: 0.4)),
-            Positioned(bottom: 80, left: 170, child: LogoTextHero(alpha: 0.4)),
-            Center(child: EditPlotForm(plot: plot)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              Positioned(
+                top: constraints.maxHeight * 0.1,
+                right: 0,
+                left: 0,
+                child: LogoHero(alpha: 0.4),
+              ),
+              Positioned(
+                bottom: constraints.maxHeight * 0.1,
+                right: 0,
+                left: 0,
+                child: LogoTextHero(alpha: 0.4),
+              ),
+              Positioned(
+                top: constraints.maxHeight * 0.47,
+                left: 0,
+                right: 0,
+                child: EditPlotForm(plot: plot),
+              ),
+            ],
+          ),
         ),
       ),
     );

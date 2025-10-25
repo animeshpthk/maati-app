@@ -1,12 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/app.dart';
 import 'package:provider/provider.dart';
+import 'package:device_preview/device_preview.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AccessLevelProvider(),
-      child: const MyApp(),
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (context) => ChangeNotifierProvider(
+        create: (_) => AccessLevelProvider(),
+        child: const MyApp(),
+      ),
     ),
   );
 }

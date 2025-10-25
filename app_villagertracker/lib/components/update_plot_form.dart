@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
+import 'package:app_villagertracker/models/user.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/building.dart';
@@ -39,8 +41,9 @@ class _EditPlotFormState extends State<EditPlotForm> {
   }
 
   void _getTypeIds() async {
+    User? user = await AuthStorage.instance.getUser();
     await SingletonApiClient.apiClient
-        .getBuildingsByVillageId(widget.plot.villageId)
+        .getBuildingsByVillageId(widget.plot.villageId, user!.userId)
         .then((response) {
           setState(() {
             buildingTypeIdList = response.result!.items

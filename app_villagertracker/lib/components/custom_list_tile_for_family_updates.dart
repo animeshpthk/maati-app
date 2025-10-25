@@ -55,7 +55,6 @@ class _CustomListTileForFamilyUpdatesState
         Card(
           elevation: 3,
           color: levelColor,
-          margin: const EdgeInsets.only(left: 12, right: 12, top: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -83,7 +82,7 @@ class _CustomListTileForFamilyUpdatesState
                 _buildRow("Update Name", widget.update.name.toString()),
                 _buildRow(
                   "Update Docs:",
-                  widget.update.docs.isEmpty
+                  widget.update.docs == null || widget.update.docs!.isEmpty
                       ? "No Docs"
                       : widget.update.docs.toString(),
                 ),

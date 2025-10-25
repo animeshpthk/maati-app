@@ -29,15 +29,13 @@ FamilyUpdate _$FamilyUpdateFromJson(Map<String, dynamic> json) => FamilyUpdate(
   updateId: json['updateId'] as String,
   currentStage: json['currentStage'] as String,
   name: json['name'] as String,
-  docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
+  docs: (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList(),
   notes: json['notes'] as String?,
   status: (json['status'] as num).toInt(),
   verifiedBy: json['verifiedBy'] as String,
   insertedBy: json['insertedBy'] as String,
   verifiedAt: DateTime.parse(json['verifiedAt'] as String),
-  statusHistory: (json['statusHistory'] as List<dynamic>)
-      .map((e) => e as Map<String, dynamic>)
-      .toList(),
+  insertedAt: DateTime.parse(json['insertedAt'] as String),
 );
 
 Map<String, dynamic> _$FamilyUpdateToJson(FamilyUpdate instance) =>
@@ -45,13 +43,13 @@ Map<String, dynamic> _$FamilyUpdateToJson(FamilyUpdate instance) =>
       'updateId': instance.updateId,
       'currentStage': instance.currentStage,
       'name': instance.name,
-      'docs': instance.docs,
+      'docs': ?instance.docs,
       'notes': ?instance.notes,
       'status': instance.status,
       'verifiedBy': instance.verifiedBy,
       'insertedBy': instance.insertedBy,
       'verifiedAt': instance.verifiedAt.toIso8601String(),
-      'statusHistory': instance.statusHistory,
+      'insertedAt': instance.insertedAt.toIso8601String(),
     };
 
 FamilyUpdateVerifyPayload _$FamilyUpdateVerifyPayloadFromJson(

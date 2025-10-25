@@ -3,30 +3,28 @@ import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
-import 'package:app_villagertracker/models/member_update.dart';
+import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/models/user.dart';
-import 'package:app_villagertracker/models/feedback.dart' as fb;
 import 'package:app_villagertracker/screens/add_feedback.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
-import 'package:app_villagertracker/screens/edit_family_member.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/feedback_detail.dart';
 import 'package:app_villagertracker/screens/home.dart';
+import 'package:app_villagertracker/screens/home_detail.dart';
+import 'package:app_villagertracker/screens/house_detail.dart';
+import 'package:app_villagertracker/screens/houses.dart';
 import 'package:app_villagertracker/screens/login.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
-import 'package:app_villagertracker/screens/member_details.dart';
 import 'package:app_villagertracker/screens/plot_detail.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
 import 'package:app_villagertracker/screens/signup.dart';
-import 'package:app_villagertracker/screens/update_family_member_update.dart';
 import 'package:app_villagertracker/screens/update_family_update.dart';
 import 'package:app_villagertracker/screens/verify_family_updates.dart';
-import 'package:app_villagertracker/screens/verify_member_updates.dart';
 import 'package:app_villagertracker/screens/view_feedbacks.dart';
 import 'package:app_villagertracker/screens/welcome.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -42,7 +40,6 @@ import 'package:provider/provider.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
-
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -50,10 +47,8 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Brightness currentBrightness = Brightness.light;
   Locale _locale = const Locale('en');
-
   AppLogger logger = AppLogger();
   late Future<void> _initialized;
-
   void _toggleTheme() async {
     bool dark = currentBrightness == Brightness.dark;
     setState(() {
@@ -75,7 +70,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   late final GoRouter _router;
-
   Future<void> _checkAuth() async {
     final isValidToken = await SingletonApiClient.checkTokenValid();
     if (!isValidToken) AuthStorage.instance.clearAll();
@@ -83,7 +77,6 @@ class _MyAppState extends State<MyApp> {
     final initialLocation = (token != null && token.isNotEmpty && isValidToken)
         ? '/home'
         : '/welcome';
-
     final user = await AuthStorage.instance.getUser();
     final accessLevel = user?.role.status ?? 1;
     if (mounted) {
@@ -142,7 +135,6 @@ class _MyAppState extends State<MyApp> {
           path: '/welcome/signup',
           builder: (context, state) => SignupScreen(),
         ),
-
         GoRoute(
           path: '/meetings/:villageId/:userId',
           pageBuilder: (context, state) => MaterialPage(
@@ -214,27 +206,6 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path: '/families/:villageId/:userId/:familyId/:memberId',
-          builder: (context, state) => AuthGuard(
-            child: MemberDetailsScreen(
-              villageId: state.pathParameters["villageId"]!,
-              userId: state.pathParameters["userId"]!,
-              familyId: state.pathParameters["familyId"]!,
-              member: state.extra as Member,
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/family_update_member/:villageId/:userId/:familyId',
-          builder: (context, state) => AuthGuard(
-            child: EditFamilyMemberScreen(
-              userId: state.pathParameters["userId"]!,
-              familyId: state.pathParameters["familyId"]!,
-              member: state.extra as Member,
-            ),
-          ),
-        ),
-        GoRoute(
           path: '/family_update_family/:villageId/:userId/:familyId',
           builder: (context, state) => AuthGuard(
             child: EditFamilyScreen(
@@ -249,17 +220,9 @@ class _MyAppState extends State<MyApp> {
             child: VerifyFamilyUpdateScreen(
               familyId: state.pathParameters['familyId']!,
               userId: state.pathParameters['userId']!,
+              villageId: state.pathParameters['villageId']!,
+              currentStage: state.uri.queryParameters['currentStage'],
               family: state.extra as Family,
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/view_updates_member/:villageId/:userId/:familyId',
-          builder: (context, state) => AuthGuard(
-            child: VerifyMemberUpdateScreen(
-              familyId: state.pathParameters['familyId']!,
-              userId: state.pathParameters['userId']!,
-              member: state.extra as Member,
             ),
           ),
         ),
@@ -274,33 +237,11 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path:
-              '/update_member_update/:villageId/:userId/:familyId/:nameUpdate',
-          builder: (c, s) => AuthGuard(
-            child: UpdateMemberUpdateScreen(
-              nameUpdate: s.pathParameters['nameUpdate']!,
-              userId: s.pathParameters['userId']!,
-              update: s.extra as MemberUpdate,
-              familyId: s.pathParameters['familyId']!,
-            ),
-          ),
-        ),
-        GoRoute(
           path: '/add_family_update/:villageId/:userId/:familyId',
           builder: (c, s) => AuthGuard(
             child: EditFamilyScreen(
               userId: s.pathParameters['userId']!,
               family: s.extra as Family,
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/add_member_update/:villageId/:userId/:familyId',
-          builder: (c, s) => AuthGuard(
-            child: EditFamilyMemberScreen(
-              userId: s.pathParameters['userId']!,
-              familyId: s.pathParameters['familyId']!,
-              member: s.extra as Member,
             ),
           ),
         ),
@@ -317,6 +258,36 @@ class _MyAppState extends State<MyApp> {
           path: '/feedback_details/:id',
           builder: (c, s) => AuthGuard(
             child: FeedbackDetailsScreen(feedbackId: s.pathParameters['id']!),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: HouseScreen(
+              villageId: s.pathParameters['villageId']!,
+              userId: s.pathParameters['userId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId/:houseId',
+          builder: (c, s) => AuthGuard(
+            child: HouseDetailsScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              house: s.extra as House,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/houses/:villageId/:userId/:houseId/homes/:typeId/:homeId',
+          builder: (c, s) => AuthGuard(
+            child: HomeDetailsScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              home: s.extra as HomeDetail,
+              typeId: s.pathParameters['typeId']!,
+            ),
           ),
         ),
       ],
@@ -338,7 +309,6 @@ class _MyAppState extends State<MyApp> {
     try {
       final dark = await AppPreferences.loadDarkMode();
       final localeCode = await AppPreferences.loadLocale();
-
       setState(() {
         currentBrightness = dark ? Brightness.dark : Brightness.light;
         _locale = Locale(localeCode);

@@ -1,47 +1,57 @@
-  Family? family;
-  bool isLoading = true;
-  bool isError = false;
-  final AppLogger logger = AppLogger();
 
-  void _getFamily() async {
-    await SingletonApiClient.apiClient
-        .getFamily(widget.familyId)
-        .then((response) async {
-          await _getOptions();
-          setState(() {
-            family = response.result;
-            isLoading = false;
-            isError = family == null;
-          });
-          if (isError) {
-            if (mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text("Invalid Family ID")));
-            }
-          }
-        })
-        .catchError((error) {
-          if (error is DioException) {
-            logger.e(error.error, error: error);
-          } else {
-            logger.e(error, error: error);
-          }
-          setState(() {
-            isLoading = false;
-            isError = true;
-          });
-        });
-  }
+@JsonSerializable()
+class Family {
+  final String familyId;
+  final String villageId;
+  @JsonKey(fromJson: _toDouble)
+  final double lat;
+  @JsonKey(fromJson: _toDouble)
+  final double long;
+  final String mukhiyaName;
+  final String mukhiyaPhoto;
+  final String mukhiyaAge;
+  final String mukhiyaHealth;
+  @JsonKey(fromJson: _toString, toJson: _fromString)
+  final String relocationOption;
 
-  List<OptionStage> _optionsList = [];
+  final String currentStage;
+  @JsonKey(fromJson: _toInt)
+  final int currentOptionStage;
+  @JsonKey(fromJson: _toInt)
+  final int currentOptionSubStage;
 
-  Future _getOptions() async {
-    await SingletonApiClient.apiClient.getOptions().then(
-      (options) => setState(() {
-        _optionsList = options.result!.items
-            .firstWhere((op) => op.name == family!.relocationOption)
-            .stages;
-      }),
-    );
-  }
+  final List<Member> members;
+  final List<String> plots;
+
+  final List<String> docs;
+  final List<String> photos;
+
+  final List<String> stagesCompleted;
+
+  Family({
+    required this.familyId,
+    required this.villageId,
+    required this.lat,
+    required this.long,
+    required this.mukhiyaName,
+    required this.mukhiyaPhoto,
+    required this.mukhiyaAge,
+    required this.mukhiyaHealth,
+    required this.relocationOption,
+    required this.currentStage,
+    required this.currentOptionStage,
+    required this.currentOptionSubStage,
+    required this.members,
+    required this.plots,
+    required this.docs,
+    required this.photos,
+    required this.stagesCompleted,
+  });
+
+  factory Family.fromJson(Map<String, dynamic> json) => _$FamilyFromJson(json);
+
+  Map<String, dynamic> toJson() => _$FamilyToJson(this);
+  // Converter
+  static String _toString(dynamic value) => value?.toString() ?? '';
+  static dynamic _fromString(String value) => value;
+}

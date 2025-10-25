@@ -4,7 +4,13 @@ import 'package:flutter/material.dart';
 class StagesTile extends StatelessWidget {
   final bool isDone;
   final OptionStage stage;
-  const StagesTile({required this.isDone, required this.stage, super.key});
+  final VoidCallback onPressed;
+  const StagesTile({
+    required this.isDone,
+    required this.stage,
+    required this.onPressed,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +25,7 @@ class StagesTile extends StatelessWidget {
       padding: EdgeInsetsDirectional.symmetric(vertical: 10),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {},
+        onTap: onPressed,
         child: Ink(
           decoration: BoxDecoration(
             color: bgColor,

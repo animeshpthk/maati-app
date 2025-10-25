@@ -37,15 +37,16 @@ class _MeetingScreenState extends State<MeetingScreen> {
     });
 
     SingletonApiClient.apiClient
-        .getMeetingsByVillageId(widget.villageId)
+        .getMeetingsByVillageId(widget.villageId, widget.heldBy)
         .then((value) {
           setState(() {
-            response = value.result?.toList() ?? [];
+            response = [...value.result?.items.toList() ?? []]
+              ..sort((a, b) => -a.time.compareTo(b.time));
             filteredresponse = response;
             isLoading = false;
           });
 
-          value.result?.forEach((meet) => logger.i(meet.heldBy));
+          value.result?.items.forEach((meet) => logger.i(meet.heldBy));
 
           if (mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();

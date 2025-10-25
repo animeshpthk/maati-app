@@ -12,12 +12,29 @@ class AddPlotScreen extends StatelessWidget {
       appBar: AppBar(title: Text("Add Plot")),
       body: Padding(
         padding: EdgeInsetsGeometry.all(40),
-        child: Stack(
-          children: [
-            Positioned(top: 60, left: 0, child: LogoHero(alpha: 0.4)),
-            Positioned(bottom: 80, left: 170, child: LogoTextHero(alpha: 0.4)),
-            Center(child: AddPlotForm(villageId: villageId)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              Positioned(
+                top: constraints.maxHeight * 0.1,
+                right: 0,
+                left: 0,
+                child: LogoHero(alpha: 0.4),
+              ),
+              Positioned(
+                bottom: constraints.maxHeight * 0.1,
+                right: 0,
+                left: 0,
+                child: LogoTextHero(alpha: 0.4),
+              ),
+              Positioned(
+                top: constraints.maxHeight * 0.47,
+                left: 0,
+                right: 0,
+                child: AddPlotForm(villageId: villageId),
+              ),
+            ],
+          ),
         ),
       ),
     );
