@@ -112,7 +112,7 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
 
   Future<void> viewUpdatesPage() {
     return context.push(
-      '/add_family_update/:villageId/${widget.userId}/:familyId',
+      '/add_family_update/${widget.villageId}/${widget.userId}/${widget.familyId}/${widget.currentStage}',
       extra: widget.family,
     );
   }

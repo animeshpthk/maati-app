@@ -11,7 +11,13 @@ import 'package:rename/platform_file_editors/abs_platform_file_editor.dart';
 class DocumentsField extends StatefulWidget {
   final Function(List<String>) onChanged;
   final List<String>? initialValue;
-  const DocumentsField({required this.onChanged, this.initialValue, super.key});
+  final List<String> allowedExtensions;
+  const DocumentsField({
+    required this.onChanged,
+    this.initialValue,
+    this.allowedExtensions = const ['pdf', 'csv'],
+    super.key,
+  });
 
   @override
   State<DocumentsField> createState() => _DocumentsFieldState();
@@ -34,132 +40,165 @@ class _DocumentsFieldState extends State<DocumentsField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text("Max Size: $MAXFILESIZE MB per file"),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 140,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              // Add Doc Button
-              InkWell(
-                onTap: pickDocs,
-                child: Container(
-                  width: 120,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.upload_file,
-                          size: 40,
-                          color: Colors.blueAccent,
-                        ),
-                        SizedBox(height: 8),
-                        Text("Add Doc"),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
 
-              const SizedBox(width: 8),
+        // Make add-doc button square
+        final itemWidth = screenWidth * 0.3; // 30% of screen width
+        final itemHeight = itemWidth; // square
+        final iconSize = itemWidth * 0.33;
+        final textFontSize = itemWidth * 0.12;
+        final spacing = screenWidth * 0.02;
 
-              // Existing Docs
-              if (!_isLoading) ...[
-                ...pickedDocs.map((doc) {
-                  return DocumentPreviewer(
-                    onPressed: () {
-                      // Confirm delete
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text("Delete Document"),
-                          content: Text("Delete ${doc.name}?"),
-                          actions: [
-                            TextButton(
-                              onPressed: () async {
-                                final newList = List<PlatformFile>.from(
-                                  pickedDocs,
-                                );
-                                int urlIndex = newList.indexOf(doc);
-                                newList.remove(doc);
-                                String url = urlList.removeAt(urlIndex);
-                                await SingletonApiClient.apiClient
-                                    .deleteFile({'url': url})
-                                    .then((response) {
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(response.message),
-                                          ),
-                                        );
-                                        widget.onChanged(urlList);
-                                        setState(() => pickedDocs = newList);
-                                        Navigator.of(context).pop();
-                                      }
-                                    })
-                                    .catchError((error) {
-                                      urlList.insert(urlIndex, url);
-                                      if (error is DioException) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                error.error.toString(),
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      } else {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                "Unexpected Error: $error",
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    });
-                              },
-                              child: const Text(
-                                "Delete",
-                                style: TextStyle(color: Colors.red),
-                              ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              "Max Size: $MAXFILESIZE MB per file",
+              style: TextStyle(
+                fontSize: screenWidth * 0.035,
+              ), // responsive text
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            SizedBox(
+              height: itemHeight,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  // Add Doc Button
+                  InkWell(
+                    onTap: pickDocs,
+                    child: Container(
+                      width: itemWidth,
+                      height: itemHeight,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(itemWidth * 0.07),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.upload_file,
+                              size: iconSize,
+                              color: Colors.blueAccent,
                             ),
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              child: const Text("Cancel"),
+                            SizedBox(height: itemHeight * 0.05),
+                            Text(
+                              "Add Doc",
+                              style: TextStyle(fontSize: textFontSize),
+                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(width: spacing),
+
+                  // Existing Docs
+                  if (!_isLoading)
+                    ...pickedDocs.map((doc) {
+                      return Padding(
+                        padding: EdgeInsets.only(right: spacing),
+                        child: DocumentPreviewer(
+                          onPressed: () {
+                            // Confirm delete
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text("Delete Document"),
+                                content: Text("Delete ${doc.name}?"),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () async {
+                                      final newList = List<PlatformFile>.from(
+                                        pickedDocs,
+                                      );
+                                      int urlIndex = newList.indexOf(doc);
+                                      newList.remove(doc);
+                                      String url = urlList.removeAt(urlIndex);
+                                      await SingletonApiClient.apiClient
+                                          .deleteFile({'url': url})
+                                          .then((response) {
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    response.message,
+                                                  ),
+                                                ),
+                                              );
+                                              widget.onChanged(urlList);
+                                              setState(
+                                                () => pickedDocs = newList,
+                                              );
+                                              Navigator.of(context).pop();
+                                            }
+                                          })
+                                          .catchError((error) {
+                                            urlList.insert(urlIndex, url);
+                                            if (error is DioException) {
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      error.error.toString(),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            } else {
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                      "Unexpected Error occurred",
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            }
+                                          });
+                                    },
+                                    child: const Text(
+                                      "Delete",
+                                      style: TextStyle(color: Colors.red),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: const Text("Cancel"),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          doc: doc,
+                          width: itemWidth,
+                          height: itemHeight,
+                        ),
                       );
-                    },
-                    doc: doc,
-                  );
-                }),
-              ] else ...[
-                Center(child: CircularProgressIndicator()),
-              ],
-            ],
-          ),
-        ),
-      ],
+                    })
+                  else
+                    Center(child: CircularProgressIndicator()),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -176,7 +215,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
     });
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'csv'],
+      allowedExtensions: widget.allowedExtensions,
       allowMultiple: true,
       withData: true,
     );

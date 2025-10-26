@@ -4,7 +4,6 @@ import 'package:app_villagertracker/components/add_meeting_form/documents_field.
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -26,7 +25,6 @@ class EditMeetingForm extends StatefulWidget {
 class _EditMeetingFormState extends State<EditMeetingForm> {
   final _formKey = GlobalKey<FormState>();
   AppLogger logger = AppLogger();
-  final picker = ImagePicker();
 
   String? venue;
   String? notes;
@@ -149,7 +147,6 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
           // Photos
           Text("Add Photos"),
           PhotosField(
-            picker: picker,
             onChanged: (updatedList) {
               setState(() {
                 galleryFiles = updatedList;

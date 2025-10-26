@@ -152,16 +152,6 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                     },
                   ),
                 ),
-              SizedBox(height: 50),
-              ElevatedButton(
-                onPressed: () {
-                  context.push(
-                    '/view_updates_family/${widget.villageId}/${widget.userId}/${widget.familyId}',
-                    extra: family!,
-                  );
-                },
-                child: Text("View Family Updates"),
-              ),
             ],
             if (isLoading && !isError)
               ConstrainedBox(
