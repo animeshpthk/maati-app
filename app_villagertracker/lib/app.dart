@@ -354,7 +354,7 @@ class _MyAppState extends State<MyApp> {
       builder: (ctx, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return MaterialApp(
-            theme: getAppTheme(brightness: currentBrightness),
+            theme: getAppTheme(context, brightness: currentBrightness),
             home: const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
@@ -371,7 +371,7 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             AppLocalizations.delegate,
           ],
-          theme: getAppTheme(brightness: currentBrightness),
+          theme: getAppTheme(context, brightness: currentBrightness),
           routerConfig: _router,
         );
       },

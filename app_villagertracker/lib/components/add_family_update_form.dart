@@ -125,6 +125,11 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 _name = name;
               }),
             ),
+            TextFormField(
+              decoration: InputDecoration(border: OutlineInputBorder()),
+              initialValue: widget.optionStage,
+              readOnly: true,
+            ),
             // DropdownButtonFormField<String>(
             //   initialValue: _selectedValue,
             //   decoration: InputDecoration(
