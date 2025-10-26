@@ -115,14 +115,17 @@ abstract class ApiClient {
   Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
 
   // NOTE: Plot Verification
-  @GET('/field_verification/{id}')
+  @GET('/field_verification/{villageId}/{id}')
   Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
+    @Path('villageId') String villageId,
     @Path('id') String plotId,
+    @Query('homeId') String? homeId,
   );
   @POST('/field_verification/insert/{id}')
   Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
     @Path('id') String plotId,
     @Body() PlotVerificationPayload verification,
+    @Query('homeId') String? homeId,
   );
   @PUT('/field_verification/{id1}/{id2}')
   Future<ApiResponse<dynamic>> updatePlotVerification(

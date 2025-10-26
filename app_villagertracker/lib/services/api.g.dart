@@ -651,10 +651,13 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
+    String villageId,
     String plotId,
+    String? homeId,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'homeId': homeId};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options =
@@ -662,7 +665,7 @@ class _ApiClient implements ApiClient {
           Options(method: 'GET', headers: _headers, extra: _extra)
               .compose(
                 _dio.options,
-                '/field_verification/${plotId}',
+                '/field_verification/${villageId}/${plotId}',
                 queryParameters: queryParameters,
                 data: _data,
               )
@@ -691,9 +694,11 @@ class _ApiClient implements ApiClient {
   Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
     String plotId,
     PlotVerificationPayload verification,
+    String? homeId,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'homeId': homeId};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(verification.toJson());

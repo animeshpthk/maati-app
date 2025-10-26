@@ -287,6 +287,7 @@ class _MyAppState extends State<MyApp> {
             child: HomeDetailsScreen(
               userId: s.pathParameters['userId']!,
               villageId: s.pathParameters['villageId']!,
+              plotId: s.pathParameters['houseId']!,
               home: s.extra as HomeDetail,
               typeId: s.pathParameters['typeId']!,
             ),

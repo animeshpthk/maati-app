@@ -1,7 +1,9 @@
+import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/plot_option_tile.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/house.dart';
+import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
@@ -10,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class HomeDetailsScreen extends StatefulWidget {
+  final String plotId;
   final String userId;
   final String villageId;
   final String typeId;
@@ -20,6 +23,7 @@ class HomeDetailsScreen extends StatefulWidget {
     required this.villageId,
     required this.home,
     required this.typeId,
+    required this.plotId,
   });
 
   @override
@@ -123,18 +127,21 @@ class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
               SizedBox(height: 50),
               ElevatedButton(
                 onPressed: () async {
-                  // await Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (context) => AuthGuard(
-                  //       child: HomeVerificationScreen(
-                  //         home: widget.home,
-                  //         userId: widget.userId,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // );
-                  // _getOptions(widget.home);
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AuthGuard(
+                        child: PlotVerificationScreen(
+                          typeId: widget.typeId,
+                          villageId: widget.villageId,
+                          plotId: widget.plotId,
+                          homeId: widget.home.homeId,
+                          userId: widget.userId,
+                        ),
+                      ),
+                    ),
+                  );
+                  _getOptions(widget.home);
                 },
                 child: Text("View Home Updates"),
               ),
