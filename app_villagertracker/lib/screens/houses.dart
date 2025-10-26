@@ -193,15 +193,12 @@ class _HouseScreenState extends State<HouseScreen> {
                         );
                       },
                       onEdit: () {
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //     builder: (context) => EditHouseScreen(
-                        //       house: house,
-                        //       authUserId: widget.userId,
-                        //     ),
-                        //   ),
-                        // ).then((_) => getResponse());
+                        context
+                            .push(
+                              '/edit_house/${widget.villageId}/${widget.userId}',
+                              extra: house,
+                            )
+                            .then((_) => getResponse());
                       },
                       onDelete: () {
                         showDialog(
@@ -222,7 +219,7 @@ class _HouseScreenState extends State<HouseScreen> {
                                     Navigator.of(context).pop();
 
                                     await SingletonApiClient.apiClient
-                                        .deleteHouse(house.familyId)
+                                        .deleteHouse(house.plotId)
                                         .then((delresponse) {
                                           logger.i(delresponse.message);
                                           getResponse();

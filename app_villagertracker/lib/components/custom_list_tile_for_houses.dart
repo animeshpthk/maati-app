@@ -77,9 +77,18 @@ class CustomListTileForHouses extends StatelessWidget {
           child: SimpleDialog(
             title: Text('Options'),
             children: [
-              SimpleDialogOption(onPressed: onEdit, child: const Text("Edit")),
               SimpleDialogOption(
-                onPressed: onDelete,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onEdit();
+                },
+                child: const Text("Edit"),
+              ),
+              SimpleDialogOption(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onDelete();
+                },
                 child: const Text("Delete"),
               ),
             ],
