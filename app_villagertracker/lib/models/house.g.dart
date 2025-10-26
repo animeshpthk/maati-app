@@ -56,8 +56,8 @@ HouseUpdate _$HouseUpdateFromJson(Map<String, dynamic> json) => HouseUpdate(
   villageId: json['villageId'] as String,
   familyId: json['familyId'] as String?,
   numberOfHome: (json['numberOfHome'] as num?)?.toInt() ?? 1,
-  homeDetails: (json['homeDetails'] as List<dynamic>)
-      .map((e) => HomeDetail.fromJson(e as Map<String, dynamic>))
+  homeDetails: (json['homeDetails'] as List<dynamic>?)
+      ?.map((e) => HomeDetail.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
 

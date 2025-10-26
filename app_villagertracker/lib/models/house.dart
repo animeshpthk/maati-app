@@ -58,7 +58,7 @@ class HouseUpdate {
   String villageId;
   String? familyId;
   int numberOfHome;
-  List<HomeDetail> homeDetails;
+  List<HomeDetail>? homeDetails;
 
   HouseUpdate({
     required this.mukhiyaName,

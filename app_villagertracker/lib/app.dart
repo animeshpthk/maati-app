@@ -6,10 +6,12 @@ import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/add_feedback.dart';
+import 'package:app_villagertracker/screens/add_house.dart';
 import 'package:app_villagertracker/screens/add_meeting.dart';
 import 'package:app_villagertracker/screens/add_plot.dart';
 import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
+import 'package:app_villagertracker/screens/edit_house.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
@@ -287,6 +289,25 @@ class _MyAppState extends State<MyApp> {
               villageId: s.pathParameters['villageId']!,
               home: s.extra as HomeDetail,
               typeId: s.pathParameters['typeId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/add_house/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: AddHouseScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/edit_house/:villageId/:userId',
+          builder: (c, s) => AuthGuard(
+            child: EditHouseScreen(
+              userId: s.pathParameters['userId']!,
+              villageId: s.pathParameters['villageId']!,
+              initialData: s.extra as House,
             ),
           ),
         ),
