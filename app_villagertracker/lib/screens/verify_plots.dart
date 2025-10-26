@@ -14,12 +14,14 @@ class PlotVerificationScreen extends StatefulWidget {
   final String userId;
   final String? homeId;
   final String typeId;
+  final String? currentStage;
 
   const PlotVerificationScreen({
     required this.plotId,
     required this.villageId,
     required this.userId,
     required this.typeId,
+    required this.currentStage,
     this.homeId,
     super.key,
   });
@@ -46,6 +48,7 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
         widget.villageId,
         widget.plotId,
         widget.homeId,
+        widget.currentStage,
       );
 
       setState(() {

@@ -120,6 +120,7 @@ abstract class ApiClient {
     @Path('villageId') String villageId,
     @Path('id') String plotId,
     @Query('homeId') String? homeId,
+    @Query('currentStage') String? currentStage,
   );
   @POST('/field_verification/insert/{id}')
   Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(

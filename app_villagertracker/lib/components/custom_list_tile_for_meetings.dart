@@ -1,5 +1,4 @@
 import 'package:app_villagertracker/models/meeting.dart';
-import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 
 class CustomListTileForMeetings extends StatelessWidget {
@@ -17,177 +16,219 @@ class CustomListTileForMeetings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scaleW = MediaQuery.of(context).size.width / 400;
+    final scaleH = MediaQuery.of(context).size.height / 800;
+
     Widget _buildRow(String label, String value) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4.0),
+        padding: EdgeInsets.symmetric(vertical: 4 * scaleH),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               flex: 1,
-              child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+              child: Text(
+                label,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 14 * scaleW),
+              ),
             ),
             Expanded(
               flex: 3,
-              child: Text(style: Theme.of(context).textTheme.titleLarge, value),
+              child: Text(
+                value,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 14 * scaleW),
+              ),
             ),
           ],
         ),
       );
     }
 
-    return Column(
-      children: [
-        Card(
-          elevation: 3,
-          color: Theme.of(
-            context,
-          ).colorScheme.tertiaryContainer, // restored background
-
-          margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+    void _showOptionsSheet() {
+      showModalBottomSheet(
+        context: context,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(16 * scaleW),
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(25.0, 25, 25, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+        ),
+        builder: (_) {
+          final textStyle = TextStyle(fontSize: 16 * scaleW);
+          final iconSize = 24 * scaleW;
+
+          return SafeArea(
+            child: Wrap(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
+                ListTile(
+                  leading: Icon(
+                    Icons.edit,
+                    size: iconSize,
+                    color: Colors.orangeAccent,
+                  ),
+                  title: Text("Edit Meeting", style: textStyle),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onEdit();
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete,
+                    size: iconSize,
+                    color: Colors.redAccent,
+                  ),
+                  title: Text("Delete Meeting", style: textStyle),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onDelete();
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Icon(Icons.close, size: iconSize),
+                  title: Text("Cancel", style: textStyle),
+                  onTap: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    return Card(
+      elevation: 3,
+      color: Theme.of(context).colorScheme.tertiaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12 * scaleW),
+      ),
+      margin: EdgeInsets.symmetric(
+        horizontal: 20 * scaleW,
+        vertical: 10 * scaleH,
+      ),
+      child: InkWell(
+        onTap: null, // No tap action
+        onLongPress: heldBy == meeting.heldBy
+            ? _showOptionsSheet
+            : null, // Long press
+        borderRadius: BorderRadius.circular(12 * scaleW),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20 * scaleW,
+            20 * scaleH,
+            20 * scaleW,
+            10 * scaleH,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
                       meeting.heldBy,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
+                        fontSize: 16 * scaleW,
                         color: Theme.of(
                           context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ).colorScheme.onSurface.withAlpha(180),
                       ),
                     ),
-                    Text(
+                  ),
+                  Flexible(
+                    child: Text(
                       meeting.time.difference(DateTime.now()).inDays > 0
-                          ? "In ${meeting.time.difference(DateTime.now()).inDays.toString()} days"
-                          : meeting.time.difference(DateTime.now()).inDays == 0
-                          ? meeting.time.difference(DateTime.now()).inHours >= 0
-                                ? "In ${meeting.time.difference(DateTime.now()).inHours.toString()} hours"
-                                : "${-meeting.time.difference(DateTime.now()).inHours} hours ago"
-                          : "${-meeting.time.difference(DateTime.now()).inDays} days ago",
+                          ? "In ${meeting.time.difference(DateTime.now()).inDays} days"
+                          : meeting.time.difference(DateTime.now()).inHours >= 0
+                          ? "In ${meeting.time.difference(DateTime.now()).inHours} hours"
+                          : "${-meeting.time.difference(DateTime.now()).inHours} hours ago",
+                      textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
+                        fontSize: 14 * scaleW,
                         color: Theme.of(
                           context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ).colorScheme.onSurface.withAlpha(150),
                       ),
                     ),
-                  ],
-                ),
-                SizedBox(height: 20),
-                Text(
-                  meeting.notes ?? "No Notes",
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displaySmall,
-                ),
-                SizedBox(height: 20),
-                _buildRow("Venue:", meeting.venue),
-                _buildRow("Attendees:", meeting.attendees.join(", ")),
-                SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        iconAlignment: IconAlignment.start,
-                        icon: Icon(Icons.link),
-                        onPressed: () {},
-                        label: Text(
-                          "Docs",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.tertiaryFixedDim,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onTertiaryFixed,
-                        ),
-                      ),
-                    ),
-                    (SizedBox(width: 40)),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        iconAlignment: IconAlignment.start,
-                        onPressed: () {},
-                        label: Text("Photos"),
-                        icon: Icon(
-                          Icons.image,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onTertiaryFixed.withValues(alpha: 0.65),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.tertiaryFixedDim,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onTertiaryFixed,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 20),
-                Divider(height: 10, color: Colors.white),
-                SizedBox(height: 5),
-                if (heldBy == meeting.heldBy) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 5,
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: onDelete,
-                          icon: Icon(
-                            Icons.delete,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          style: context.buttons.delete,
-                          label: Text('Delete'),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          meeting.time.toString().substring(0, 16),
-                          style: TextStyle(letterSpacing: 2),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: onEdit,
-                          icon: Icon(Icons.edit, size: 20),
-                          style: context.buttons.editButton,
-                          label: Text('Edit'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ] else ...[
-                  Text(
-                    meeting.time.toString().substring(0, 16),
-                    style: TextStyle(letterSpacing: 2),
                   ),
                 ],
-              ],
-            ),
+              ),
+              SizedBox(height: 16 * scaleH),
+              Text(
+                meeting.notes ?? "No Notes",
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
+              ),
+              SizedBox(height: 16 * scaleH),
+              _buildRow("Venue:", meeting.venue),
+              _buildRow("Attendees:", meeting.attendees.join(", ")),
+              SizedBox(height: 16 * scaleH),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      iconAlignment: IconAlignment.start,
+                      icon: Icon(Icons.link, size: 18 * scaleW),
+                      onPressed: () {},
+                      label: Text(
+                        "Docs",
+                        style: TextStyle(fontSize: 14 * scaleW),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.tertiaryFixedDim,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onTertiaryFixed,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 10 * scaleW),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      iconAlignment: IconAlignment.start,
+                      onPressed: () {},
+                      label: Text(
+                        "Photos",
+                        style: TextStyle(fontSize: 14 * scaleW),
+                      ),
+                      icon: Icon(
+                        Icons.image,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onTertiaryFixed.withAlpha(165),
+                        size: 18 * scaleW,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.tertiaryFixedDim,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onTertiaryFixed,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-
-        // Delete button in the top-right corner
-      ],
+      ),
     );
+
+    // Inside the class
   }
 }

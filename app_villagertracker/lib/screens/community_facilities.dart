@@ -1,12 +1,10 @@
 import 'package:app_villagertracker/components/chipmenu.dart';
-import 'package:app_villagertracker/components/custom_list_tile_for_buildings.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
-import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
@@ -27,7 +25,6 @@ class CommunityFacilitiesScreen extends StatefulWidget {
 class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
   late List<Building> responseBuildings = [];
   late List<Plot> responsePlots = [];
-  String selectedCategory = 'Plots';
   String selectedTypeId = 'All';
   bool isLoading = true;
   bool errorPresent = false;
@@ -157,65 +154,35 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                 children: [
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 10,
                       children: [
                         Text(
-                          "View:",
+                          "Building type:",
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         ChipMenu(
                           initialSelectionIndex: 0,
                           onSelected: (value) {
                             setState(() {
-                              selectedCategory = value;
+                              selectedTypeId = value;
+                              responsePlotsFiltered = getPlotList();
+                              responseBuildingsFiltered = getBuildingList();
                             });
                           },
-                          menuItemList: [
-                            ('Plots', Icon(Icons.home_work)),
-                            ('Buildings', Icon(Icons.location_city)),
-                          ],
+                          menuItemList:
+                              [('All', null)] +
+                              responseBuildings
+                                  .map(
+                                    (building) =>
+                                        (building.name.toString(), null),
+                                  )
+                                  .toList(),
                         ),
                       ],
                     ),
                   ),
-                  Expanded(child: SizedBox.shrink()),
-                  if (selectedCategory == 'Plots') ...[
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        spacing: 10,
-                        children: [
-                          Text(
-                            "Building type:",
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          ChipMenu(
-                            initialSelectionIndex: 0,
-                            onSelected: (value) {
-                              setState(() {
-                                selectedTypeId = value;
-                                responsePlotsFiltered = getPlotList();
-                                responseBuildingsFiltered = getBuildingList();
-                              });
-                            },
-                            menuItemList:
-                                [('All', null)] +
-                                responseBuildings
-                                    .map(
-                                      (building) =>
-                                          (building.name.toString(), null),
-                                    )
-                                    .toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else ...[
-                    Expanded(child: SizedBox.shrink()),
-                  ],
                 ],
               ),
             ),
@@ -226,7 +193,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SearchBar(
-                    hintText: "Search $selectedCategory",
+                    hintText: "Search Plots",
                     leading: Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -239,7 +206,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                       });
                     },
                   ),
-                  if (selectedCategory == 'Plots' && userStatus == 1) ...[
+                  if (userStatus == 1) ...[
                     ElevatedButton.icon(
                       onPressed: () async {
                         await context.push(
@@ -272,19 +239,9 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
             if (!isLoading && !errorPresent)
               Expanded(
                 child: ListView.separated(
-                  itemCount:
-                      (selectedCategory == 'Buildings'
-                              ? responseBuildingsFiltered
-                              : responsePlotsFiltered)
-                          .length,
+                  itemCount: responsePlotsFiltered.length,
                   itemBuilder: (BuildContext context, int index) {
-                    if (selectedCategory == 'Buildings' &&
-                        responseBuildingsFiltered.isNotEmpty) {
-                      return CustomListTileForBuildings(
-                        building: responseBuildingsFiltered[index],
-                      );
-                    } else if (selectedCategory == 'Plots' &&
-                        responsePlotsFiltered.isNotEmpty) {
+                    if (responsePlotsFiltered.isNotEmpty) {
                       return CustomListTileForPlots(
                         onTap: () async {
                           await context.push(
@@ -300,21 +257,6 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => EditPlotScreen(plot: plot),
-                            ),
-                          );
-                          getResponse();
-                        },
-                        onVerify: () async {
-                          Plot plot = responsePlotsFiltered[index];
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => PlotVerificationScreen(
-                                villageId: widget.villageId,
-                                plotId: plot.plotId,
-                                typeId: plot.typeId,
-                                userId: user!.userId,
-                              ),
                             ),
                           );
                           getResponse();
@@ -420,19 +362,8 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                   },
                 ),
               ),
-            if (selectedCategory == 'Plots' &&
-                responsePlotsFiltered.isEmpty &&
-                !errorPresent &&
-                !isLoading)
+            if (responsePlotsFiltered.isEmpty && !errorPresent && !isLoading)
               Expanded(flex: 10, child: Center(child: Text("No Plots found."))),
-            if (selectedCategory == 'Buildings' &&
-                responseBuildingsFiltered.isEmpty &&
-                !errorPresent &&
-                !isLoading)
-              Expanded(
-                flex: 10,
-                child: Center(child: Text("No Buildings found.")),
-              ),
           ],
         ),
       ),

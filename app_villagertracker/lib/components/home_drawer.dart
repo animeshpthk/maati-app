@@ -151,9 +151,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
               "Villages",
               user?.villageID.join(', ') ?? "Loading",
             ),
-            _buildDetail(context, "Last Login IP", "1.6.29.197"),
-            _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
 
+            // _buildDetail(context, "Last Login IP", "1.6.29.197"),
+            // _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
             const SizedBox(height: 12),
             Text(
               _remaining > Duration.zero

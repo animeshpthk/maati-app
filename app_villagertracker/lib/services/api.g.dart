@@ -654,9 +654,13 @@ class _ApiClient implements ApiClient {
     String villageId,
     String plotId,
     String? homeId,
+    String? currentStage,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'homeId': homeId};
+    final queryParameters = <String, dynamic>{
+      r'homeId': homeId,
+      r'currentStage': currentStage,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

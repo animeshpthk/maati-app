@@ -10,18 +10,22 @@ PlotVerification _$PlotVerificationFromJson(Map<String, dynamic> json) =>
     PlotVerification(
       type: json['type'] as String? ?? 'plot',
       currentStage: json['currentStage'] as String,
-      docs: (json['docs'] as List<dynamic>).map((e) => e as String).toList(),
+      docs:
+          (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+          const [],
       insertedBy: json['insertedBy'] as String,
       name: json['name'] as String,
       notes: json['notes'] as String,
       status: (json['status'] as num).toInt(),
-      statusHistory: (json['statusHistory'] as List<dynamic>)
-          .map(
-            (e) => PlotVerificationStatusHistory.fromJson(
-              e as Map<String, dynamic>,
-            ),
-          )
-          .toList(),
+      statusHistory:
+          (json['statusHistory'] as List<dynamic>?)
+              ?.map(
+                (e) => PlotVerificationStatusHistory.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList() ??
+          const [],
       verificationId: json['verificationId'] as String,
       verifiedAt: DateTime.parse(json['verifiedAt'] as String),
       verifiedBy: json['verifiedBy'] as String,

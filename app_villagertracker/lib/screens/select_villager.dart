@@ -34,12 +34,8 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations? localizations = AppLocalizations.of(context);
     final size = MediaQuery.of(context).size;
-    final isSquareish = (size.height / size.width) < 1.3;
-
-    double dynamicFontSize(BuildContext context, double base) {
-      final width = MediaQuery.of(context).size.width;
-      return (base * (width / 400)).clamp(base * 0.8, base * 1.6);
-    }
+    final scaleW = size.width / 400; // baseline width
+    final scaleH = size.height / 800; // baseline height
 
     if (villageList.isEmpty) {
       return Scaffold(
@@ -48,12 +44,10 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
           toggleTheme: widget.toggleTheme,
           toggleLocale: widget.toggleLocale,
         ),
-        body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: CircularProgressIndicator(),
-        ),
+        body: Center(child: CircularProgressIndicator(strokeWidth: 4 * scaleW)),
       );
     }
+
     return Scaffold(
       appBar: AppBar(title: Text(localizations?.home ?? "Home")),
       drawer: ProfileDrawer(
@@ -65,34 +59,33 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) => Stack(
             children: [
+              // Top logo
               Positioned(
-                top: constraints.maxHeight / 10,
+                top: constraints.maxHeight * 0.1,
                 left: 0,
                 right: 0,
                 child: LogoHero(alpha: 0.4),
               ),
+              // Bottom logo
               Positioned(
-                bottom: constraints.maxHeight / 10,
+                bottom: constraints.maxHeight * 0.1,
                 left: 0,
                 right: 0,
                 child: LogoTextHero(alpha: 0.4),
               ),
-              Positioned(
-                top: constraints.maxHeight * 0.15,
-                bottom: 0,
-                left: 0,
-                right: 0,
+              // Buttons — center using Center & Column with mainAxisSize.min
+              Center(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 10,
                   children: villageList
                       .map(
-                        (villageId) => ElevatedButton(
-                          onPressed: () {
-                            context.push('/home/$villageId');
-                          },
-                          child: Text(villageId),
+                        (villageId) => Padding(
+                          padding: EdgeInsets.symmetric(vertical: 6),
+                          child: ElevatedButton(
+                            onPressed: () => context.push('/home/$villageId'),
+                            child: Text(villageId),
+                          ),
                         ),
                       )
                       .toList(),

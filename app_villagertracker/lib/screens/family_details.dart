@@ -106,22 +106,33 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final screenWidth = media.size.width;
+    final screenHeight = media.size.height;
+    final scaleW = (screenWidth / 400).clamp(0.8, 1.2);
+    final scaleH = (screenHeight / 800).clamp(0.8, 1.2);
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.familyId)),
       body: Padding(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(10 * scaleW),
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              Icon(Icons.person_outline_rounded, size: 250),
-              _buildRow("Mukhiya Name", family!.mukhiyaName),
-              _buildRow("Mukhiya Age", family!.mukhiyaAge),
-              _buildRow("Mukhiya Health", family!.mukhiyaHealth),
+              Icon(Icons.person_outline_rounded, size: 250 * scaleH),
+              _buildRow("Mukhiya Name", family!.mukhiyaName, scaleW),
+              _buildRow("Mukhiya Age", family!.mukhiyaAge, scaleW),
+              _buildRow("Mukhiya Health", family!.mukhiyaHealth, scaleW),
 
-              SizedBox(height: 50),
+              SizedBox(height: 50 * scaleH),
 
-              Text("Members", style: Theme.of(context).textTheme.headlineLarge),
-              SizedBox(height: 50),
+              Text(
+                "Members",
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineLarge?.copyWith(fontSize: 32 * scaleW),
+              ),
+              SizedBox(height: 50 * scaleH),
               ListView.builder(
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
@@ -132,10 +143,15 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   );
                 },
               ),
-              SizedBox(height: 50),
+              SizedBox(height: 50 * scaleH),
 
-              Text("Stages", style: Theme.of(context).textTheme.headlineLarge),
-              SizedBox(height: 50),
+              Text(
+                "Stages",
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineLarge?.copyWith(fontSize: 32 * scaleW),
+              ),
+              SizedBox(height: 50 * scaleH),
               if (_optionsList.isNotEmpty)
                 ListView.builder(
                   shrinkWrap: true,
@@ -155,21 +171,17 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
             ],
             if (isLoading && !isError)
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
+                constraints: BoxConstraints(maxHeight: screenHeight),
                 child: Center(child: CircularProgressIndicator()),
               ),
             if (isError)
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
+                constraints: BoxConstraints(maxHeight: screenHeight),
                 child: Center(
                   child: Icon(
                     Icons.warning,
                     color: Colors.white.withValues(alpha: 0.3),
-                    size: 150,
+                    size: 150 * scaleH,
                   ),
                 ),
               ),
@@ -180,15 +192,20 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
   }
 }
 
-Widget _buildRow(String label, String value) {
+Widget _buildRow(String label, String value, double scale) {
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4.0),
+    padding: EdgeInsets.symmetric(vertical: 4.0 * scale),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-        Text(value),
+        Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16 * scale),
+        ),
+        Flexible(
+          child: Text(value, style: TextStyle(fontSize: 16 * scale)),
+        ),
       ],
     ),
   );

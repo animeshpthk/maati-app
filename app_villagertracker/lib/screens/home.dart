@@ -1,6 +1,8 @@
 import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/tile.dart';
+import 'package:app_villagertracker/main.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class MyHomePage extends StatelessWidget {
   final String villageId;
@@ -9,6 +11,8 @@ class MyHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+
     final size = MediaQuery.of(context).size;
     final height = size.height;
     final width = size.width;
@@ -54,7 +58,12 @@ class MyHomePage extends StatelessWidget {
                   crossAxisAlignment:
                       CrossAxisAlignment.stretch, // buttons take full width
                   children: [
-                    for (var tile in TileType.values) ...[
+                    for (var tile
+                        in (userStatus == 4
+                            ? TileType.values
+                            : TileType.values.where(
+                                (tile) => tile != TileType.getFeedback,
+                              ))) ...[
                       Tile(
                         typeoftile: tile,
                         villageId: villageId,
