@@ -13,11 +13,18 @@ import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
 
 class AddPlotVerificationForm extends StatefulWidget {
-  final Plot plot;
+  final String plotId;
+  final String typeId;
   final String userId;
+  final String villageId;
+  final String? homeId; // ✅ optional for house verification
+
   const AddPlotVerificationForm({
-    required this.plot,
+    required this.plotId,
     required this.userId,
+    required this.typeId,
+    required this.villageId,
+    this.homeId,
     super.key,
   });
 
@@ -27,27 +34,23 @@ class AddPlotVerificationForm extends StatefulWidget {
 }
 
 class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
-  // A key for managing the form
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  // // Variable to store the entered email
   String _name = '';
   String? _selectedValue;
-
-  AppLogger logger = AppLogger();
-
-  List<Map<String, String>> buildingTypeIdList = [];
   String _notes = '';
   List<String> _docsFiles = [];
+  List<Map<String, String>> buildingTypeIdList = [];
+
+  AppLogger logger = AppLogger();
 
   void _getTypeIds() async {
     User? user = await AuthStorage.instance.getUser();
     await SingletonApiClient.apiClient
-        .getBuildingsByVillageId(widget.plot.villageId, user!.userId)
+        .getBuildingsByVillageId(widget.villageId, user!.userId)
         .then((response) {
           setState(() {
             buildingTypeIdList = response.result!.items
-                .firstWhere((item) => item.typeId == widget.plot.typeId)
+                .firstWhere((item) => item.typeId == widget.typeId)
                 .stages
                 .map((stage) => {stage.stageId: stage.name})
                 .toList();
@@ -55,18 +58,13 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
         })
         .catchError((error) {
           logger.e(error: error, "Error Occured");
-          if (error is DioException) {
-            if (mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
-            }
-          } else {
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("Unexpected Error: $error")),
-              );
-            }
+          if (mounted) {
+            final msg = error is DioException
+                ? error.error.toString()
+                : "Unexpected Error: $error";
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(msg)));
           }
         });
   }
@@ -74,49 +72,48 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      PlotVerificationPayload plotv = PlotVerificationPayload(
+
+      final payload = PlotVerificationPayload(
         userId: widget.userId,
         currentStage: _selectedValue!,
         name: _name,
         docs: _docsFiles,
         notes: _notes,
+        type: widget.homeId == null ? "plot" : "house", // ✅ dynamic type
       );
-      logger.i(jsonEncode(plotv.toJson()));
-      await SingletonApiClient.apiClient
-          .insertPlotVerificaiton(widget.plot.plotId, plotv)
-          .then(
-            (response) => {
-              if (mounted)
-                {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        "${response.message}, PlotVerification ID: ${response.result?.currentStage}",
-                      ),
-                    ),
-                  ),
-                  Navigator.pop(context),
-                },
-            },
-          )
-          .catchError((error) {
-            if (error is DioException) {
-              logger.e(error.toString(), error: error);
-              if (mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(error.error.toString())));
-              }
-            } else {
-              logger.e("Unexpected Error", error: error);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Unexpected Error Occured.")),
-                );
-              }
-            }
-            throw error;
-          });
+
+      logger.i(jsonEncode(payload.toJson()));
+
+      try {
+        final response = await SingletonApiClient.apiClient
+            .insertPlotVerificaiton(
+              widget.plotId,
+              payload,
+              widget.homeId, // ✅ pass homeId if exists
+            );
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "${response.message}, Stage: ${response.result?.currentStage ?? 'N/A'}",
+            ),
+          ),
+        );
+
+        Navigator.pop(context);
+      } catch (error) {
+        final msg = error is DioException
+            ? error.error.toString()
+            : "Unexpected Error: $error";
+        logger.e("Submission error", error: error);
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
+        }
+      }
     }
   }
 
@@ -128,6 +125,10 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
 
   @override
   Widget build(BuildContext context) {
+    final label = widget.homeId == null
+        ? "Choose Plot Building Stage"
+        : "Choose Home Building Stage"; // ✅ dynamic label
+
     return SingleChildScrollView(
       child: Form(
         key: _formKey,
@@ -140,12 +141,12 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
                 _name = name;
               }),
             ),
-            Divider(),
+            const Divider(),
             DropdownButtonFormField<String>(
               initialValue: _selectedValue,
               decoration: InputDecoration(
-                labelText: "Choose Plot Building Stage",
-                border: OutlineInputBorder(),
+                labelText: label,
+                border: const OutlineInputBorder(),
               ),
               items: buildingTypeIdList
                   .map(
@@ -165,22 +166,20 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
               validator: (value) =>
                   value == null ? "Please select an option" : null,
             ),
-            Divider(),
+            const Divider(),
             DocumentsField(
-              onChanged: (pickeddocs) => {
-                setState(() {
-                  _docsFiles = pickeddocs;
-                }),
-              },
+              onChanged: (pickeddocs) => setState(() {
+                _docsFiles = pickeddocs;
+              }),
             ),
-            Divider(),
+            const Divider(),
             NoteField(
               required: true,
               onSaved: (savedNote) => setState(() {
                 _notes = savedNote!;
               }),
             ),
-            ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
+            ElevatedButton(onPressed: _submitForm, child: const Text("Submit")),
           ],
         ),
       ),

@@ -310,7 +310,9 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => PlotVerificationScreen(
-                                plot: plot,
+                                villageId: widget.villageId,
+                                plotId: plot.plotId,
+                                typeId: plot.typeId,
                                 userId: user!.userId,
                               ),
                             ),

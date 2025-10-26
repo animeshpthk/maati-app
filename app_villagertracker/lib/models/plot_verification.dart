@@ -5,6 +5,7 @@ part 'plot_verification.g.dart';
 @JsonSerializable()
 class PlotVerification {
   // Required for both create and update
+  final String type;
   final String currentStage;
   final List<String> docs;
   final String insertedBy;
@@ -15,8 +16,10 @@ class PlotVerification {
   final String verificationId;
   final DateTime verifiedAt;
   final String verifiedBy;
+  final String? homeId;
 
   PlotVerification({
+    this.type = 'plot',
     required this.currentStage,
     required this.docs,
     required this.insertedBy,
@@ -27,7 +30,15 @@ class PlotVerification {
     required this.verificationId,
     required this.verifiedAt,
     required this.verifiedBy,
-  });
+    this.homeId,
+  }) {
+    if (type == 'house' && homeId == null) {
+      throw ArgumentError('homeId must be provided for house verification');
+    }
+    if (type == 'plot' && homeId != null) {
+      throw ArgumentError('homeId must be null for plot verification');
+    }
+  }
 
   factory PlotVerification.fromJson(Map<String, dynamic> json) =>
       _$PlotVerificationFromJson(json);
@@ -55,6 +66,7 @@ class PlotVerificationStatusHistory {
 @JsonSerializable(includeIfNull: false)
 class PlotVerificationPayload {
   final String userId;
+  final String type;
   final String? currentStage;
   final String? name;
   final List<String> docs;
@@ -65,6 +77,7 @@ class PlotVerificationPayload {
     this.name,
     required this.docs,
     this.notes,
+    this.type = "plot",
   });
   factory PlotVerificationPayload.fromJson(Map<String, dynamic> json) =>
       _$PlotVerificationPayloadFromJson(json);

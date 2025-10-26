@@ -84,25 +84,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
                   },
                   child: Text("Edit House"),
                 ),
-                SizedBox(height: 20),
               ],
-              ElevatedButton(
-                onPressed: () async {
-                  // await Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (context) => AuthGuard(
-                  //       child: HouseVerificationScreen(
-                  //         house: widget.house,
-                  //         userId: widget.userId,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // );
-                  // _getOptions(widget.house);
-                },
-                child: Text("View House Updates"),
-              ),
               if (userStatus == 1) ...[
                 SizedBox(height: 20),
                 ElevatedButton(

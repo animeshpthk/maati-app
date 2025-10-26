@@ -147,7 +147,9 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
                     MaterialPageRoute(
                       builder: (context) => AuthGuard(
                         child: PlotVerificationScreen(
-                          plot: widget.plot,
+                          villageId: widget.villageId,
+                          plotId: widget.plot.plotId,
+                          typeId: widget.plot.typeId,
                           userId: widget.userId,
                         ),
                       ),

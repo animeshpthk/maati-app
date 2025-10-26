@@ -1,20 +1,26 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_plot_verifications.dart';
 import 'package:app_villagertracker/main.dart';
-import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/screens/add_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:app_villagertracker/services/logger.dart';
 import 'package:provider/provider.dart';
 
 class PlotVerificationScreen extends StatefulWidget {
-  final Plot plot;
+  final String plotId;
+  final String villageId;
   final String userId;
+  final String? homeId;
+  final String typeId;
+
   const PlotVerificationScreen({
-    required this.plot,
+    required this.plotId,
+    required this.villageId,
     required this.userId,
+    required this.typeId,
+    this.homeId,
     super.key,
   });
 
@@ -28,52 +34,52 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
   bool errorPresent = false;
   AppLogger logger = AppLogger();
 
-  void getResponse() async {
+  Future<void> getResponse() async {
     setState(() {
       isLoading = true;
       errorPresent = false;
     });
-    await SingletonApiClient.apiClient
-        .getVerifications(widget.plot.plotId)
-        .then((value) {
-          setState(() {
-            response = value.result?.items.toList() ?? [];
-            isLoading = false;
-          });
 
-          value.result?.items.forEach((plotv) => logger.i(plotv.currentStage));
+    try {
+      // Same API call for both, backend handles it
+      final value = await SingletonApiClient.apiClient.getVerifications(
+        widget.villageId,
+        widget.plotId,
+        widget.homeId,
+      );
 
-          if (mounted) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(value.message.toString())));
-          }
-        })
-        .catchError((error) {
-          setState(() {
-            isLoading = false;
-            errorPresent = true;
-          });
+      setState(() {
+        response = value.result?.items.toList() ?? [];
+        isLoading = false;
+      });
 
-          if (error is DioException) {
-            logger.e(error.error.toString(), error: error);
-            if (mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
-            }
-          } else {
-            logger.e(error: error, "Unknown Error");
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("An Unexpected Exception Occured"),
-                ),
-              );
-            }
-          }
-        });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(value.message.toString())));
+      }
+    } catch (error) {
+      setState(() {
+        isLoading = false;
+        errorPresent = true;
+      });
+
+      if (error is DioException) {
+        logger.e(error.error.toString(), error: error);
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+        }
+      } else {
+        logger.e("Unknown Error", error: error);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("An Unexpected Exception Occurred")),
+          );
+        }
+      }
+    }
   }
 
   @override
@@ -85,9 +91,11 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+    final isHouse = widget.homeId != null;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Verify Plot"),
+        title: Text(isHouse ? "Verify Home" : "Verify Plot"),
         actions: [
           if (userStatus == 1)
             TextButton.icon(
@@ -96,28 +104,31 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => AddPlotVerificationScreen(
-                      plot: widget.plot,
+                      typeId: widget.typeId,
+                      plotId: widget.plotId,
+                      homeId: widget.homeId,
+                      villageId: widget.villageId,
                       userId: widget.userId,
                     ),
                   ),
                 );
                 getResponse();
               },
-              icon: Icon(Icons.add),
-              label: Text("New Verification"),
+              icon: const Icon(Icons.add),
+              label: const Text("New Verification"),
               style: TextButton.styleFrom(
-                backgroundColor: (Theme.of(
+                backgroundColor: Theme.of(
                   context,
-                ).colorScheme.secondaryContainer),
+                ).colorScheme.secondaryContainer,
               ),
             ),
-          SizedBox(width: 15),
+          const SizedBox(width: 15),
         ],
       ),
       body: Column(
         children: [
           if (isLoading)
-            Expanded(child: Center(child: CircularProgressIndicator())),
+            const Expanded(child: Center(child: CircularProgressIndicator())),
           if (errorPresent)
             Expanded(
               child: Center(
@@ -130,24 +141,20 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
                 ),
               ),
             ),
-
           if (!isLoading && !errorPresent)
             Expanded(
               child: ListView.separated(
                 itemCount: response.length,
                 itemBuilder: (BuildContext context, int index) {
                   return CustomListTileForPlotVerifications(
+                    plotId: widget.plotId,
                     plotv: response[index],
-                    plotId: widget.plot.plotId,
                     userId: widget.userId,
-                    refresh: () {
-                      getResponse();
-                    },
+                    refresh: getResponse,
                   );
                 },
-                separatorBuilder: (BuildContext context, int index) {
-                  return SizedBox(height: 10);
-                },
+                separatorBuilder: (BuildContext context, int index) =>
+                    const SizedBox(height: 10),
               ),
             ),
         ],
