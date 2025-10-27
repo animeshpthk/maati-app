@@ -10,7 +10,6 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
-import 'package:image_picker/image_picker.dart';
 
 class AddMeetingForm extends StatefulWidget {
   final String villageId;
@@ -37,7 +36,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
 
   List<String> _attendees = [];
   List<String> galleryFiles = <String>[];
-  final picker = ImagePicker();
   DateTime? _selectedDateTime;
 
   AppLogger logger = AppLogger();
@@ -140,7 +138,6 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             Divider(),
             Text("Add Photos"),
             PhotosField(
-              picker: picker,
               onChanged: (photos) {
                 setState(() {
                   galleryFiles = photos;

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -13,9 +14,11 @@ import 'package:app_villagertracker/services/logger.dart';
 class AddFamilyUpdateForm extends StatefulWidget {
   final String userId;
   final Family family;
+  final String optionStage;
   const AddFamilyUpdateForm({
     required this.userId,
     required this.family,
+    required this.optionStage,
     super.key,
   });
 
@@ -29,7 +32,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
 
   // // Variable to store the entered email
   String _name = '';
-  String _selectedValue = "Option_1_1";
+  // String _selectedValue = "Option_1_1";
   String? _notes;
   List<String> _docsFiles = [];
   List<String> _optionsList = [];
@@ -37,25 +40,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
   @override
   void initState() {
     super.initState();
-    getOptions();
-  }
-
-  Future getOptions() async {
-    await SingletonApiClient.apiClient.getOptions().then(
-      (options) => setState(() {
-        _optionsList =
-            options.result?.items
-                .firstWhere(
-                  (item) => item.optionId == widget.family.relocationOption,
-                )
-                .stages
-                .where((stage) => !stage.deleted)
-                .map((stage) => stage.stageId)
-                .toList() ??
-            ["Option_1_1", "Option_1_4", "Option_1_2", "Option_1_3"];
-        _selectedValue = _optionsList[0];
-      }),
-    );
+    // getOptions();
   }
 
   AppLogger logger = AppLogger();
@@ -65,7 +50,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
       _formKey.currentState!.save();
       FamilyUpdatePayload family = FamilyUpdatePayload(
         userId: widget.userId,
-        currentStage: _selectedValue,
+        currentStage: widget.optionStage,
         name: _name,
         notes: _notes,
         docs: _docsFiles,
@@ -123,29 +108,19 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
                 _name = name;
               }),
             ),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedValue,
-              decoration: InputDecoration(
-                labelText: "Choose Option Current Stage",
-                border: OutlineInputBorder(),
-              ),
-              items: _optionsList
-                  .asMap()
-                  .entries
-                  .map(
-                    (option) => DropdownMenuItem(
-                      value: option.value,
-                      child: Text("Stage ${option.key + 1}: ${option.value}"),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
+            TextFormField(
+              decoration: InputDecoration(border: OutlineInputBorder()),
+              initialValue: widget.optionStage,
+              readOnly: true,
+            ),
+            Divider(),
+            PhotosField(
+              allowGallery: true,
+              onChanged: (pickeddocs) => {
                 setState(() {
-                  _selectedValue = value ?? "Option_1_1";
-                });
+                  _docsFiles = pickeddocs;
+                }),
               },
-              validator: (value) =>
-                  value == null ? "Please select an option" : null,
             ),
             Divider(),
             DocumentsField(

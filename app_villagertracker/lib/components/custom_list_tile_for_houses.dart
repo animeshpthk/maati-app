@@ -1,5 +1,7 @@
+import 'package:app_villagertracker/main.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/house.dart';
+import 'package:provider/provider.dart';
 
 class CustomListTileForHouses extends StatelessWidget {
   final House house;
@@ -18,15 +20,15 @@ class CustomListTileForHouses extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final scale = size.width / 400; // base reference width ≈ 400px
+    final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
     return Card(
       elevation: 3,
       color: Theme.of(context).colorScheme.tertiaryContainer,
-      // margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
-        onLongPress: () {
-          _showEditOrDeleteMenu(context);
-        },
+        onLongPress: () => _showActionMenu(context, accessLevel, scale),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(25.0, 25, 25, 10),
@@ -66,30 +68,44 @@ class CustomListTileForHouses extends StatelessWidget {
     );
   }
 
-  void _showEditOrDeleteMenu(BuildContext context) {
-    showAdaptiveDialog(
+  void _showActionMenu(BuildContext context, int accessLevel, double scale) {
+    showModalBottomSheet(
       context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (context) {
-        return MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(1.5)),
-          child: SimpleDialog(
-            title: Text('Options'),
+        final textStyle = TextStyle(fontSize: 16 * scale.clamp(0.9, 1.2));
+        final iconSize = 24 * scale.clamp(0.9, 1.3);
+
+        return SafeArea(
+          child: Wrap(
             children: [
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onEdit();
-                },
-                child: const Text("Edit"),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onDelete();
-                },
-                child: const Text("Delete"),
+              if (accessLevel == 1) ...[
+                ListTile(
+                  leading: Icon(
+                    Icons.edit,
+                    color: Colors.orange,
+                    size: iconSize,
+                  ),
+                  title: Text('Edit House', style: textStyle),
+                  onTap: onEdit,
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete,
+                    color: Colors.red,
+                    size: iconSize,
+                  ),
+                  title: Text('Delete House', style: textStyle),
+                  onTap: onDelete,
+                ),
+                const Divider(),
+              ],
+              ListTile(
+                leading: Icon(Icons.close, size: iconSize),
+                title: Text('Cancel', style: textStyle),
+                onTap: () => Navigator.pop(context),
               ),
             ],
           ),

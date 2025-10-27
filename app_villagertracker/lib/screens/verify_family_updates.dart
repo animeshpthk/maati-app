@@ -56,6 +56,8 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
           });
 
           value.result?.items.forEach((update) => logger.i(update.updateId));
+
+          // Sort for stage priority
           response.sort((a, b) {
             int userstat = Provider.of<AccessLevelProvider>(
               context,
@@ -92,7 +94,6 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
             }
           } else {
             logger.e(error: error, "Unknown Error", stackTrace: stacktrace);
-            logger.e(error.toString());
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -112,65 +113,85 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
 
   Future<void> viewUpdatesPage() {
     return context.push(
-      '/add_family_update/:villageId/${widget.userId}/:familyId',
+      '/add_family_update/${widget.villageId}/${widget.userId}/${widget.familyId}/${widget.currentStage}',
       extra: widget.family,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final scale = (screenWidth / 400).clamp(0.85, 1.3);
+
     int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
+
+    final horizontalPadding = 24.0 * scale;
+    final verticalPadding = 16.0 * scale;
+    final spacing = 16.0 * scale;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Family Updates")),
+      appBar: AppBar(
+        title: Text("Family Updates", style: TextStyle(fontSize: 20 * scale)),
+        toolbarHeight: 56 * scale,
+      ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPadding,
+          vertical: verticalPadding,
+        ),
         child: Column(
-          spacing: 16,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (accessLevel == 1)
-              ElevatedButton.icon(
-                onPressed: () async {
-                  await viewUpdatesPage();
-                  getResponse();
-                },
-                label: Text("Add"),
-                icon: Icon(Icons.add),
-              ),
-            if (isLoading)
-              Expanded(child: Center(child: CircularProgressIndicator())),
-            if (errorPresent)
-              Expanded(
-                child: Center(
-                  child: Icon(
-                    Icons.warning,
-                    size: 200,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.15),
+              Padding(
+                padding: EdgeInsets.only(bottom: spacing),
+                child: SizedBox(
+                  height: 48 * scale,
+                  child: ElevatedButton.icon(
+                    icon: Icon(Icons.add, size: 22 * scale),
+                    label: Text("Add", style: TextStyle(fontSize: 16 * scale)),
+                    onPressed: () async {
+                      await viewUpdatesPage();
+                      getResponse();
+                    },
                   ),
                 ),
               ),
 
-            if (!isLoading && !errorPresent)
-              Expanded(
-                child: ListView.separated(
-                  itemCount: response.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    return CustomListTileForFamilyUpdates(
-                      update: response[index],
-                      familyId: widget.familyId,
-                      userId: widget.userId,
-                      refresh: () {
-                        getResponse();
-                      },
+            // Main body
+            Expanded(
+              child: Builder(
+                builder: (_) {
+                  if (isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (errorPresent) {
+                    return Center(
+                      child: Icon(
+                        Icons.warning,
+                        size: 150 * scale,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.15),
+                      ),
                     );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 10);
-                  },
-                ),
+                  }
+
+                  return ListView.separated(
+                    itemCount: response.length,
+                    itemBuilder: (context, index) {
+                      return CustomListTileForFamilyUpdates(
+                        update: response[index],
+                        familyId: widget.familyId,
+                        userId: widget.userId,
+                        refresh: getResponse,
+                      );
+                    },
+                    separatorBuilder: (_, __) => SizedBox(height: 12 * scale),
+                  );
+                },
               ),
+            ),
           ],
         ),
       ),

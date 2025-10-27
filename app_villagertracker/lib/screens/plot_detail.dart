@@ -1,17 +1,11 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
-import 'package:app_villagertracker/components/custom_stages_tile.dart';
 import 'package:app_villagertracker/components/plot_option_tile.dart';
-import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
-import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
-import 'package:app_villagertracker/theme/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 class PlotDetailsScreen extends StatefulWidget {
   final String userId;
@@ -91,7 +85,6 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
     return Scaffold(
       appBar: AppBar(title: Text(widget.plot.name)),
       body: Padding(
@@ -124,136 +117,25 @@ class _PlotDetailsScreenState extends State<PlotDetailsScreen> {
                   itemBuilder: (c, i) => PlotStagesTile(
                     isDone: _checkCheck(widget.plot, _optionsList[i]),
                     stage: _optionsList[i],
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AuthGuard(
+                            child: PlotVerificationScreen(
+                              villageId: widget.villageId,
+                              plotId: widget.plot.plotId,
+                              typeId: widget.plot.typeId,
+                              userId: widget.userId,
+                              currentStage: _optionsList[i].stageId,
+                            ),
+                          ),
+                        ),
+                      );
+                      _getOptions(widget.plot);
+                    },
                   ),
                 ),
-              SizedBox(height: 50),
-              if (userStatus == 1) ...[
-                ElevatedButton(
-                  onPressed: () async {
-                    await context.push(
-                      '/edit_plot/${widget.villageId}/${widget.userId}',
-                      extra: widget.plot,
-                    );
-                    if (context.mounted) Navigator.of(context).pop();
-                  },
-                  child: Text("Edit Plot"),
-                ),
-                SizedBox(height: 20),
-              ],
-              ElevatedButton(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AuthGuard(
-                        child: PlotVerificationScreen(
-                          villageId: widget.villageId,
-                          plotId: widget.plot.plotId,
-                          typeId: widget.plot.typeId,
-                          userId: widget.userId,
-                        ),
-                      ),
-                    ),
-                  );
-                  _getOptions(widget.plot);
-                },
-                child: Text("View Plot Updates"),
-              ),
-              if (userStatus == 1) ...[
-                SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    Plot plot = widget.plot;
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext lolcontext) {
-                        return AlertDialog(
-                          title: Text("Delete Plot"),
-                          content: Text(
-                            "Are you sure you want to delete this plot?\nPlot ID: ${plot.plotId}",
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () async {
-                                setState(() {
-                                  isLoading = true;
-                                  isError = false;
-                                });
-                                Navigator.of(lolcontext).pop();
-                                await SingletonApiClient.apiClient
-                                    .deletePlot(plot.plotId)
-                                    .then((delresponse) {
-                                      logger.i(delresponse.message);
-                                      logger.i(context.mounted);
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            behavior: SnackBarBehavior.floating,
-                                            duration: Duration(seconds: 2),
-                                            content: Text(
-                                              delresponse.message.toString(),
-                                            ),
-                                          ),
-                                        );
-                                        Navigator.pop(context);
-                                      }
-                                    })
-                                    .catchError((error) {
-                                      if (error is DioException) {
-                                        logger.e(
-                                          error.error.toString(),
-                                          error: error,
-                                        );
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                error.error.toString(),
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      } else {
-                                        if (context.mounted) {
-                                          logger.e(
-                                            error: error,
-                                            "Unknown Error",
-                                          );
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                "An Unexpected Exception Occured",
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    });
-                              },
-                              child: Text("Delete"),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                              },
-                              child: Text("Cancel"),
-                            ),
-                          ],
-                          icon: Icon(Icons.warning),
-                        );
-                      },
-                    );
-                  },
-                  style: context.buttons.delete,
-                  child: Text("Delete Plot"),
-                ),
-              ],
             ],
             if (isLoading && !isError)
               ConstrainedBox(

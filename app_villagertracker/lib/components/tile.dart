@@ -14,11 +14,12 @@ class Tile extends StatelessWidget {
     required this.userId,
     super.key,
   });
+
   @override
   Widget build(BuildContext context) {
     String title;
     String route;
-    AppLocalizations? localizations = AppLocalizations.of(context);
+    final localizations = AppLocalizations.of(context);
 
     switch (typeoftile) {
       case TileType.meetings:
@@ -40,13 +41,24 @@ class Tile extends StatelessWidget {
       case TileType.getFeedback:
         title = "Get Feedback";
         route = "/view_feedbacks";
+        break;
     }
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final scale = (screenWidth / 400).clamp(0.8, 1.2);
 
     return ElevatedButton(
       onPressed: () {
         context.push('$route/$villageId/$userId');
       },
-      child: Text(title, style: const TextStyle(fontSize: 16)),
+      style: ElevatedButton.styleFrom(
+        padding: EdgeInsets.symmetric(vertical: 14 * scale),
+        textStyle: TextStyle(fontSize: 16 * scale, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12 * scale),
+        ),
+      ),
+      child: Text(title, textAlign: TextAlign.center),
     );
   }
 }

@@ -208,9 +208,11 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path: '/family_update_family/:villageId/:userId/:familyId',
+          path:
+              '/family_update_family/:villageId/:userId/:familyId/:optionStage',
           builder: (context, state) => AuthGuard(
             child: EditFamilyScreen(
+              optionStage: state.pathParameters['optionStage']!,
               family: state.extra as Family,
               userId: state.pathParameters['userId']!,
             ),
@@ -239,11 +241,12 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         GoRoute(
-          path: '/add_family_update/:villageId/:userId/:familyId',
+          path: '/add_family_update/:villageId/:userId/:familyId/:optionStage',
           builder: (c, s) => AuthGuard(
             child: EditFamilyScreen(
               userId: s.pathParameters['userId']!,
               family: s.extra as Family,
+              optionStage: s.pathParameters['optionStage']!,
             ),
           ),
         ),
@@ -351,7 +354,7 @@ class _MyAppState extends State<MyApp> {
       builder: (ctx, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return MaterialApp(
-            theme: getAppTheme(brightness: currentBrightness),
+            theme: getAppTheme(context, brightness: currentBrightness),
             home: const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
@@ -368,7 +371,7 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             AppLocalizations.delegate,
           ],
-          theme: getAppTheme(brightness: currentBrightness),
+          theme: getAppTheme(context, brightness: currentBrightness),
           routerConfig: _router,
         );
       },

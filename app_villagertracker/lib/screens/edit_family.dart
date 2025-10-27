@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 class EditFamilyScreen extends StatelessWidget {
   final Family family;
   final String userId;
+  final String optionStage;
 
   const EditFamilyScreen({
     super.key,
     required this.userId,
     required this.family,
+    required this.optionStage,
   });
 
   @override
@@ -18,7 +20,11 @@ class EditFamilyScreen extends StatelessWidget {
       appBar: AppBar(title: const Text("Add Family Update")),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-        child: AddFamilyUpdateForm(family: family, userId: userId),
+        child: AddFamilyUpdateForm(
+          family: family,
+          userId: userId,
+          optionStage: optionStage,
+        ),
       ),
     );
   }

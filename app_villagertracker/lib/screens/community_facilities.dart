@@ -1,19 +1,19 @@
 import 'package:app_villagertracker/components/chipmenu.dart';
-import 'package:app_villagertracker/components/custom_list_tile_for_buildings.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plots.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
-import 'package:app_villagertracker/screens/verify_plots.dart';
 import 'package:app_villagertracker/services/api.dart';
+import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:app_villagertracker/services/logger.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_smart_debouncer/flutter_smart_debouncer.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 class CommunityFacilitiesScreen extends StatefulWidget {
   final String villageId;
@@ -25,414 +25,291 @@ class CommunityFacilitiesScreen extends StatefulWidget {
 }
 
 class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
-  late List<Building> responseBuildings = [];
-  late List<Plot> responsePlots = [];
-  String selectedCategory = 'Plots';
-  String selectedTypeId = 'All';
-  bool isLoading = true;
-  bool errorPresent = false;
-  AppLogger logger = AppLogger();
+  final searchDebouncer = Debouncer<void>(
+    delay: const Duration(milliseconds: 300),
+  );
+
+  static const int _pageSize = 2;
+  late final PagingController<int, Plot> _pagingController;
+  final AppLogger logger = AppLogger();
+
   User? user;
+  String selectedTypeId = 'All';
   String _searchText = '';
-  List<Building> responseBuildingsFiltered = [];
-  List<Plot> responsePlotsFiltered = [];
-
-  Future<void> getResponse() async {
-    setState(() {
-      isLoading = true;
-      errorPresent = false;
-    });
-
-    user = await AuthStorage.instance.getUser();
-
-    try {
-      final responseB = await SingletonApiClient.apiClient
-          .getBuildingsByVillageId(widget.villageId, user!.userId);
-
-      final responseP = await SingletonApiClient.apiClient.getPlotByVillageId(
-        widget.villageId,
-        user!.userId,
-        null,
-        null,
-      );
-      final itemsB = responseB.result?.items ?? [];
-      final itemsP = responseP.result?.items ?? [];
-      responseBuildings = itemsB.whereType<Building>().toList();
-      responseBuildingsFiltered = responseBuildings;
-      responsePlots = itemsP.whereType<Plot>().toList();
-      responsePlotsFiltered = responsePlots;
-
-      responseBuildings.forEach((b) => logger.i(b.name));
-      responsePlots.forEach((p) => logger.i(p.name));
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(responseB.message)));
-        logger.i(responseP.result.runtimeType);
-
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(responseP.message)));
-      }
-    } catch (error) {
-      setState(() {
-        errorPresent = true;
-      });
-
-      if (error is DioException) {
-        logger.e(error.error.toString(), error: error);
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(error.error.toString())));
-        }
-      } else {
-        logger.e(error: error, "Unknown Error");
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("An Unexpected Exception Occurred")),
-          );
-        }
-      }
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
-
-  List<Plot> getPlotList() {
-    logger.i(selectedTypeId);
-    return responsePlots
-        .where(
-          (plot) =>
-              plot.name.toLowerCase().contains(_searchText) ||
-              (plot.familyId != null &&
-                  plot.familyId!.toLowerCase().contains(_searchText)),
-        )
-        .toList()
-        .where((plot) {
-          if (selectedTypeId == 'All') return true;
-          return plot.typeId ==
-              responseBuildings
-                  .firstWhere((building) => building.name == selectedTypeId)
-                  .typeId;
-        })
-        .toList();
-  }
-
-  List<Building> getBuildingList() {
-    return responseBuildings
-        .where((building) => building.name.toLowerCase().contains(_searchText))
-        .toList();
-  }
+  List<Building> responseBuildings = [];
 
   @override
   void initState() {
     super.initState();
-    getResponse();
+
+    // New API: supply getNextPageKey and fetchPage (fetchPage returns Future<List<Plot>>)
+    _pagingController = PagingController<int, Plot>(
+      getNextPageKey: (state) =>
+          state.lastPageIsEmpty ? null : state.nextIntPageKey,
+      fetchPage: (pageKey) => _fetchPageList(pageKey),
+    );
+
+    _initUserAndBuildings();
+  }
+
+  Future<void> _initUserAndBuildings() async {
+    user = await AuthStorage.instance.getUser();
+    try {
+      final responseB = await SingletonApiClient.apiClient
+          .getBuildingsByVillageId(widget.villageId, user!.userId);
+      responseBuildings =
+          responseB.result?.items?.whereType<Building>().toList() ?? [];
+      if (mounted) setState(() {});
+    } catch (e, st) {
+      logger.e("Error loading buildings", error: e, stackTrace: st);
+    }
+
+    // trigger initial fetch
+    _pagingController.refresh();
+  }
+
+  /// Fetch a single page of plots. Return a List<Plot>.
+  /// Throw an error to signal failure (Paged widgets will show error UI).
+
+  Future<List<Plot>> _fetchPageList(int pageKey) async {
+    try {
+      final responseP = await SingletonApiClient.apiClient.getPlotByVillageId(
+        widget.villageId,
+        user!.userId,
+        pageKey,
+        _pageSize,
+        _searchText,
+        selectedTypeId == 'All' ? null : selectedTypeId,
+      );
+
+      // Normal response → return items
+      final items =
+          responseP.result?.items?.whereType<Plot>().toList() ?? <Plot>[];
+      return items;
+    } on DioException catch (error) {
+      // Treat 404 as "no more pages" → return empty list
+      if (error.response?.statusCode == 404) {
+        return <Plot>[];
+      }
+      // Other errors → propagate normally
+      rethrow;
+    } catch (error, st) {
+      logger.e("Error fetching plots", error: error, stackTrace: st);
+      rethrow;
+    }
+  }
+
+  void _onSearchOrFilterChanged() {
+    // refresh will restart pagination (fetch page 1 again)
+    _pagingController.refresh();
+  }
+
+  @override
+  void dispose() {
+    _pagingController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? loc = AppLocalizations.of(context);
-    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+    final loc = AppLocalizations.of(context);
+    final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(loc?.cfacilities ?? "Community Facilities"),
-        actions: [],
-      ),
+      appBar: AppBar(title: Text(loc?.cfacilities ?? "Community Facilities")),
       body: Padding(
-        padding: EdgeInsets.symmetric(vertical: 20, horizontal: 30),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Building type filter
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 20, horizontal: 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
                 children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
-                      children: [
-                        Text(
-                          "View:",
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        ChipMenu(
-                          initialSelectionIndex: 0,
-                          onSelected: (value) {
-                            setState(() {
-                              selectedCategory = value;
-                            });
-                          },
-                          menuItemList: [
-                            ('Plots', Icon(Icons.home_work)),
-                            ('Buildings', Icon(Icons.location_city)),
-                          ],
-                        ),
-                      ],
-                    ),
+                  Text(
+                    "Building type:",
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  Expanded(child: SizedBox.shrink()),
-                  if (selectedCategory == 'Plots') ...[
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        spacing: 10,
-                        children: [
-                          Text(
-                            "Building type:",
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          ChipMenu(
-                            initialSelectionIndex: 0,
-                            onSelected: (value) {
-                              setState(() {
-                                selectedTypeId = value;
-                                responsePlotsFiltered = getPlotList();
-                                responseBuildingsFiltered = getBuildingList();
-                              });
-                            },
-                            menuItemList:
-                                [('All', null)] +
-                                responseBuildings
-                                    .map(
-                                      (building) =>
-                                          (building.name.toString(), null),
-                                    )
-                                    .toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else ...[
-                    Expanded(child: SizedBox.shrink()),
-                  ],
+                  ChipMenu(
+                    initialSelectionIndex: 0,
+                    onSelected: (value) {
+                      selectedTypeId = value;
+                      _onSearchOrFilterChanged();
+                    },
+                    menuItemList:
+                        [('All', null)] +
+                        responseBuildings
+                            .map((b) => (b.typeId.toString(), null))
+                            .toList(),
+                  ),
                 ],
               ),
             ),
+
+            // Search bar + New button
             Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 20),
+              padding: const EdgeInsets.only(bottom: 20),
               child: Column(
                 spacing: 20,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SearchBar(
-                    hintText: "Search $selectedCategory",
-                    leading: Icon(Icons.search),
+                    hintText: "Search Plots",
+                    leading: const Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
                     ),
                     onChanged: (text) {
-                      setState(() {
+                      searchDebouncer(() {
                         _searchText = text.toLowerCase().trim();
-                        responsePlotsFiltered = getPlotList();
-                        responseBuildingsFiltered = getBuildingList();
+                        _onSearchOrFilterChanged();
                       });
                     },
                   ),
-                  if (selectedCategory == 'Plots' && userStatus == 1) ...[
+                  if (userStatus == 1)
                     ElevatedButton.icon(
                       onPressed: () async {
                         await context.push(
                           '/add_plot/${widget.villageId}/:userId',
                         );
-                        getResponse();
+                        _onSearchOrFilterChanged();
                       },
-                      icon: Icon(Icons.add),
-                      label: Text("New Plot"),
+                      icon: const Icon(Icons.add),
+                      label: const Text("New Plot"),
                     ),
-                  ],
                 ],
               ),
             ),
-            if (isLoading)
-              Expanded(child: Center(child: CircularProgressIndicator())),
-            if (errorPresent)
-              Expanded(
-                child: Center(
-                  child: Icon(
-                    Icons.warning,
-                    size: 200,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.15),
-                  ),
-                ),
-              ),
 
-            if (!isLoading && !errorPresent)
-              Expanded(
-                child: ListView.separated(
-                  itemCount:
-                      (selectedCategory == 'Buildings'
-                              ? responseBuildingsFiltered
-                              : responsePlotsFiltered)
-                          .length,
-                  itemBuilder: (BuildContext context, int index) {
-                    if (selectedCategory == 'Buildings' &&
-                        responseBuildingsFiltered.isNotEmpty) {
-                      return CustomListTileForBuildings(
-                        building: responseBuildingsFiltered[index],
-                      );
-                    } else if (selectedCategory == 'Plots' &&
-                        responsePlotsFiltered.isNotEmpty) {
+            // Paged List (infinite scroll)
+            Expanded(
+              child: PagingListener<int, Plot>(
+                controller: _pagingController,
+                builder: (context, state, fetchNextPage) => PagedListView<int, Plot>(
+                  state: state,
+                  fetchNextPage: fetchNextPage,
+                  builderDelegate: PagedChildBuilderDelegate<Plot>(
+                    itemBuilder: (context, plot, index) {
                       return CustomListTileForPlots(
+                        plot: plot,
                         onTap: () async {
                           await context.push(
                             '/community_facilities/plot_view/${widget.villageId}/${user!.userId}',
-                            extra: responsePlotsFiltered[index],
+                            extra: plot,
                           );
-                          getResponse();
+                          _onSearchOrFilterChanged();
                         },
-                        plot: responsePlotsFiltered[index],
                         onEdit: () async {
-                          Plot plot = responsePlotsFiltered[index];
                           await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => EditPlotScreen(plot: plot),
                             ),
                           );
-                          getResponse();
-                        },
-                        onVerify: () async {
-                          Plot plot = responsePlotsFiltered[index];
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => PlotVerificationScreen(
-                                villageId: widget.villageId,
-                                plotId: plot.plotId,
-                                typeId: plot.typeId,
-                                userId: user!.userId,
-                              ),
-                            ),
-                          );
-                          getResponse();
+                          _onSearchOrFilterChanged();
                         },
                         onDelete: () {
-                          Plot plot = responsePlotsFiltered[index];
                           showDialog(
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: Text("Delete Plot"),
+                                title: const Text("Delete Plot"),
                                 content: Text(
                                   "Are you sure you want to delete this plot?\nPlot ID: ${plot.plotId}",
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () async {
-                                      setState(() {
-                                        isLoading = true;
-                                        errorPresent = false;
-                                      });
                                       Navigator.of(context).pop();
-                                      await SingletonApiClient.apiClient
-                                          .deletePlot(plot.plotId)
-                                          .then((delresponse) {
-                                            logger.i(delresponse.message);
-                                            getResponse();
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                SnackBar(
-                                                  behavior:
-                                                      SnackBarBehavior.floating,
-                                                  duration: Duration(
-                                                    seconds: 2,
-                                                  ),
-                                                  content: Text(
-                                                    delresponse.message
-                                                        .toString(),
-                                                  ),
+                                      try {
+                                        final delresponse =
+                                            await SingletonApiClient.apiClient
+                                                .deletePlot(plot.plotId);
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                              duration: const Duration(
+                                                seconds: 2,
+                                              ),
+                                              content: Text(
+                                                delresponse.message ?? '',
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                        _onSearchOrFilterChanged();
+                                      } catch (error) {
+                                        if (error is DioException) {
+                                          logger.e(
+                                            error.error.toString(),
+                                            error: error,
+                                          );
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  error.error.toString(),
                                                 ),
-                                              );
-                                            }
-                                          })
-                                          .catchError((error) {
-                                            if (error is DioException) {
-                                              logger.e(
-                                                error.error.toString(),
-                                                error: error,
-                                              );
-                                              if (context.mounted) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      error.error.toString(),
-                                                    ),
-                                                  ),
-                                                );
-                                              }
-                                            } else {
-                                              if (context.mounted) {
-                                                logger.e(
-                                                  error: error,
-                                                  "Unknown Error",
-                                                );
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      "An Unexpected Exception Occured",
-                                                    ),
-                                                  ),
-                                                );
-                                              }
-                                            }
-                                          });
+                                              ),
+                                            );
+                                          }
+                                        } else {
+                                          logger.e(
+                                            error: error,
+                                            "Unknown Error",
+                                          );
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  "An Unexpected Exception Occured",
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      }
                                     },
-                                    child: Text("Delete"),
+                                    child: const Text("Delete"),
                                   ),
                                   TextButton(
                                     onPressed: () {
                                       Navigator.of(context).pop();
                                     },
-                                    child: Text("Cancel"),
+                                    child: const Text("Cancel"),
                                   ),
                                 ],
-                                icon: Icon(Icons.warning),
+                                icon: const Icon(Icons.warning),
                               );
                             },
                           );
                         },
                       );
-                    } else {
-                      return SizedBox.shrink();
-                    }
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 10);
-                  },
+                    },
+                    firstPageProgressIndicatorBuilder: (_) =>
+                        const Center(child: CircularProgressIndicator()),
+                    newPageProgressIndicatorBuilder: (_) =>
+                        const Center(child: CircularProgressIndicator()),
+                    noItemsFoundIndicatorBuilder: (_) =>
+                        const Center(child: Text("No Plots found.")),
+                    firstPageErrorIndicatorBuilder: (_) =>
+                        const Center(child: Icon(Icons.warning, size: 80)),
+                    // you can customize more indicators if needed
+                  ),
                 ),
               ),
-            if (selectedCategory == 'Plots' &&
-                responsePlotsFiltered.isEmpty &&
-                !errorPresent &&
-                !isLoading)
-              Expanded(flex: 10, child: Center(child: Text("No Plots found."))),
-            if (selectedCategory == 'Buildings' &&
-                responseBuildingsFiltered.isEmpty &&
-                !errorPresent &&
-                !isLoading)
-              Expanded(
-                flex: 10,
-                child: Center(child: Text("No Buildings found.")),
-              ),
+            ),
           ],
         ),
       ),

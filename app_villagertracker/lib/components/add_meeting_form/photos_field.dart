@@ -8,14 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class PhotosField extends StatefulWidget {
-  final ImagePicker picker;
   final Function(List<String>) onChanged;
   final List<String>? initialValue;
+  final bool allowGallery;
 
   const PhotosField({
-    required this.picker,
     required this.onChanged,
     this.initialValue,
+    this.allowGallery = false,
     super.key,
   });
 
@@ -24,6 +24,7 @@ class PhotosField extends StatefulWidget {
 }
 
 class _PhotosFieldState extends State<PhotosField> {
+  final ImagePicker picker = ImagePicker();
   static const int MAXFILESIZE = 1;
   final Dio dio = Dio();
   final AppLogger logger = AppLogger();
@@ -44,72 +45,101 @@ class _PhotosFieldState extends State<PhotosField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text("Max Size: ${MAXFILESIZE} MB per image"),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 200,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              // Add Photo Button
-              InkWell(
-                onTap: pickPhoto,
-                child: Container(
-                  width: 120,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_a_photo, size: 40, color: Colors.blue),
-                        SizedBox(height: 8),
-                        Text("Add Photo"),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
 
-              const SizedBox(width: 8),
+        final itemWidth = screenWidth * 0.3; // width of each photo/add button
+        final itemHeight = itemWidth; // make it square
+        final iconSize = itemWidth * 0.33;
+        final textFontSize = itemWidth * 0.12;
+        final spacing = screenWidth * 0.02;
 
-              if (!_isLoading)
-                ...List.generate(pickedPhotos.length, (index) {
-                  final photo = pickedPhotos[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () => deletePhoto(index),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: FutureBuilder<Uint8List>(
-                          future: photo.readAsBytes(),
-                          builder: (context, snapshot) {
-                            if (!snapshot.hasData)
-                              return Center(child: CircularProgressIndicator());
-                            return Image.memory(
-                              snapshot.data!,
-                              width: 120,
-                              height: 200,
-                              fit: BoxFit.cover,
-                            );
-                          },
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              "Max Size: ${MAXFILESIZE} MB per image",
+              style: TextStyle(fontSize: screenWidth * 0.035),
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            SizedBox(
+              height: itemHeight, // height of the ListView = height of buttons
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  // Add Photo Button
+                  InkWell(
+                    onTap: pickPhoto,
+                    child: Container(
+                      width: itemWidth,
+                      height: itemHeight, // make square
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(itemWidth * 0.07),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_a_photo,
+                              size: iconSize,
+                              color: Colors.blue,
+                            ),
+                            SizedBox(height: itemHeight * 0.05),
+                            Text(
+                              "Add Photo",
+                              style: TextStyle(fontSize: textFontSize),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                })
-              else
-                const Center(child: CircularProgressIndicator()),
-            ],
-          ),
-        ),
-      ],
+                  ),
+
+                  SizedBox(width: spacing),
+
+                  if (!_isLoading)
+                    ...List.generate(pickedPhotos.length, (index) {
+                      final photo = pickedPhotos[index];
+                      return Padding(
+                        padding: EdgeInsets.only(right: spacing),
+                        child: InkWell(
+                          onTap: () => deletePhoto(index),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              itemWidth * 0.07,
+                            ),
+                            child: FutureBuilder<Uint8List>(
+                              future: photo.readAsBytes(),
+                              builder: (context, snapshot) {
+                                if (!snapshot.hasData)
+                                  return Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                return Image.memory(
+                                  snapshot.data!,
+                                  width: itemWidth,
+                                  height: itemHeight,
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      );
+                    })
+                  else
+                    Center(child: CircularProgressIndicator()),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -123,8 +153,97 @@ class _PhotosFieldState extends State<PhotosField> {
 
   Future<void> pickPhoto() async {
     try {
-      final XFile? picked = await widget.picker.pickImage(
-        source: ImageSource.camera,
+      ImageSource imgsrc = ImageSource.camera;
+      await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom:
+                  MediaQuery.of(context).viewInsets.bottom +
+                  MediaQuery.of(context).size.height * 0.03,
+              top: MediaQuery.of(context).size.height * 0.03,
+              left: MediaQuery.of(context).size.width * 0.03,
+              right: MediaQuery.of(context).size.width * 0.03,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.9,
+                minWidth: MediaQuery.of(context).size.width * 0.9,
+                maxHeight: MediaQuery.of(context).size.height * 0.15,
+                minHeight: MediaQuery.of(context).size.height * 0.15,
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final iconSize = constraints.maxHeight * 0.5;
+                  final fontSize = constraints.maxHeight * 0.2;
+                  final spacing = constraints.maxHeight * 0.05;
+                  final horizontalGap =
+                      constraints.maxWidth * 0.02; // gap between buttons
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton.outlined(
+                              onPressed: () {
+                                setState(() {
+                                  imgsrc = ImageSource.camera;
+                                });
+                                Navigator.of(context).pop();
+                              },
+                              icon: Icon(Icons.camera_alt, size: iconSize),
+                            ),
+                            SizedBox(height: spacing),
+                            Text(
+                              "From Camera",
+                              style: TextStyle(fontSize: fontSize),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: horizontalGap),
+                      if (widget.allowGallery) ...[
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton.outlined(
+                                onPressed: () {
+                                  setState(() {
+                                    imgsrc = ImageSource.gallery;
+                                  });
+                                  Navigator.of(context).pop();
+                                },
+                                icon: Icon(Icons.photo, size: iconSize),
+                              ),
+                              SizedBox(height: spacing),
+                              Text(
+                                "From Gallery",
+                                style: TextStyle(fontSize: fontSize),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        Expanded(child: SizedBox.shrink()),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
+        },
+      );
+      final XFile? picked = await picker.pickImage(
+        source: imgsrc,
         imageQuality: 70,
         maxWidth: 1280,
         maxHeight: 1280,

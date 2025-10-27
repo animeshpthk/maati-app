@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 class DocumentPreviewer extends StatefulWidget {
   final VoidCallback onPressed;
   final PlatformFile doc;
+  final double width;
+  final double height;
+
   const DocumentPreviewer({
     required this.onPressed,
     required this.doc,
+    required this.width,
+    required this.height,
     super.key,
   });
 
@@ -18,26 +23,32 @@ class DocumentPreviewer extends StatefulWidget {
 class _DocumentPreviewerState extends State<DocumentPreviewer> {
   @override
   Widget build(BuildContext context) {
+    final iconSize = widget.width * 0.33;
+    final textFontSize = widget.width * 0.12;
+    final padding = widget.width * 0.07;
+    final spacing = widget.height * 0.05;
+
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: EdgeInsets.only(right: widget.width * 0.02),
       child: InkWell(
         onTap: widget.onPressed,
         child: Container(
-          width: 120,
-          padding: const EdgeInsets.all(8),
+          width: widget.width,
+          padding: EdgeInsets.all(padding),
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade400),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(padding),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.description, size: 40),
-              const SizedBox(height: 8),
+              Icon(Icons.description, size: iconSize),
+              SizedBox(height: spacing),
               Text(
                 widget.doc.name,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
+                style: TextStyle(fontSize: textFontSize),
               ),
             ],
           ),

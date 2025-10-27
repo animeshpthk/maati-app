@@ -99,6 +99,8 @@ abstract class ApiClient {
     @Query("userId") String userId,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('name') String? name,
+    @Query('typeId') String? typeId,
   );
   @GET('plots/one/{id}')
   Future<ApiResponse<Plot>> getPlotByPlotId(@Path('id') String plotId);
@@ -120,6 +122,7 @@ abstract class ApiClient {
     @Path('villageId') String villageId,
     @Path('id') String plotId,
     @Query('homeId') String? homeId,
+    @Query('currentStage') String? currentStage,
   );
   @POST('/field_verification/insert/{id}')
   Future<ApiResponse<PlotVerification>> insertPlotVerificaiton(
