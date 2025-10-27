@@ -120,7 +120,7 @@ Feedback _$FeedbackFromJson(Map<String, dynamic> json) => Feedback(
   insertedAt: DateTime.parse(json['insertedAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   statusHistory: (json['statusHistory'] as List<dynamic>)
-      .map((e) => FeedbackStatusHistory.fromJson(e as Map<String, dynamic>))
+      .map((e) => StatusHistory.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
 
@@ -140,22 +140,4 @@ Map<String, dynamic> _$FeedbackToJson(Feedback instance) => <String, dynamic>{
   'insertedAt': instance.insertedAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),
   'statusHistory': instance.statusHistory,
-};
-
-FeedbackStatusHistory _$FeedbackStatusHistoryFromJson(
-  Map<String, dynamic> json,
-) => FeedbackStatusHistory(
-  status: (json['status'] as num).toInt(),
-  comments: json['comments'] as String,
-  verifier: json['verifier'] as String,
-  time: DateTime.parse(json['time'] as String),
-);
-
-Map<String, dynamic> _$FeedbackStatusHistoryToJson(
-  FeedbackStatusHistory instance,
-) => <String, dynamic>{
-  'status': instance.status,
-  'comments': instance.comments,
-  'verifier': instance.verifier,
-  'time': instance.time.toIso8601String(),
 };

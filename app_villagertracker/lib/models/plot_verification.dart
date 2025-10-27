@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/models/status_history.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'plot_verification.g.dart';
@@ -12,7 +13,7 @@ class PlotVerification {
   final String name;
   final String notes;
   final int status;
-  final List<PlotVerificationStatusHistory> statusHistory;
+  final List<StatusHistory> statusHistory;
   final String verificationId;
   final DateTime verifiedAt;
   final String verifiedBy;
@@ -44,23 +45,6 @@ class PlotVerification {
       _$PlotVerificationFromJson(json);
 
   Map<String, dynamic> toJson() => _$PlotVerificationToJson(this);
-}
-
-@JsonSerializable()
-class PlotVerificationStatusHistory {
-  final String comments;
-  final int status;
-  final DateTime time;
-  final String verifier;
-  PlotVerificationStatusHistory({
-    required this.comments,
-    required this.status,
-    required this.time,
-    required this.verifier,
-  });
-  factory PlotVerificationStatusHistory.fromJson(Map<String, dynamic> json) =>
-      _$PlotVerificationStatusHistoryFromJson(json);
-  Map<String, dynamic> toJson() => _$PlotVerificationStatusHistoryToJson(this);
 }
 
 @JsonSerializable(includeIfNull: false)

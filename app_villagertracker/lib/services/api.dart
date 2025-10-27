@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/models/api_response.dart';
 import 'package:app_villagertracker/models/building.dart';
+import 'package:app_villagertracker/models/facilities.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/models/feedback.dart';
@@ -116,6 +117,34 @@ abstract class ApiClient {
   @DELETE('/plots/{id}')
   Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
 
+  // NOTE: Facilities
+  @GET('/facilities')
+  Future<ApiResponse<ResultWithCount<Facility>>> getFacilities();
+
+  @GET('/facility_verification/{villageId}/{facilityId}')
+  Future<ApiResponse<ResultWithCount<FacilityVerification>>>
+  getFacilityVerificationsByFacilityId(
+    @Path('villageId') String villageId,
+    @Path('facilityId') String facilityId,
+    @Query('fromDate') String? fromDate,
+    @Query('toDate') String? toDate,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
+  );
+
+  @POST('/facility_verification/insert')
+  Future<ApiResponse> insertFacilityVerification({
+    @Body() FacilityVerificationPayload payload,
+  });
+  @PUT('/facility_verification/{verificationId}')
+  Future<ApiResponse> updateFacilityVerification({
+    @Body() FacilityVerificationUpdate update,
+  });
+  @DELETE('/facility_verification/{verificationId}')
+  Future<ApiResponse> deleteFacilityVerification({
+    @Path('verificationId') String verificationId,
+    @Body() Map<String, dynamic> userId,
+  });
   // NOTE: Plot Verification
   @GET('/field_verification/{villageId}/{id}')
   Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
