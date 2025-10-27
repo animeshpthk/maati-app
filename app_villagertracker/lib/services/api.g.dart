@@ -487,12 +487,16 @@ class _ApiClient implements ApiClient {
     String userId,
     int? page,
     int? limit,
+    String? name,
+    String? typeId,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'userId': userId,
       r'page': page,
       r'limit': limit,
+      r'name': name,
+      r'typeId': typeId,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

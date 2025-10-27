@@ -99,6 +99,8 @@ abstract class ApiClient {
     @Query("userId") String userId,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('name') String? name,
+    @Query('typeId') String? typeId,
   );
   @GET('plots/one/{id}')
   Future<ApiResponse<Plot>> getPlotByPlotId(@Path('id') String plotId);
