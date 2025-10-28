@@ -142,8 +142,8 @@ abstract class ApiClient {
   });
   @DELETE('/facility_verification/{verificationId}')
   Future<ApiResponse> deleteFacilityVerification({
-    @Path('verificationId') String verificationId,
-    @Body() Map<String, dynamic> userId,
+    @Path('verificationId') required String verificationId,
+    @Body() required Map<String, dynamic> userId,
   });
   // NOTE: Plot Verification
   @GET('/field_verification/{villageId}/{id}')

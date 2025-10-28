@@ -804,8 +804,8 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<dynamic>> deleteFacilityVerification({
-    String verificationId,
-    Map<String, dynamic> userId,
+    required String verificationId,
+    required Map<String, dynamic> userId,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
