@@ -107,10 +107,23 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<ResultWithCount<Meeting>>> getMeetingsByVillageId(
     String id,
-    String userId,
+    String? fromDate,
+    String? toDate,
+    String? searchTerm,
+    String? heldBy,
+    int? page,
+    int? limit,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'userId': userId};
+    final queryParameters = <String, dynamic>{
+      r'from_date': fromDate,
+      r'to_date': toDate,
+      r'venue': searchTerm,
+      r'heldBy': heldBy,
+      r'page': page,
+      r'limit': limit,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<ResultWithCount<Meeting>>>(
@@ -403,17 +416,21 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<ResultWithCount<House>>> getHousesByVillageId(
     String villageId,
-    String userId,
     int? page,
     int? limit,
     int? deleted,
+    String? mukhiyaName,
+    String? familyId,
+    int? numberOfHomes,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
-      r'userId': userId,
       r'page': page,
       r'limit': limit,
       r'deleted': deleted,
+      r'mukhiyaName': mukhiyaName,
+      r'familyId': familyId,
+      r'numberOfHomes': numberOfHomes,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

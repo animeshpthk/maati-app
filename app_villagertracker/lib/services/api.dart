@@ -44,7 +44,12 @@ abstract class ApiClient {
   @GET('/meetings/{id}')
   Future<ApiResponse<ResultWithCount<Meeting>>> getMeetingsByVillageId(
     @Path("id") String id,
-    @Query("userId") String userId,
+    @Query('from_date') String? fromDate,
+    @Query('to_date') String? toDate,
+    @Query('venue') String? searchTerm,
+    @Query('heldBy') String? heldBy,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
   );
   @GET('/meetings/heldby/{id}')
   Future<ApiResponse<List<Meeting>>> getMeetingsByHeldBy(@Path("id") String id);
@@ -79,10 +84,12 @@ abstract class ApiClient {
   @GET('/house/{villageId}')
   Future<ApiResponse<ResultWithCount<House>>> getHousesByVillageId(
     @Path('villageId') String villageId,
-    @Query("userId") String userId,
     @Query('page') int? page,
     @Query('limit') int? limit,
     @Query('deleted') int? deleted,
+    @Query('mukhiyaName') String? mukhiyaName,
+    @Query('familyId') String? familyId,
+    @Query('numberOfHomes') int? numberOfHomes,
   );
 
   // NOTE: Buildings
