@@ -134,11 +134,11 @@ abstract class ApiClient {
 
   @POST('/facility_verification/insert')
   Future<ApiResponse> insertFacilityVerification({
-    @Body() FacilityVerificationPayload payload,
+    @Body() required FacilityVerificationPayload payload,
   });
   @PUT('/facility_verification/{verificationId}')
   Future<ApiResponse> updateFacilityVerification({
-    @Body() FacilityVerificationUpdate update,
+    @Body() required FacilityVerificationUpdate update,
   });
   @DELETE('/facility_verification/{verificationId}')
   Future<ApiResponse> deleteFacilityVerification({

@@ -738,7 +738,7 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<dynamic>> insertFacilityVerification({
-    FacilityVerificationPayload payload,
+    required FacilityVerificationPayload payload,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -771,7 +771,7 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<dynamic>> updateFacilityVerification({
-    FacilityVerificationUpdate update,
+    required FacilityVerificationUpdate update,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
