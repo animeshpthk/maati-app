@@ -109,6 +109,7 @@ class _HouseScreenState extends State<HouseScreen> {
                 spacing: 10,
                 children: [
                   Expanded(
+                    flex: 2,
                     child: SearchBar(
                       hintText: "Search Houses",
                       leading: const Icon(Icons.search),

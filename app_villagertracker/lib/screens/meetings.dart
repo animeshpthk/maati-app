@@ -114,6 +114,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
               spacing: 10,
               children: [
                 Expanded(
+                  flex: 2,
                   child: SearchBar(
                     hintText: "Search Meetings",
                     leading: Icon(Icons.search),
@@ -128,20 +129,22 @@ class _MeetingScreenState extends State<MeetingScreen> {
                     },
                   ),
                 ),
-                FilterChip(
-                  labelPadding: EdgeInsets.symmetric(horizontal: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(50),
+                Expanded(
+                  child: FilterChip(
+                    labelPadding: EdgeInsets.symmetric(horizontal: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    showCheckmark: false,
+                    label: Text("Held by you"),
+                    selected: _filterEnabled,
+                    onSelected: (bool selected) {
+                      setState(() {
+                        _filterEnabled = selected;
+                        _pagingController.refresh();
+                      });
+                    },
                   ),
-                  showCheckmark: false,
-                  label: Text("Held by you"),
-                  selected: _filterEnabled,
-                  onSelected: (bool selected) {
-                    setState(() {
-                      _filterEnabled = selected;
-                      _pagingController.refresh();
-                    });
-                  },
                 ),
               ],
             ),
