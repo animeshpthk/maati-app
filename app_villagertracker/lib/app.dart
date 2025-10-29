@@ -172,6 +172,7 @@ class _MyAppState extends State<MyApp> {
           path: '/facilities/:villageId/:userId',
           builder: (context, state) => AuthGuard(
             child: ViewFacilityScreen(
+              userId: state.pathParameters['userId']!,
               villageId: state.pathParameters["villageId"]!,
             ),
           ),

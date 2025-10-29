@@ -1,12 +1,19 @@
+import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_facility.dart';
 import 'package:app_villagertracker/models/facilities.dart';
+import 'package:app_villagertracker/screens/verify_facilities.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
 
 class ViewFacilityScreen extends StatefulWidget {
   final String villageId;
-  const ViewFacilityScreen({required this.villageId, super.key});
+  final String userId;
+  const ViewFacilityScreen({
+    required this.villageId,
+    required this.userId,
+    super.key,
+  });
 
   @override
   State<ViewFacilityScreen> createState() => _ViewFacilityScreenState();
@@ -38,7 +45,22 @@ class _ViewFacilityScreenState extends State<ViewFacilityScreen> {
               return ListView.builder(
                 itemCount: s.data!.length,
                 itemBuilder: (a, b) {
-                  return FacilityListTile(facility: s.data![b], onTap: () {});
+                  return FacilityListTile(
+                    facility: s.data![b],
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => AuthGuard(
+                            child: VerifyFacilityScreen(
+                              villageId: widget.villageId,
+                              userId: widget.userId,
+                              facilityId: s.data![b].facilityId,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
                 },
               );
             }

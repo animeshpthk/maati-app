@@ -65,29 +65,28 @@ Map<String, dynamic> _$FacilityVerificationUpdateToJson(
 FacilityVerification _$FacilityVerificationFromJson(
   Map<String, dynamic> json,
 ) => FacilityVerification(
-  userId: json['userId'] as String,
   facilityId: json['facilityId'] as String,
   villageId: json['villageId'] as String,
   name: json['name'] as String,
   docs:
-      (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
+      (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
   status: (json['status'] as num).toInt(),
   verificationId: json['verificationId'] as String,
   verifiedAt: DateTime.parse(json['verifiedAt'] as String),
-  verifiedBy: DateTime.parse(json['verifiedBy'] as String),
-  insertedBy: DateTime.parse(json['insertedBy'] as String),
+  verifiedBy: json['verifiedBy'] as String,
+  insertedBy: json['insertedBy'] as String,
   insertedAt: DateTime.parse(json['insertedAt'] as String),
-  statusHistory: (json['statusHistory'] as List<dynamic>)
-      .map((e) => StatusHistory.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  statusHistory:
+      (json['statusHistory'] as List<dynamic>?)
+          ?.map((e) => StatusHistory.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
   notes: json['notes'] as String,
 );
 
 Map<String, dynamic> _$FacilityVerificationToJson(
   FacilityVerification instance,
 ) => <String, dynamic>{
-  'userId': instance.userId,
   'facilityId': instance.facilityId,
   'villageId': instance.villageId,
   'name': instance.name,
@@ -96,8 +95,8 @@ Map<String, dynamic> _$FacilityVerificationToJson(
   'status': instance.status,
   'verificationId': instance.verificationId,
   'verifiedAt': instance.verifiedAt.toIso8601String(),
-  'verifiedBy': instance.verifiedBy.toIso8601String(),
-  'insertedBy': instance.insertedBy.toIso8601String(),
+  'verifiedBy': instance.verifiedBy,
+  'insertedBy': instance.insertedBy,
   'insertedAt': instance.insertedAt.toIso8601String(),
   'statusHistory': instance.statusHistory,
 };

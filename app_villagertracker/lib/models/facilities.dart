@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/status_history.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'facilities.g.dart';
@@ -71,22 +68,22 @@ class FacilityVerificationUpdate {
 
 @JsonSerializable()
 class FacilityVerification {
-  final String userId;
   final String facilityId;
   final String villageId;
   final String name;
+  @JsonKey(defaultValue: [])
   final List<String> docs;
   final String notes;
   final int status;
   final String verificationId;
   final DateTime verifiedAt;
-  final DateTime verifiedBy;
-  final DateTime insertedBy;
+  final String verifiedBy;
+  final String insertedBy;
   final DateTime insertedAt;
+  @JsonKey(defaultValue: [])
   final List<StatusHistory> statusHistory;
 
   FacilityVerification({
-    required this.userId,
     required this.facilityId,
     required this.villageId,
     required this.name,
@@ -97,7 +94,7 @@ class FacilityVerification {
     required this.verifiedBy,
     required this.insertedBy,
     required this.insertedAt,
-    required this.statusHistory,
+    this.statusHistory = const [],
     required this.notes,
   });
 
