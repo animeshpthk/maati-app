@@ -1,12 +1,13 @@
+import 'package:app_villagertracker/components/chipmenu.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_houses.dart';
-// import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/house.dart';
-//import 'package:app_villagertracker/screens/edit_house.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_smart_debouncer/flutter_smart_debouncer.dart';
 import 'package:go_router/go_router.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 class HouseScreen extends StatefulWidget {
   final String villageId;
@@ -18,81 +19,76 @@ class HouseScreen extends StatefulWidget {
 }
 
 class _HouseScreenState extends State<HouseScreen> {
-  late List<House> response = <House>[];
-  List<House> filteredresponse = <House>[];
+  final searchDebouncer = Debouncer<void>(
+    delay: const Duration(milliseconds: 300),
+  );
+
+  static const int _pageSize = 10;
+  late final PagingController<int, House> _pagingController;
   String _searchText = "";
-  bool _filterEnabled = false;
-  bool isLoading = true;
-  bool errorPresent = false;
+  int? _noOfHomes;
   AppLogger logger = AppLogger();
-
-  void getResponse() async {
-    setState(() {
-      isLoading = true;
-      errorPresent = false;
-    });
-
-    SingletonApiClient.apiClient
-        .getHousesByVillageId(widget.villageId, widget.userId, null, null, 0)
-        .then((value) {
-          setState(() {
-            response = [...value.result?.items.toList() ?? []];
-            filteredresponse = response;
-            isLoading = false;
-          });
-
-          value.result?.items.forEach((house) => logger.i(house.mukhiyaName));
-
-          if (mounted) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(value.message.toString())));
-          }
-        })
-        .catchError((error) {
-          setState(() {
-            isLoading = false;
-            errorPresent = true;
-          });
-
-          if (error is DioException) {
-            logger.e(error.error.toString(), error: error);
-            if (mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(error.error.toString())));
-            }
-          } else {
-            logger.e(error: error, "Unknown Error");
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("An Unexpected Exception Occured"),
-                ),
-              );
-            }
-          }
-        });
-  }
-
-  // Temporary placeholder (filter non-functional for now)
-  List<House> getList() {
-    filteredresponse = response
-        .where(
-          (house) =>
-              house.mukhiyaName.toLowerCase().contains(_searchText) ||
-              house.familyId.toLowerCase().contains(_searchText) ||
-              house.plotId.toLowerCase().contains(_searchText),
-        )
-        .toList();
-    return filteredresponse;
-  }
 
   @override
   void initState() {
     super.initState();
-    getResponse();
+
+    _pagingController = PagingController<int, House>(
+      getNextPageKey: (state) =>
+          state.lastPageIsEmpty ? null : state.nextIntPageKey,
+      fetchPage: (pageKey) => _fetchPageList(pageKey),
+    );
+  }
+
+  Future<List<House>> _fetchPageList(int pageKey) async {
+    try {
+      final responseP = await SingletonApiClient.apiClient.getHousesByVillageId(
+        widget.villageId,
+        pageKey,
+        _pageSize,
+        0,
+        _searchText,
+        null,
+        _noOfHomes,
+      );
+
+      // Normal response → return items
+      final items =
+          responseP.result?.items.whereType<House>().toList() ?? <House>[];
+      return items;
+    } on DioException catch (error) {
+      // Treat 404 as "no more pages" → return empty list
+      final status = error.response?.statusCode;
+      logger.i("DioException fetching page $pageKey, status: $status");
+
+      if (status == 404) {
+        return <House>[];
+      }
+
+      // Avoid initial first-page error flash: return empty list for page 1 instead of throwing.
+      if (pageKey == 1) {
+        logger.w(
+          "First page fetch failed (page 1). Returning empty list to avoid initial error flash. Error: ${error.error}",
+        );
+        return <House>[];
+      }
+
+      // Other errors on later pages should propagate (so UI shows error state).
+      rethrow;
+    } catch (error, st) {
+      logger.e("Error fetching houses", error: error, stackTrace: st);
+      // For first page, avoid the flash — return empty list; otherwise rethrow.
+      if (pageKey == 1) {
+        return <House>[];
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pagingController.dispose();
+    super.dispose();
   }
 
   @override
@@ -113,6 +109,7 @@ class _HouseScreenState extends State<HouseScreen> {
                 spacing: 10,
                 children: [
                   Expanded(
+                    flex: 2,
                     child: SearchBar(
                       hintText: "Search Houses",
                       leading: const Icon(Icons.search),
@@ -120,27 +117,33 @@ class _HouseScreenState extends State<HouseScreen> {
                         EdgeInsets.symmetric(horizontal: 16.0),
                       ),
                       onChanged: (text) {
-                        setState(() {
-                          _searchText = text.toLowerCase().trim();
-                          filteredresponse = getList();
+                        searchDebouncer(() {
+                          setState(() {
+                            _searchText = text.toLowerCase().trim();
+                          });
+                          _pagingController.refresh();
                         });
                       },
                     ),
                   ),
-                  FilterChip(
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
+
+                  Expanded(
+                    child: ChipMenu(
+                      initialSelectionIndex: 0,
+                      onSelected: (value) {
+                        final int? noH = value == "No. of Homes"
+                            ? null
+                            : int.parse(value);
+                        _noOfHomes = noH;
+                        _pagingController.refresh();
+                      },
+                      menuItemList: [
+                        ('No. of Homes', null),
+                        ('1', null),
+                        ('2', null),
+                        ('3', null),
+                      ],
                     ),
-                    showCheckmark: false,
-                    label: const Text("Owned by you"),
-                    selected: _filterEnabled,
-                    onSelected: (bool selected) {
-                      setState(() {
-                        _filterEnabled = selected;
-                        filteredresponse = getList();
-                      });
-                    },
                   ),
                 ],
               ),
@@ -154,149 +157,154 @@ class _HouseScreenState extends State<HouseScreen> {
                   await context.push(
                     '/add_house/${widget.villageId}/${widget.userId}',
                   );
-                  getResponse();
+                  _pagingController.refresh();
                 },
                 icon: const Icon(Icons.add),
                 label: const Text("Add House"),
               ),
             ),
 
-            if (isLoading)
-              const Expanded(child: Center(child: CircularProgressIndicator())),
-            if (errorPresent)
-              Expanded(
-                child: Center(
-                  child: Icon(
-                    Icons.warning,
-                    size: 200,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.15),
-                  ),
-                ),
-              ),
-
-            // List of Houses
-            if (!isLoading && !errorPresent)
-              Expanded(
-                child: ListView.separated(
-                  itemCount: filteredresponse.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final house = filteredresponse[index];
-                    return CustomListTileForHouses(
-                      house: house,
-                      villageName: widget.villageId,
-                      onTap: () {
-                        context.push(
-                          '/houses/${widget.villageId}/${widget.userId}/${house.plotId}',
-                          extra: house,
-                        );
-                      },
-                      onEdit: () {
-                        context
-                            .push(
-                              '/edit_house/${widget.villageId}/${widget.userId}',
-                              extra: house,
-                            )
-                            .then((_) => getResponse());
-                      },
-                      onDelete: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return AlertDialog(
-                              title: const Text("Delete House"),
-                              content: Text(
-                                "Are you sure you want to delete this house?\nMukhiya: ${house.mukhiyaName}",
-                              ),
-                              actions: [
+            Expanded(
+              child: PagingListener(
+                controller: _pagingController,
+                builder: (context, state, fetchNextPage) {
+                  return PagedListView<int, House>.separated(
+                    state: state,
+                    fetchNextPage: fetchNextPage,
+                    builderDelegate: PagedChildBuilderDelegate<House>(
+                      newPageProgressIndicatorBuilder: (_) =>
+                          const Center(child: CircularProgressIndicator()),
+                      noItemsFoundIndicatorBuilder: (_) =>
+                          const Center(child: Text("No Houses found.")),
+                      firstPageErrorIndicatorBuilder: (_) =>
+                          // keep subtle to avoid flash; user can still pull to retry
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.error_outline, size: 48),
+                                const SizedBox(height: 8),
                                 TextButton(
-                                  onPressed: () async {
-                                    setState(() {
-                                      isLoading = true;
-                                      errorPresent = false;
-                                    });
-                                    Navigator.of(context).pop();
-
-                                    await SingletonApiClient.apiClient
-                                        .deleteHouse(house.plotId)
-                                        .then((delresponse) {
-                                          logger.i(delresponse.message);
-                                          getResponse();
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                behavior:
-                                                    SnackBarBehavior.floating,
-                                                duration: const Duration(
-                                                  seconds: 2,
-                                                ),
-                                                content: Text(
-                                                  delresponse.message
-                                                      .toString(),
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        })
-                                        .catchError((error) {
-                                          if (error is DioException) {
-                                            logger.e(
-                                              error.error.toString(),
-                                              error: error,
-                                            );
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    error.error.toString(),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          } else {
-                                            logger.e(
-                                              error: error,
-                                              "Unknown Error",
-                                            );
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    "An Unexpected Exception Occured",
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          }
-                                        });
-                                  },
-                                  child: const Text("Delete"),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: const Text("Cancel"),
+                                  onPressed: () => _pagingController.refresh(),
+                                  child: const Text("Retry"),
                                 ),
                               ],
-                              icon: const Icon(Icons.warning),
+                            ),
+                          ),
+                      itemBuilder: (context, house, index) {
+                        return CustomListTileForHouses(
+                          house: house,
+                          villageName: widget.villageId,
+                          onTap: () {
+                            context.push(
+                              '/houses/${widget.villageId}/${widget.userId}/${house.plotId}',
+                              extra: house,
+                            );
+                          },
+                          onEdit: () {
+                            context
+                                .push(
+                                  '/edit_house/${widget.villageId}/${widget.userId}',
+                                  extra: house,
+                                )
+                                .then((_) => _pagingController.refresh());
+                          },
+                          onDelete: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  title: const Text("Delete House"),
+                                  content: Text(
+                                    "Are you sure you want to delete this house?\nMukhiya: ${house.mukhiyaName}",
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () async {
+                                        Navigator.of(context).pop();
+
+                                        await SingletonApiClient.apiClient
+                                            .deleteHouse(house.plotId)
+                                            .then((delresponse) {
+                                              logger.i(delresponse.message);
+                                              _pagingController.refresh();
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    behavior: SnackBarBehavior
+                                                        .floating,
+                                                    duration: const Duration(
+                                                      seconds: 2,
+                                                    ),
+                                                    content: Text(
+                                                      delresponse.message
+                                                          .toString(),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            })
+                                            .catchError((error) {
+                                              if (error is DioException) {
+                                                logger.e(
+                                                  error.error.toString(),
+                                                  error: error,
+                                                );
+                                                if (context.mounted) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        error.error.toString(),
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              } else {
+                                                logger.e(
+                                                  error: error,
+                                                  "Unknown Error",
+                                                );
+                                                if (context.mounted) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                        "An Unexpected Exception Occured",
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            });
+                                      },
+                                      child: const Text("Delete"),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text("Cancel"),
+                                    ),
+                                  ],
+                                  icon: const Icon(Icons.warning),
+                                );
+                              },
                             );
                           },
                         );
                       },
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const SizedBox(height: 10),
-                ),
+                    ),
+                    separatorBuilder: (BuildContext context, int index) =>
+                        const SizedBox(height: 10),
+                  );
+                },
               ),
+            ),
           ],
         ),
       ),

@@ -19,11 +19,7 @@ PlotVerification _$PlotVerificationFromJson(Map<String, dynamic> json) =>
       status: (json['status'] as num).toInt(),
       statusHistory:
           (json['statusHistory'] as List<dynamic>?)
-              ?.map(
-                (e) => PlotVerificationStatusHistory.fromJson(
-                  e as Map<String, dynamic>,
-                ),
-              )
+              ?.map((e) => StatusHistory.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       verificationId: json['verificationId'] as String,
@@ -47,24 +43,6 @@ Map<String, dynamic> _$PlotVerificationToJson(PlotVerification instance) =>
       'verifiedBy': instance.verifiedBy,
       'homeId': instance.homeId,
     };
-
-PlotVerificationStatusHistory _$PlotVerificationStatusHistoryFromJson(
-  Map<String, dynamic> json,
-) => PlotVerificationStatusHistory(
-  comments: json['comments'] as String,
-  status: (json['status'] as num).toInt(),
-  time: DateTime.parse(json['time'] as String),
-  verifier: json['verifier'] as String,
-);
-
-Map<String, dynamic> _$PlotVerificationStatusHistoryToJson(
-  PlotVerificationStatusHistory instance,
-) => <String, dynamic>{
-  'comments': instance.comments,
-  'status': instance.status,
-  'time': instance.time.toIso8601String(),
-  'verifier': instance.verifier,
-};
 
 PlotVerificationPayload _$PlotVerificationPayloadFromJson(
   Map<String, dynamic> json,

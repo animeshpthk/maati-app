@@ -2,7 +2,14 @@ import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-enum TileType { meetings, houses, communityFacilities, families, getFeedback }
+enum TileType {
+  meetings,
+  houses,
+  communityFacilities,
+  facilities,
+  families,
+  getFeedback,
+}
 
 class Tile extends StatelessWidget {
   final TileType typeoftile;
@@ -33,6 +40,10 @@ class Tile extends StatelessWidget {
       case TileType.communityFacilities:
         title = localizations?.cfacilities ?? "Community Facilities";
         route = '/community_facilities';
+        break;
+      case TileType.facilities:
+        title = 'Verify Facilities';
+        route = '/facilities';
         break;
       case TileType.families:
         title = localizations?.families ?? "Families";

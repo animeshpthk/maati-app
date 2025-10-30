@@ -1,4 +1,5 @@
 // feedback_widgets.dart
+import 'package:app_villagertracker/models/status_history.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_villagertracker/models/feedback.dart' as fb;
@@ -150,13 +151,13 @@ class FeedbackDetailsScreen extends StatelessWidget {
         insertedAt: DateTime.now().subtract(const Duration(days: 2)),
         updatedAt: DateTime.now().subtract(const Duration(days: 1)),
         statusHistory: [
-          fb.FeedbackStatusHistory(
+          StatusHistory(
             status: 0,
             comments: "Submitted",
             verifier: "",
             time: DateTime.now().subtract(const Duration(days: 2)),
           ),
-          fb.FeedbackStatusHistory(
+          StatusHistory(
             status: 1,
             comments: "Assigned to officer",
             verifier: "verifier-1",
@@ -292,7 +293,7 @@ class FeedbackDetailsScreen extends StatelessWidget {
 
 /// Card-like tile for FeedbackStatusHistory — uses the exact model fields (status:int, comments, verifier, time).
 class FeedbackStatusTile extends StatelessWidget {
-  final fb.FeedbackStatusHistory history;
+  final StatusHistory history;
   const FeedbackStatusTile({super.key, required this.history});
 
   @override

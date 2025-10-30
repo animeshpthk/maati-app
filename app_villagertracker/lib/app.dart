@@ -13,6 +13,7 @@ import 'package:app_villagertracker/screens/community_facilities.dart';
 import 'package:app_villagertracker/screens/edit_family.dart';
 import 'package:app_villagertracker/screens/edit_house.dart';
 import 'package:app_villagertracker/screens/edit_plot.dart';
+import 'package:app_villagertracker/screens/facilities.dart';
 import 'package:app_villagertracker/screens/families.dart';
 import 'package:app_villagertracker/screens/family_details.dart';
 import 'package:app_villagertracker/screens/feedback_detail.dart';
@@ -163,6 +164,15 @@ class _MyAppState extends State<MyApp> {
           path: '/community_facilities/:villageId/:userId',
           builder: (context, state) => AuthGuard(
             child: CommunityFacilitiesScreen(
+              villageId: state.pathParameters["villageId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/facilities/:villageId/:userId',
+          builder: (context, state) => AuthGuard(
+            child: ViewFacilityScreen(
+              userId: state.pathParameters['userId']!,
               villageId: state.pathParameters["villageId"]!,
             ),
           ),

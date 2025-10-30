@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/models/status_history.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'feedback.g.dart';
@@ -198,7 +199,7 @@ class Feedback {
   final int? currentStatus;
   final DateTime insertedAt;
   final DateTime updatedAt;
-  final List<FeedbackStatusHistory> statusHistory;
+  final List<StatusHistory> statusHistory;
   Feedback({
     required this.feedbackId,
     required this.feedbackType,
@@ -219,21 +220,4 @@ class Feedback {
   factory Feedback.fromJson(Map<String, dynamic> json) =>
       _$FeedbackFromJson(json);
   Map<String, dynamic> toJson() => _$FeedbackToJson(this);
-}
-
-@JsonSerializable()
-class FeedbackStatusHistory {
-  final int status;
-  final String comments;
-  final String verifier;
-  final DateTime time;
-  FeedbackStatusHistory({
-    required this.status,
-    required this.comments,
-    required this.verifier,
-    required this.time,
-  });
-  factory FeedbackStatusHistory.fromJson(Map<String, dynamic> json) =>
-      _$FeedbackStatusHistoryFromJson(json);
-  Map<String, dynamic> toJson() => _$FeedbackStatusHistoryToJson(this);
 }
