@@ -43,34 +43,27 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              Text(
-                widget.house.mukhiyaName,
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  fontSize: 28 * scaleW,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 20 * scaleH),
-              _buildRow(
-                "Village ID:",
-                widget.house.villageId.toString(),
-                scaleW,
-              ),
-              _buildRow(
-                "No of Houses:",
-                widget.house.numberOfHome.toString(),
-                scaleW,
-              ),
-
-              SizedBox(height: 30 * scaleH),
-              Text(
-                "Homes",
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  fontSize: 24 * scaleW,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      "Homes",
+                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                        fontSize: 24 * scaleW,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Text(
+                    "(${widget.house.numberOfHome})",
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      fontSize: 24 * scaleW,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
               SizedBox(height: 16 * scaleH),
               ListView.builder(

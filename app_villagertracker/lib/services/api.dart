@@ -89,7 +89,7 @@ abstract class ApiClient {
     @Query('deleted') int? deleted,
     @Query('mukhiyaName') String? mukhiyaName,
     @Query('familyId') String? familyId,
-    @Query('numberOfHomes') int? numberOfHomes,
+    @Query('numberOfHome') int? numberOfHomes,
   );
 
   // NOTE: Buildings
@@ -146,6 +146,7 @@ abstract class ApiClient {
   @PUT('/facility_verification/{verificationId}')
   Future<ApiResponse> updateFacilityVerification({
     @Body() required FacilityVerificationUpdate update,
+    @Path('verificationId') required String verificationId,
   });
   @DELETE('/facility_verification/{verificationId}')
   Future<ApiResponse> deleteFacilityVerification({

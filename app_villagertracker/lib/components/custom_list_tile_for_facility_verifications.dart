@@ -1,24 +1,22 @@
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/facilities.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
-import 'package:app_villagertracker/theme/theme.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class CustomListTileForFacilityVerifications extends StatefulWidget {
   final FacilityVerification facv;
   final String userId;
-  final VoidCallback onDelete;
-  final VoidCallback onEdit;
-  final VoidCallback onVerify;
+  final VoidCallback refresh;
 
   const CustomListTileForFacilityVerifications({
     required this.facv,
     required this.userId,
-    required this.onDelete,
-    required this.onEdit,
-    required this.onVerify,
+    required this.refresh,
     super.key,
   });
 
@@ -29,15 +27,7 @@ class CustomListTileForFacilityVerifications extends StatefulWidget {
 
 class _CustomListTileForFacilityVerificationsState
     extends State<CustomListTileForFacilityVerifications> {
-  final _formKey = GlobalKey<FormState>();
-  final _controller = TextEditingController();
   AppLogger logger = AppLogger();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   // Future<void> _handleVerification(bool approves) async {
   //   if (!_formKey.currentState!.validate()) return;
@@ -59,35 +49,6 @@ class _CustomListTileForFacilityVerificationsState
   //     ScaffoldMessenger.of(
   //       context,
   //     ).showSnackBar(SnackBar(content: Text(output.message.toString())));
-  //     widget.refresh();
-  //     Navigator.pop(context);
-  //   } catch (error) {
-  //     if (!context.mounted) return;
-  //     ScaffoldMessenger.of(
-  //       context,
-  //     ).showSnackBar(SnackBar(content: Text("Error: $error")));
-  //   }
-  // }
-
-  // Future<void> _handleDelete() async {
-  //   if (!_formKey.currentState!.validate()) return;
-  //   final comments = _controller.text;
-  //
-  //   try {
-  //     final output = await SingletonApiClient.apiClient
-  //         .deleteFacilityVerification(
-  //           widget.plotId,
-  //           widget.facv.verificationId,
-  //           FacilityVerificationDelete(
-  //             userId: widget.userId,
-  //             comments: comments,
-  //           ),
-  //         );
-  //
-  //     if (!context.mounted) return;
-  //     ScaffoldMessenger.of(
-  //       context,
-  //     ).showSnackBar(SnackBar(content: Text(output.toString())));
   //     widget.refresh();
   //     Navigator.pop(context);
   //   } catch (error) {
@@ -168,16 +129,89 @@ class _CustomListTileForFacilityVerificationsState
   //     },
   //   );
   // }
+  void _showActionMenu(BuildContext context, int accessLevel, double scale) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        final textStyle = TextStyle(fontSize: 16 * scale.clamp(0.9, 1.2));
+        final iconSize = 24 * scale.clamp(0.9, 1.3);
+
+        return SafeArea(
+          child: Wrap(
+            children: [
+              if (accessLevel == 1) ...[
+                ListTile(
+                  leading: Icon(
+                    Icons.edit,
+                    color: Colors.orange,
+                    size: iconSize,
+                  ),
+                  title: Text('Update Verification', style: textStyle),
+                  onTap: () async {
+                    await _editFacilityVerificationForm(widget.facv);
+                    widget.refresh();
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete,
+                    color: Colors.red,
+                    size: iconSize,
+                  ),
+                  title: Text('Delete Verification', style: textStyle),
+                  onTap: () {
+                    if (context.mounted) Navigator.of(context).pop();
+                  }, //_deleteAlertBox,
+                ),
+                const Divider(),
+              ] else ...[
+                ListTile(
+                  leading: Icon(
+                    Icons.check_circle,
+                    color: Colors.green,
+                    size: iconSize,
+                  ),
+                  title: Text('Approve Verification', style: textStyle),
+                  // onTap: () => _verifyAlertBox(true),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.cancel,
+                    color: Colors.red,
+                    size: iconSize,
+                  ),
+                  title: Text('Decline Verification', style: textStyle),
+                  // onTap: () => _verifyAlertBox(false),
+                ),
+              ],
+              ListTile(
+                leading: Icon(Icons.close, size: iconSize),
+                title: Text('Cancel', style: textStyle),
+                onTap: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+    final size = MediaQuery.of(context).size;
+    final scale = size.width / 400; // base width
     return Card(
       elevation: 3,
       color: Theme.of(context).colorScheme.tertiaryContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: null,
-        onLongPress: () {},
+        onLongPress: () => _showActionMenu(context, userStatus, scale),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -205,6 +239,139 @@ class _CustomListTileForFacilityVerificationsState
         ),
       ),
     );
+  }
+
+  Future<void> _editFacilityVerificationForm(
+    FacilityVerification initialValue,
+  ) async {
+    final _formKey = GlobalKey<FormState>();
+    String comments = initialValue.notes;
+    String name = initialValue.name;
+    List<String> urls = initialValue.docs;
+
+    User? user = await AuthStorage.instance.getUser();
+    final parentContext = context; // Store the parent context
+    if (mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "Update Facility Verification",
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 40),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        initialValue: initialValue.name,
+                        decoration: const InputDecoration(
+                          labelText: "Name",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) =>
+                            val == null || val.isEmpty ? "Required" : null,
+                        onSaved: (value) => name = value!.trim(),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        initialValue: initialValue.notes,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: "Comments",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) => val == null || val.isEmpty
+                            ? "Enter comments"
+                            : null,
+                        onSaved: (value) => comments = value ?? "",
+                      ),
+                      const SizedBox(height: 12),
+                      DocumentsField(
+                        initialValue: initialValue.docs,
+                        onChanged: (changedUrls) => urls = changedUrls,
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (_formKey.currentState?.validate() ?? false) {
+                            _formKey.currentState!.save();
+
+                            logger.i("click"); // This should now work
+
+                            final action = FacilityVerificationUpdate(
+                              userId: user!.userId,
+                              docs: urls == initialValue.docs ? null : urls,
+                              notes: comments == initialValue.notes
+                                  ? null
+                                  : comments,
+                              name: name == initialValue.name ? null : name,
+                            );
+
+                            try {
+                              await SingletonApiClient.apiClient
+                                  .updateFacilityVerification(
+                                    update: action,
+                                    verificationId: initialValue.verificationId,
+                                  );
+
+                              // Use the stored parent context instead of bottom sheet context
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                              }
+
+                              if (parentContext.mounted) {
+                                ScaffoldMessenger.of(
+                                  parentContext,
+                                ).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      "Facility Verification submitted!",
+                                    ),
+                                  ),
+                                );
+                              }
+                              widget.refresh();
+                            } catch (err) {
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                              }
+                              if (parentContext.mounted) {
+                                ScaffoldMessenger.of(
+                                  parentContext,
+                                ).showSnackBar(
+                                  SnackBar(content: Text("Error: $err")),
+                                );
+                              }
+                            }
+                          }
+                        },
+                        child: const Text("Submit"),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
   }
 }
 

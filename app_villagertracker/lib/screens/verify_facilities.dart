@@ -1,12 +1,14 @@
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_facility_verifications.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/facilities.dart';
+import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
+import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_smart_debouncer/flutter_smart_debouncer.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -97,11 +99,6 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
     }
   }
 
-  void _onSearchOrFilterChanged() {
-    // refresh will restart pagination (fetch page 1 again)
-    _pagingController.refresh();
-  }
-
   @override
   void dispose() {
     _pagingController.dispose();
@@ -135,7 +132,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
             //         initialSelectionIndex: 0,
             //         onSelected: (value) {
             //           selectedTypeId = value;
-            //           _onSearchOrFilterChanged();
+            //           _pagingController.refresh();
             //         },
             //         menuItemList:
             //             [('All', null)] +
@@ -163,17 +160,15 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                   //   onChanged: (text) {
                   //     searchDebouncer(() {
                   //       _searchText = text.toLowerCase().trim();
-                  //       _onSearchOrFilterChanged();
+                  //       _pagingController.refresh();
                   //     });
                   //   },
                   // ),
                   if (userStatus == 1)
                     ElevatedButton.icon(
                       onPressed: () async {
-                        await context.push(
-                          '/add_facv/${widget.villageId}/:userId',
-                        );
-                        _onSearchOrFilterChanged();
+                        await _openFacilityVerificationForm();
+                        _pagingController.refresh();
                       },
                       icon: const Icon(Icons.add),
                       label: const Text("New Facility Verification"),
@@ -190,145 +185,39 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                   return PagedListView<int, FacilityVerification>(
                     state: state,
                     fetchNextPage: fetchNextPage,
-                    builderDelegate: PagedChildBuilderDelegate<FacilityVerification>(
-                      firstPageProgressIndicatorBuilder: (context) =>
-                          const Center(child: CircularProgressIndicator()),
-                      itemBuilder: (context, facv, index) {
-                        return CustomListTileForFacilityVerifications(
-                          facv: facv,
-                          userId: widget.userId,
-                          onVerify: () async {
-                            // await context.push(
-                            //   '/community_facilities/facv_view/${widget.villageId}/${widget.userId}',
-                            //   extra: facv,
-                            // );
-                            // _onSearchOrFilterChanged();
+                    builderDelegate:
+                        PagedChildBuilderDelegate<FacilityVerification>(
+                          firstPageProgressIndicatorBuilder: (context) =>
+                              const Center(child: CircularProgressIndicator()),
+                          itemBuilder: (context, facv, index) {
+                            return CustomListTileForFacilityVerifications(
+                              facv: facv,
+                              userId: widget.userId,
+                              refresh: () => _pagingController.refresh(),
+                            );
                           },
-                          onEdit: () async {
-                            //   await Navigator.push(
-                            //     context,
-                            //     MaterialPageRoute(
-                            //       builder: (context) =>
-                            //           EditFacilityVerificationScreen(facv: facv),
-                            //     ),
-                            //   );
-                            //   _onSearchOrFilterChanged();
-                          },
-                          onDelete: () {
-                            //   showDialog(
-                            //     context: context,
-                            //     builder: (BuildContext context) {
-                            //       return AlertDialog(
-                            //         title: const Text(
-                            //           "Delete Facility Verification",
-                            //         ),
-                            //         content: Text(
-                            //           "Are you sure you want to delete this facv?\nFacility Verification ID: ${facv.verificationId}",
-                            //         ),
-                            //         actions: [
-                            //           TextButton(
-                            //             onPressed: () async {
-                            //               Navigator.of(context).pop();
-                            //               try {
-                            //                 final delresponse =
-                            //                     await SingletonApiClient.apiClient
-                            //                         .deleteFacilityVerification(
-                            //                           verificationId:
-                            //                               facv.verificationId,
-                            //                           userId: {
-                            //                             'userId': widget.userId,
-                            //                           },
-                            //                         );
-                            //                 if (context.mounted) {
-                            //                   ScaffoldMessenger.of(
-                            //                     context,
-                            //                   ).showSnackBar(
-                            //                     SnackBar(
-                            //                       behavior:
-                            //                           SnackBarBehavior.floating,
-                            //                       duration: const Duration(
-                            //                         seconds: 2,
-                            //                       ),
-                            //                       content: Text(
-                            //                         delresponse.message,
-                            //                       ),
-                            //                     ),
-                            //                   );
-                            //                 }
-                            //                 _onSearchOrFilterChanged();
-                            //               } catch (error) {
-                            //                 if (error is DioException) {
-                            //                   logger.e(
-                            //                     error.error.toString(),
-                            //                     error: error,
-                            //                   );
-                            //                   if (context.mounted) {
-                            //                     ScaffoldMessenger.of(
-                            //                       context,
-                            //                     ).showSnackBar(
-                            //                       SnackBar(
-                            //                         content: Text(
-                            //                           error.error.toString(),
-                            //                         ),
-                            //                       ),
-                            //                     );
-                            //                   }
-                            //                 } else {
-                            //                   logger.e(
-                            //                     error: error,
-                            //                     "Unknown Error",
-                            //                   );
-                            //                   if (context.mounted) {
-                            //                     ScaffoldMessenger.of(
-                            //                       context,
-                            //                     ).showSnackBar(
-                            //                       const SnackBar(
-                            //                         content: Text(
-                            //                           "An Unexpected Exception Occured",
-                            //                         ),
-                            //                       ),
-                            //                     );
-                            //                   }
-                            //                 }
-                            //               }
-                            //             },
-                            //             child: const Text("Delete"),
-                            //           ),
-                            //           TextButton(
-                            //             onPressed: () {
-                            //               Navigator.of(context).pop();
-                            //             },
-                            //             child: const Text("Cancel"),
-                            //           ),
-                            //         ],
-                            //         icon: const Icon(Icons.warning),
-                            //       );
-                            //     },
-                            //   );
-                          },
-                        );
-                      },
-                      newPageProgressIndicatorBuilder: (_) =>
-                          const Center(child: CircularProgressIndicator()),
-                      noItemsFoundIndicatorBuilder: (_) => const Center(
-                        child: Text("No Facility Verifications found."),
-                      ),
-                      firstPageErrorIndicatorBuilder: (_) =>
-                          // keep subtle to avoid flash; user can still pull to retry
-                          Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.error_outline, size: 48),
-                                const SizedBox(height: 8),
-                                TextButton(
-                                  onPressed: () => _pagingController.refresh(),
-                                  child: const Text("Retry"),
-                                ),
-                              ],
-                            ),
+                          newPageProgressIndicatorBuilder: (_) =>
+                              const Center(child: CircularProgressIndicator()),
+                          noItemsFoundIndicatorBuilder: (_) => const Center(
+                            child: Text("No Facility Verifications found."),
                           ),
-                    ),
+                          firstPageErrorIndicatorBuilder: (_) =>
+                              // keep subtle to avoid flash; user can still pull to retry
+                              Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.error_outline, size: 48),
+                                    const SizedBox(height: 8),
+                                    TextButton(
+                                      onPressed: () =>
+                                          _pagingController.refresh(),
+                                      child: const Text("Retry"),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                        ),
                   );
                 },
               ),
@@ -337,5 +226,120 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openFacilityVerificationForm() async {
+    final _formKey = GlobalKey<FormState>();
+    final TextEditingController _commentsController = TextEditingController();
+    String name = "";
+    List<String> urls = [];
+
+    User? user = await AuthStorage.instance.getUser();
+
+    if (context.mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (sContext) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sContext).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "Submit Facility Verification",
+                  style: Theme.of(sContext).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 40),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        decoration: const InputDecoration(
+                          labelText: "Name",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) =>
+                            val == null || val.isEmpty ? "Required" : null,
+                        onSaved: (value) => setState(() {
+                          name = value!.trim();
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _commentsController,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: "Comments",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) => val == null || val.isEmpty
+                            ? "Enter comments"
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                      DocumentsField(
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            urls = changedUrls;
+                          }),
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (_formKey.currentState?.validate() ?? false) {
+                            _formKey.currentState!.save();
+                            final action = FacilityVerificationPayload(
+                              userId: user!.userId,
+                              docs: urls,
+                              facilityId: widget.facilityId,
+                              villageId: widget.villageId,
+                              notes: _commentsController.text,
+                              name: name,
+                            );
+
+                            try {
+                              await SingletonApiClient.apiClient
+                                  .insertFacilityVerification(payload: action);
+                              if (sContext.mounted) {
+                                Navigator.pop(sContext, true);
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      "Facility Verification submitted!",
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (err) {
+                              if (sContext.mounted) {
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  SnackBar(content: Text("Error: $err")),
+                                );
+                              }
+                            }
+                          }
+                        },
+                        child: const Text("Submit"),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
   }
 }
