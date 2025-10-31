@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/add_plot_verification_form.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plot_verifications.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
@@ -99,69 +100,82 @@ class _PlotVerificationScreenState extends State<PlotVerificationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isHouse ? "Verify Home" : "Verify Plot"),
-        actions: [
-          if (userStatus == 1)
-            TextButton.icon(
-              onPressed: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddPlotVerificationScreen(
-                      typeId: widget.typeId,
-                      plotId: widget.plotId,
-                      homeId: widget.homeId,
-                      villageId: widget.villageId,
-                      userId: widget.userId,
-                    ),
-                  ),
-                );
-                getResponse();
-              },
-              icon: const Icon(Icons.add),
-              label: const Text("New Verification"),
-              style: TextButton.styleFrom(
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.secondaryContainer,
-              ),
-            ),
-          const SizedBox(width: 15),
-        ],
+        actions: [const SizedBox(width: 15)],
       ),
-      body: Column(
-        children: [
-          if (isLoading)
-            const Expanded(child: Center(child: CircularProgressIndicator())),
-          if (errorPresent)
-            Expanded(
-              child: Center(
-                child: Icon(
-                  Icons.warning,
-                  size: 200,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (userStatus == 1)
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await _openPlotVerificationForm();
+                  getResponse();
+                },
+                icon: const Icon(Icons.add),
+                label: const Text("New Verification"),
+              ),
+            if (isLoading)
+              const Expanded(child: Center(child: CircularProgressIndicator())),
+            if (errorPresent)
+              Expanded(
+                child: Center(
+                  child: Icon(
+                    Icons.warning,
+                    size: 200,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.15),
+                  ),
                 ),
               ),
-            ),
-          if (!isLoading && !errorPresent)
-            Expanded(
-              child: ListView.separated(
-                itemCount: response.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return CustomListTileForPlotVerifications(
-                    plotId: widget.plotId,
-                    plotv: response[index],
-                    userId: widget.userId,
-                    refresh: getResponse,
-                  );
-                },
-                separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(height: 10),
+            if (!isLoading && !errorPresent)
+              Expanded(
+                child: ListView.separated(
+                  itemCount: response.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return CustomListTileForPlotVerifications(
+                      plotId: widget.plotId,
+                      plotv: response[index],
+                      userId: widget.userId,
+                      refresh: getResponse,
+                      homeId: widget.homeId,
+                    );
+                  },
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const SizedBox(height: 10),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _openPlotVerificationForm() async {
+    if (context.mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (sContext) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sContext).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: AddPlotVerificationForm(
+              plotId: widget.plotId,
+              userId: widget.userId,
+              typeId: widget.currentStage ?? "",
+              villageId: widget.villageId,
+              homeId: widget.homeId,
+            ),
+          );
+        },
+      );
+    }
   }
 }

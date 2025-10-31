@@ -430,7 +430,7 @@ class _ApiClient implements ApiClient {
       r'deleted': deleted,
       r'mukhiyaName': mukhiyaName,
       r'familyId': familyId,
-      r'numberOfHomes': numberOfHomes,
+      r'numberOfHome': numberOfHomes,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -789,6 +789,7 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<dynamic>> updateFacilityVerification({
     required FacilityVerificationUpdate update,
+    required String verificationId,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -799,7 +800,7 @@ class _ApiClient implements ApiClient {
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/facility_verification/{verificationId}',
+            '/facility_verification/${verificationId}',
             queryParameters: queryParameters,
             data: _data,
           )
