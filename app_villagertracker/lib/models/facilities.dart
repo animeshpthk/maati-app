@@ -103,3 +103,27 @@ class FacilityVerification {
 
   Map<String, dynamic> toJson() => _$FacilityVerificationToJson(this);
 }
+
+@JsonSerializable()
+class FacilityVerificationVerification {
+  final String userId;
+  final String facilityId;
+  final String verificationId;
+  final int status;
+  final String? comments;
+
+  FacilityVerificationVerification({
+    required this.userId,
+    required this.facilityId,
+    required this.verificationId,
+    required this.status,
+    this.comments,
+  });
+
+  factory FacilityVerificationVerification.fromJson(
+    Map<String, dynamic> json,
+  ) => _$FacilityVerificationVerificationFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$FacilityVerificationVerificationToJson(this);
+}

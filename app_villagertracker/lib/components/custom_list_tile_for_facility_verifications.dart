@@ -28,107 +28,9 @@ class CustomListTileForFacilityVerifications extends StatefulWidget {
 class _CustomListTileForFacilityVerificationsState
     extends State<CustomListTileForFacilityVerifications> {
   AppLogger logger = AppLogger();
+  final _formKey = GlobalKey<FormState>();
+  final _controller = TextEditingController();
 
-  // Future<void> _handleVerification(bool approves) async {
-  //   if (!_formKey.currentState!.validate()) return;
-  //   final comments = _controller.text;
-  //
-  //   try {
-  //     final output = await SingletonApiClient.apiClient
-  //         .verifyFacilityVerification(
-  //           widget.plotId,
-  //           widget.facv.verificationId,
-  //           FacilityVerificationVerification(
-  //             userId: widget.userId,
-  //             comments: comments,
-  //             status: approves ? 1 : -1,
-  //           ),
-  //         );
-  //
-  //     if (!context.mounted) return;
-  //     ScaffoldMessenger.of(
-  //       context,
-  //     ).showSnackBar(SnackBar(content: Text(output.message.toString())));
-  //     widget.refresh();
-  //     Navigator.pop(context);
-  //   } catch (error) {
-  //     if (!context.mounted) return;
-  //     ScaffoldMessenger.of(
-  //       context,
-  //     ).showSnackBar(SnackBar(content: Text("Error: $error")));
-  //   }
-  // }
-
-  // void _verifyAlertBox(bool approves) {
-  //   _controller.clear();
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) {
-  //       return AlertDialog(
-  //         title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
-  //         content: Form(
-  //           key: _formKey,
-  //           child: TextFormField(
-  //             controller: _controller,
-  //             decoration: InputDecoration(
-  //               hintText: "Enter ${approves ? "Approval" : "Denial"} Message",
-  //             ),
-  //             validator: (value) {
-  //               if (value == null || value.isEmpty) return "Required";
-  //               return null;
-  //             },
-  //           ),
-  //         ),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.pop(context),
-  //             child: Text("Cancel"),
-  //           ),
-  //           ElevatedButton(
-  //             onPressed: () => _handleVerification(approves),
-  //             child: const Text("Submit"),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  // }
-
-  // Future<void> _deleteAlertBox() {
-  //   _controller.clear();
-  //   return showDialog(
-  //     context: context,
-  //     builder: (context) {
-  //       return AlertDialog(
-  //         title: const Text("Confirm Deletion"),
-  //         content: Form(
-  //           key: _formKey,
-  //           child: TextFormField(
-  //             controller: _controller,
-  //             decoration: const InputDecoration(
-  //               hintText: "Enter Deletion Message",
-  //             ),
-  //             validator: (value) {
-  //               if (value == null || value.isEmpty) return "Required";
-  //               return null;
-  //             },
-  //           ),
-  //         ),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.pop(context),
-  //             child: Text("Cancel"),
-  //           ),
-  //           ElevatedButton(
-  //             onPressed: _handleDelete,
-  //             style: context.buttons.delete,
-  //             child: const Text("Delete"),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  // }
   void _showActionMenu(BuildContext context, int accessLevel, double scale) {
     showModalBottomSheet(
       context: context,
@@ -176,7 +78,7 @@ class _CustomListTileForFacilityVerificationsState
                     size: iconSize,
                   ),
                   title: Text('Approve Verification', style: textStyle),
-                  // onTap: () => _verifyAlertBox(true),
+                  onTap: () => _verifyAlertBox(true),
                 ),
                 ListTile(
                   leading: Icon(
@@ -185,7 +87,7 @@ class _CustomListTileForFacilityVerificationsState
                     size: iconSize,
                   ),
                   title: Text('Decline Verification', style: textStyle),
-                  // onTap: () => _verifyAlertBox(false),
+                  onTap: () => _verifyAlertBox(false),
                 ),
               ],
               ListTile(
@@ -198,6 +100,71 @@ class _CustomListTileForFacilityVerificationsState
         );
       },
     );
+  }
+
+  void _verifyAlertBox(bool approves) {
+    _controller.clear();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
+          content: Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _controller,
+              decoration: InputDecoration(
+                hintText: "Enter ${approves ? "Approval" : "Denial"} Message",
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) return "Required";
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () => _handleVerification(approves),
+              child: const Text("Submit"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _handleVerification(bool approves) async {
+    if (!_formKey.currentState!.validate()) return;
+    final comments = _controller.text;
+
+    try {
+      final output = await SingletonApiClient.apiClient
+          .verifyFacilityVerification(
+            FacilityVerificationVerification(
+              verificationId: widget.facv.verificationId,
+              facilityId: widget.facv.facilityId,
+              userId: widget.userId,
+              comments: comments,
+              status: approves ? 1 : -1,
+            ),
+          );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(output.message.toString())));
+      widget.refresh();
+      Navigator.pop(context);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $error")));
+    }
   }
 
   @override

@@ -127,7 +127,6 @@ abstract class ApiClient {
   // NOTE: Facilities
   @GET('/facilities')
   Future<ApiResponse<ResultWithCount<Facility>>> getFacilities();
-
   @GET('/facility_verification/{villageId}/{facilityId}')
   Future<ApiResponse<ResultWithCount<FacilityVerification>>>
   getFacilityVerificationsByFacilityId(
@@ -138,7 +137,6 @@ abstract class ApiClient {
     @Query('page') int? page,
     @Query('limit') int? limit,
   );
-
   @POST('/facility_verification/insert')
   Future<ApiResponse> insertFacilityVerification({
     @Body() required FacilityVerificationPayload payload,
@@ -153,6 +151,11 @@ abstract class ApiClient {
     @Path('verificationId') required String verificationId,
     @Body() required Map<String, dynamic> userId,
   });
+  @POST('/facility_verification/verify')
+  Future<ApiResponse> verifyFacilityVerification(
+    @Body() FacilityVerificationVerification payload,
+  );
+
   // NOTE: Plot Verification
   @GET('/field_verification/{villageId}/{id}')
   Future<ApiResponse<ResultWithCount<PlotVerification>>> getVerifications(
