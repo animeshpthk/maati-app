@@ -100,3 +100,23 @@ Map<String, dynamic> _$FacilityVerificationToJson(
   'insertedAt': instance.insertedAt.toIso8601String(),
   'statusHistory': instance.statusHistory,
 };
+
+FacilityVerificationVerification _$FacilityVerificationVerificationFromJson(
+  Map<String, dynamic> json,
+) => FacilityVerificationVerification(
+  userId: json['userId'] as String,
+  facilityId: json['facilityId'] as String,
+  verificationId: json['verificationId'] as String,
+  status: (json['status'] as num).toInt(),
+  comments: json['comments'] as String?,
+);
+
+Map<String, dynamic> _$FacilityVerificationVerificationToJson(
+  FacilityVerificationVerification instance,
+) => <String, dynamic>{
+  'userId': instance.userId,
+  'facilityId': instance.facilityId,
+  'verificationId': instance.verificationId,
+  'status': instance.status,
+  'comments': instance.comments,
+};
