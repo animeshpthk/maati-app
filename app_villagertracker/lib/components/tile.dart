@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 enum TileType {
   meetings,
   houses,
+  houseMaterials,
   communityFacilities,
+  communityFacilitiesMaterials,
   facilities,
   families,
   getFeedback,
@@ -37,9 +39,17 @@ class Tile extends StatelessWidget {
         title = "Houses";
         route = '/houses';
         break;
+      case TileType.houseMaterials:
+        title = "House Materials";
+        route = "/materials/houses";
+        break;
       case TileType.communityFacilities:
         title = localizations?.cfacilities ?? "Community Facilities";
         route = '/community_facilities';
+        break;
+      case TileType.communityFacilitiesMaterials:
+        title = "Community Facility Materials";
+        route = "/materials/community_facilities";
         break;
       case TileType.facilities:
         title = 'Verify Facilities';

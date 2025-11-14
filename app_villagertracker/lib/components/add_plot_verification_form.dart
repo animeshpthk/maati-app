@@ -32,7 +32,6 @@ class AddPlotVerificationForm extends StatefulWidget {
 class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String _name = '';
-  String? _selectedValue;
   String _notes = '';
   List<String> _docsFiles = [];
   List<Map<String, String>> buildingTypeIdList = [];
@@ -44,7 +43,7 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
 
       final payload = PlotVerificationPayload(
         userId: widget.userId,
-        currentStage: _selectedValue!,
+        currentStage: widget.typeId,
         name: _name,
         docs: _docsFiles,
         notes: _notes,

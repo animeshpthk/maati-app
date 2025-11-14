@@ -22,6 +22,7 @@ import 'package:app_villagertracker/screens/home_detail.dart';
 import 'package:app_villagertracker/screens/house_detail.dart';
 import 'package:app_villagertracker/screens/houses.dart';
 import 'package:app_villagertracker/screens/login.dart';
+import 'package:app_villagertracker/screens/materials.dart';
 import 'package:app_villagertracker/screens/meetings.dart';
 import 'package:app_villagertracker/screens/plot_detail.dart';
 import 'package:app_villagertracker/screens/select_villager.dart';
@@ -164,6 +165,26 @@ class _MyAppState extends State<MyApp> {
           path: '/community_facilities/:villageId/:userId',
           builder: (context, state) => AuthGuard(
             child: CommunityFacilitiesScreen(
+              villageId: state.pathParameters["villageId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/materials/houses/:villageId/:userId',
+          builder: (context, state) => AuthGuard(
+            child: ViewMaterialScreen(
+              type: "house",
+              userId: state.pathParameters['userId']!,
+              villageId: state.pathParameters["villageId"]!,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/materials/community_facilities/:villageId/:userId',
+          builder: (context, state) => AuthGuard(
+            child: ViewMaterialScreen(
+              type: "plot",
+              userId: state.pathParameters['userId']!,
               villageId: state.pathParameters["villageId"]!,
             ),
           ),
