@@ -1,9 +1,7 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_material_verifications.dart';
-import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/materials.dart';
-import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
@@ -110,11 +108,14 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
     final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc?.cfacilities ?? "Verify Material")),
+      appBar: AppBar(
+        title: Text(
+          "${widget.type == 'house' ? "House" : "Community Facility"} Materials",
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
         child: Column(
@@ -234,7 +235,6 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
   Future<void> _openMaterialVerificationForm() async {
     final formKey = GlobalKey<FormState>();
     final commentsController = TextEditingController();
-    String name = "";
     String qty = "";
     String unit = "";
     List<String> urls = [];
@@ -266,17 +266,6 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                     style: Theme.of(sContext).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 24),
-
-                  TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Headline",
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (val) =>
-                        val == null || val.isEmpty ? "Required" : null,
-                    onSaved: (value) => name = value!.trim(),
-                  ),
-                  const SizedBox(height: 12),
 
                   // Comments
                   TextFormField(
@@ -338,7 +327,6 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                       );
 
                       final payload = MaterialVerificationPayload(
-                        name: name,
                         type: widget.type,
                         userId: user!.userId,
                         docs: urls,

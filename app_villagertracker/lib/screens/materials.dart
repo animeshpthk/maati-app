@@ -39,7 +39,7 @@ class _ViewMaterialScreenState extends State<ViewMaterialScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "${widget.type == 'home' ? "House" : "Community Facility"} Materials",
+          "${widget.type == 'house' ? "House" : "Community Facility"} Materials",
         ),
       ),
       body: Padding(

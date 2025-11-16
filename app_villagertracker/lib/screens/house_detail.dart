@@ -70,17 +70,14 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemCount: widget.house.homeDetails.length,
-                itemBuilder: (context, index) => Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8 * scaleH),
-                  child: CustomListTileForHomes(
-                    home: widget.house.homeDetails[index],
-                    onTap: () async {
-                      await context.push(
-                        '/houses/${widget.villageId}/${widget.userId}/${widget.house.plotId}/homes/${widget.house.typeId}/${widget.house.homeDetails[index].homeId}',
-                        extra: widget.house.homeDetails[index],
-                      );
-                    },
-                  ),
+                itemBuilder: (context, index) => CustomListTileForHomes(
+                  home: widget.house.homeDetails[index],
+                  onTap: () async {
+                    await context.push(
+                      '/houses/${widget.villageId}/${widget.userId}/${widget.house.plotId}/homes/${widget.house.typeId}/${widget.house.homeDetails[index].homeId}',
+                      extra: widget.house.homeDetails[index],
+                    );
+                  },
                 ),
               ),
             ],

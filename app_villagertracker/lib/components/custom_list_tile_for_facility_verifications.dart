@@ -5,6 +5,7 @@ import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
+import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -30,113 +31,11 @@ class _CustomListTileForFacilityVerificationsState
   AppLogger logger = AppLogger();
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
+  bool _expandedComments = false;
 
-  void _showActionMenu(BuildContext context, int accessLevel, double scale) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) {
-        final textStyle = TextStyle(fontSize: 16 * scale.clamp(0.9, 1.2));
-        final iconSize = 24 * scale.clamp(0.9, 1.3);
-
-        return SafeArea(
-          child: Wrap(
-            children: [
-              if (accessLevel == 1) ...[
-                ListTile(
-                  leading: Icon(
-                    Icons.edit,
-                    color: Colors.orange,
-                    size: iconSize,
-                  ),
-                  title: Text('Update Verification', style: textStyle),
-                  onTap: () async {
-                    await _editFacilityVerificationForm(widget.facv);
-                    widget.refresh();
-                    if (context.mounted) Navigator.of(context).pop();
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.delete,
-                    color: Colors.red,
-                    size: iconSize,
-                  ),
-                  title: Text('Delete Verification', style: textStyle),
-                  onTap: () {
-                    if (context.mounted) Navigator.of(context).pop();
-                  }, //_deleteAlertBox,
-                ),
-                const Divider(),
-              ] else ...[
-                ListTile(
-                  leading: Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: iconSize,
-                  ),
-                  title: Text('Approve Verification', style: textStyle),
-                  onTap: () => _verifyAlertBox(true),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.cancel,
-                    color: Colors.red,
-                    size: iconSize,
-                  ),
-                  title: Text('Decline Verification', style: textStyle),
-                  onTap: () => _verifyAlertBox(false),
-                ),
-              ],
-              ListTile(
-                leading: Icon(Icons.close, size: iconSize),
-                title: Text('Cancel', style: textStyle),
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _verifyAlertBox(bool approves) {
-    _controller.clear();
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
-          content: Form(
-            key: _formKey,
-            child: TextFormField(
-              controller: _controller,
-              decoration: InputDecoration(
-                hintText: "Enter ${approves ? "Approval" : "Denial"} Message",
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) return "Required";
-                return null;
-              },
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text("Cancel"),
-            ),
-            ElevatedButton(
-              onPressed: () => _handleVerification(approves),
-              child: const Text("Submit"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
+  // ---------------------------------------------------
+  // VERIFICATION HANDLERS
+  // ---------------------------------------------------
   Future<void> _handleVerification(bool approves) async {
     if (!_formKey.currentState!.validate()) return;
     final comments = _controller.text;
@@ -160,54 +59,171 @@ class _CustomListTileForFacilityVerificationsState
       widget.refresh();
       Navigator.pop(context);
     } catch (error) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text("Error: $error")));
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    int userStatus = context.watch<AccessLevelProvider>().accessLevel;
-    final size = MediaQuery.of(context).size;
-    final scale = size.width / 400; // base width
-    return Card(
-      elevation: 3,
-      color: Theme.of(context).colorScheme.tertiaryContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: InkWell(
-        onTap: null,
-        onLongPress: () => _showActionMenu(context, userStatus, scale),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Stage ${widget.facv.status}",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              _buildRow("Verification Name", widget.facv.name),
-              _buildRow("Notes", widget.facv.notes),
-              _buildRow(
-                "Verification Docs:",
-                widget.facv.docs.isEmpty
-                    ? "No Docs"
-                    : widget.facv.docs.join(", "),
-              ),
-              const SizedBox(height: 12),
-              // existing action buttons remain unchanged
-            ],
+  Future<void> _handleDelete() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    try {
+      final output = await SingletonApiClient.apiClient
+          .deleteFacilityVerification(
+            verificationId: widget.facv.verificationId,
+            userId: {"userId": widget.userId},
+          );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(output.message)));
+      widget.refresh();
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $error")));
+    }
+  }
+
+  // ---------------------------------------------------
+  // POPUP BOXES
+  // ---------------------------------------------------
+  void _verifyAlertBox(bool approves) {
+    _controller.clear();
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text("Enter ${approves ? "Approval" : "Denial"} Message"),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _controller,
+            decoration: InputDecoration(
+              hintText: "Enter ${approves ? "Approval" : "Denial"} message",
+            ),
+            validator: (v) => v == null || v.isEmpty ? "Required" : null,
           ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () => _handleVerification(approves),
+            child: const Text("Submit"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteAlertBox() {
+    _controller.clear();
+
+    return showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Confirm Delete"),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _controller,
+            decoration: const InputDecoration(hintText: "Enter delete reason"),
+            validator: (v) => v == null || v.isEmpty ? "Required" : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: context.buttons.delete,
+            onPressed: _handleDelete,
+            child: const Text("Delete"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------
+  // OPTIONS BOTTOM SHEET
+  // ---------------------------------------------------
+  void _showOptionsSheet(int accessLevel, double scaleW) {
+    final textStyle = TextStyle(fontSize: 16 * scaleW);
+    final iconSize = 24 * scaleW;
+
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16 * scaleW)),
+      ),
+      builder: (_) => SafeArea(
+        child: Wrap(
+          children: [
+            if (accessLevel == 1) ...[
+              ListTile(
+                leading: Icon(Icons.edit, size: iconSize, color: Colors.orange),
+                title: Text("Update Verification", style: textStyle),
+                onTap: () async {
+                  Navigator.pop(context);
+                  await _editFacilityVerificationForm(widget.facv);
+                  widget.refresh();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.delete, size: iconSize, color: Colors.red),
+                title: Text("Delete Verification", style: textStyle),
+                onTap: () {
+                  Navigator.pop(context);
+                  _deleteAlertBox();
+                },
+              ),
+              const Divider(),
+            ] else ...[
+              ListTile(
+                leading: Icon(
+                  Icons.check_circle,
+                  size: iconSize,
+                  color: Colors.green,
+                ),
+                title: Text("Approve Verification", style: textStyle),
+                onTap: () {
+                  Navigator.pop(context);
+                  _verifyAlertBox(true);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.cancel, size: iconSize, color: Colors.red),
+                title: Text("Decline Verification", style: textStyle),
+                onTap: () {
+                  Navigator.pop(context);
+                  _verifyAlertBox(false);
+                },
+              ),
+            ],
+            ListTile(
+              leading: Icon(Icons.close, size: iconSize),
+              title: Text("Cancel", style: textStyle),
+              onTap: () => Navigator.pop(context),
+            ),
+          ],
         ),
       ),
     );
   }
 
+  // ---------------------------------------------------
+  // EDIT FORM
+  // ---------------------------------------------------
   Future<void> _editFacilityVerificationForm(
     FacilityVerification initialValue,
   ) async {
@@ -217,7 +233,8 @@ class _CustomListTileForFacilityVerificationsState
     List<String> urls = initialValue.docs;
 
     User? user = await AuthStorage.instance.getUser();
-    final parentContext = context; // Store the parent context
+    final parentContext = context;
+
     if (mounted) {
       return showModalBottomSheet(
         context: context,
@@ -247,7 +264,7 @@ class _CustomListTileForFacilityVerificationsState
                       TextFormField(
                         initialValue: initialValue.name,
                         decoration: const InputDecoration(
-                          labelText: "Name",
+                          labelText: "Headline",
                           border: OutlineInputBorder(),
                         ),
                         validator: (val) =>
@@ -278,7 +295,7 @@ class _CustomListTileForFacilityVerificationsState
                           if (_formKey.currentState?.validate() ?? false) {
                             _formKey.currentState!.save();
 
-                            logger.i("click"); // This should now work
+                            logger.i("click");
 
                             final action = FacilityVerificationUpdate(
                               userId: user!.userId,
@@ -296,7 +313,6 @@ class _CustomListTileForFacilityVerificationsState
                                     verificationId: initialValue.verificationId,
                                   );
 
-                              // Use the stored parent context instead of bottom sheet context
                               if (context.mounted) {
                                 Navigator.pop(context);
                               }
@@ -340,23 +356,260 @@ class _CustomListTileForFacilityVerificationsState
       );
     }
   }
-}
 
-Widget _buildRow(String label, String value) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4.0),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+  // ---------------------------------------------------
+  // DATE FORMATTING HELPER
+  // ---------------------------------------------------
+  String _formatDateTime(DateTime date) {
+    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} ${date.day}/${date.month}/${date.year.toString().substring(2)}';
+  }
+
+  // ---------------------------------------------------
+  // MAIN BUILD
+  // ---------------------------------------------------
+  @override
+  Widget build(BuildContext context) {
+    final scaleW = MediaQuery.of(context).size.width / 400;
+    final scaleH = MediaQuery.of(context).size.height / 800;
+    final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
+
+    final notes = widget.facv.notes;
+
+    return Card(
+      elevation: 3,
+      color: Theme.of(context).colorScheme.tertiaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12 * scaleW),
+      ),
+      margin: EdgeInsets.symmetric(
+        horizontal: 20 * scaleW,
+        vertical: 10 * scaleH,
+      ),
+      child: InkWell(
+        onTap: null,
+        onLongPress: () => _showOptionsSheet(accessLevel, scaleW),
+        borderRadius: BorderRadius.circular(12 * scaleW),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20 * scaleW,
+            20 * scaleH,
+            20 * scaleW,
+            10 * scaleH,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // -----------------------------------------------------------
+              // TOP BAR (insertedBy left, status right)
+              // -----------------------------------------------------------
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.facv.insertedBy,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 14 * scaleW,
+                      color: Colors.black.withAlpha(150),
+                    ),
+                  ),
+                  Text(
+                    RankExtension.fromStatus(
+                      widget.facv.status,
+                    ).outputName.toUpperCase(),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontSize: 14 * scaleW,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black.withAlpha(150),
+                    ),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 10 * scaleH),
+
+              // -----------------------------------------------------------
+              // CENTERED HEADLINE
+              // -----------------------------------------------------------
+              Center(
+                child: Text(
+                  widget.facv.name,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 18 * scaleW,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 16 * scaleH),
+
+              // -----------------------------------------------------------
+              // EXPANDABLE NOTES (2-line limit with show more)
+              // -----------------------------------------------------------
+              Text(
+                "Notes:",
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
+              ),
+
+              SizedBox(height: 4 * scaleH),
+
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textSpan = TextSpan(
+                    text: notes,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
+                  );
+
+                  final textPainter = TextPainter(
+                    text: textSpan,
+                    maxLines: 2,
+                    textDirection: TextDirection.ltr,
+                  );
+                  textPainter.layout(maxWidth: constraints.maxWidth);
+
+                  final exceedsTwoLines = textPainter.didExceedMaxLines;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: exceedsTwoLines
+                            ? () => setState(
+                                () => _expandedComments = !_expandedComments,
+                              )
+                            : null,
+                        child: Text(
+                          notes,
+                          maxLines: _expandedComments ? null : 2,
+                          overflow: _expandedComments
+                              ? null
+                              : TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(fontSize: 14 * scaleW),
+                        ),
+                      ),
+                      if (exceedsTwoLines)
+                        GestureDetector(
+                          onTap: () => setState(
+                            () => _expandedComments = !_expandedComments,
+                          ),
+                          child: Text(
+                            _expandedComments ? "Show less" : "Show more",
+                            style: TextStyle(
+                              fontSize: 12 * scaleW,
+                              color: Colors.blue,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+
+              SizedBox(height: 12 * scaleH),
+
+              // -----------------------------------------------------------
+              // DOCUMENTS BUTTON (if documents exist)
+              // -----------------------------------------------------------
+              if (widget.facv.docs.isNotEmpty)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: Icon(Icons.link, size: 18 * scaleW),
+                        label: Text(
+                          "View Docs",
+                          style: TextStyle(fontSize: 14 * scaleW),
+                        ),
+                        onPressed: () {
+                          // Add document viewing logic here
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.tertiaryFixedDim,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onTertiaryFixed,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+              SizedBox(height: 12 * scaleH),
+
+              // -----------------------------------------------------------
+              // BOTTOM TIMESTAMP BAR
+              // -----------------------------------------------------------
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 8 * scaleH),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.black.withAlpha(50),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Created: ${_formatDateTime(widget.facv.insertedAt)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 12 * scaleW,
+                                color: Colors.black.withAlpha(150),
+                              ),
+                        ),
+                        Text(
+                          'by ${widget.facv.insertedBy}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 11 * scaleW,
+                                color: Colors.black.withAlpha(120),
+                              ),
+                        ),
+                      ],
+                    ),
+                    if (widget.facv.verifiedBy.isNotEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            'Verified: ${_formatDateTime(widget.facv.verifiedAt)}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 12 * scaleW,
+                                  color: Colors.black.withAlpha(150),
+                                ),
+                          ),
+                          Text(
+                            'by ${widget.facv.verifiedBy}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 11 * scaleW,
+                                  color: Colors.black.withAlpha(120),
+                                ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        Expanded(flex: 3, child: Text(value)),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

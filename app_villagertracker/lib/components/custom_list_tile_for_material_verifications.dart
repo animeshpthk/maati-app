@@ -145,7 +145,7 @@ class _CustomListTileForMaterialVerificationsState
       final output = await SingletonApiClient.apiClient
           .verifyMaterialVerification(
             MaterialVerificationVerification(
-              updateId: widget.matv.verificationId,
+              updateId: widget.matv.updateId,
               materialId: widget.matv.materialId,
               userId: widget.userId,
               comments: comments,
@@ -191,7 +191,6 @@ class _CustomListTileForMaterialVerificationsState
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              _buildRow("Verification Name", widget.matv.name),
               _buildRow("Notes", widget.matv.notes),
               _buildRow(
                 "Verification Docs:",
@@ -213,7 +212,6 @@ class _CustomListTileForMaterialVerificationsState
   ) async {
     final _formKey = GlobalKey<FormState>();
     String comments = initialValue.notes;
-    String name = initialValue.name;
     String unit = initialValue.unit;
     String qty = initialValue.qty;
     List<String> urls = initialValue.docs;
@@ -246,17 +244,6 @@ class _CustomListTileForMaterialVerificationsState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextFormField(
-                        initialValue: initialValue.name,
-                        decoration: const InputDecoration(
-                          labelText: "Headline",
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (val) =>
-                            val == null || val.isEmpty ? "Required" : null,
-                        onSaved: (value) => name = value!.trim(),
-                      ),
-                      const SizedBox(height: 12),
                       TextFormField(
                         initialValue: initialValue.qty,
                         decoration: const InputDecoration(
@@ -305,7 +292,6 @@ class _CustomListTileForMaterialVerificationsState
                             logger.i("click"); // This should now work
 
                             final action = MaterialVerificationUpdate(
-                              name: name,
                               villageId: widget.matv.villageId,
                               materialId: widget.matv.materialId,
                               type: widget.matv.type,
@@ -320,7 +306,7 @@ class _CustomListTileForMaterialVerificationsState
                               await SingletonApiClient.apiClient
                                   .updateMaterialVerification(
                                     update: action,
-                                    verificationId: initialValue.verificationId,
+                                    verificationId: initialValue.updateId,
                                   );
 
                               // Use the stored parent context instead of bottom sheet context

@@ -92,6 +92,9 @@ class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final scaleW = size.width / 400; // baseline width
+    final scaleH = size.height / 800; // baseline height
     return Scaffold(
       appBar: AppBar(title: Text(widget.home.mukhiyaName)),
       body: Padding(
@@ -140,6 +143,21 @@ class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
                     },
                   ),
                 ),
+              SizedBox(height: 50),
+              ElevatedButton.icon(
+                onPressed: widget.home.docs.isEmpty ? null : () {},
+                icon: Icon(Icons.link, size: 20 * scaleW),
+                label: Text(
+                  widget.home.docs.isEmpty ? "No Docs" : "View Docs",
+                  style: TextStyle(fontSize: 16 * scaleW),
+                ),
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 12 * scaleH,
+                    horizontal: 16 * scaleW,
+                  ),
+                ),
+              ),
             ],
             if (isLoading && !isError)
               ConstrainedBox(

@@ -35,7 +35,7 @@ class _CustomListTileForPlotVerificationsState
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
 
-  bool _expandedComments = false; // NEW: For expandable comments
+  bool _expandedComments = false;
 
   @override
   void dispose() {
@@ -171,14 +171,132 @@ class _CustomListTileForPlotVerificationsState
   }
 
   // ---------------------------------------------------
-  // EDIT FORM (placeholder / unchanged)
+  // EDIT FORM
   // ---------------------------------------------------
   Future<void> _openPlotVerificationEditForm() async {
-    // unchanged (you didn't provide the original, so kept blank)
+    final _formKey = GlobalKey<FormState>();
+    String comments = "";
+    String name = "";
+    List<String> urls = [];
+
+    User? user = await AuthStorage.instance.getUser();
+
+    if (mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (sContext) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sContext).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "Update Plot Verification ${widget.plotv.name}",
+                  style: Theme.of(sContext).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 40),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        initialValue: widget.plotv.name,
+                        decoration: const InputDecoration(
+                          labelText: "Name",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) =>
+                            val == null || val.isEmpty ? "Required" : null,
+                        onSaved: (value) => setState(() {
+                          name = value!.trim();
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        initialValue: widget.plotv.notes,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: "Comments",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) => val == null || val.isEmpty
+                            ? "Enter comments"
+                            : null,
+                        onSaved: (value) => setState(() {
+                          comments = value ?? "";
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      DocumentsField(
+                        initialValue: widget.plotv.docs,
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            urls = changedUrls;
+                          }),
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (_formKey.currentState?.validate() ?? false) {
+                            _formKey.currentState!.save();
+                            final action = PlotVerificationPayload(
+                              userId: user!.userId,
+                              docs: urls,
+                              notes: comments == widget.plotv.notes
+                                  ? null
+                                  : comments,
+                              name: name == widget.plotv.name ? null : name,
+                            );
+
+                            try {
+                              await SingletonApiClient.apiClient
+                                  .updatePlotVerification(
+                                    widget.plotId,
+                                    widget.plotv.verificationId,
+                                    action,
+                                  );
+                              if (sContext.mounted) {
+                                Navigator.pop(sContext, true);
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Plot Verification Updated!"),
+                                  ),
+                                );
+                              }
+                            } catch (err) {
+                              if (sContext.mounted) {
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  SnackBar(content: Text("Error: $err")),
+                                );
+                              }
+                            }
+                          }
+                        },
+                        child: const Text("Submit"),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
   }
 
   // ---------------------------------------------------
-  // OPTIONS BOTTOM SHEET (unchanged)
+  // OPTIONS BOTTOM SHEET
   // ---------------------------------------------------
   void _showOptionsSheet(int accessLevel, double scaleW) {
     final textStyle = TextStyle(fontSize: 16 * scaleW);
@@ -245,6 +363,22 @@ class _CustomListTileForPlotVerificationsState
   }
 
   // ---------------------------------------------------
+  // DATE FORMATTING HELPER
+  // ---------------------------------------------------
+  String _formatDateTime(DateTime date) {
+    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} ${date.day}/${date.month}/${date.year.toString().substring(2)}';
+  }
+
+  String _formatDateString(String dateString) {
+    try {
+      DateTime date = DateTime.parse(dateString);
+      return _formatDateTime(date);
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  // ---------------------------------------------------
   // MAIN BUILD
   // ---------------------------------------------------
   @override
@@ -254,7 +388,6 @@ class _CustomListTileForPlotVerificationsState
     final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
 
     final comments = widget.plotv.notes;
-    final isLong = comments.length > 60; // threshold for 1-line cutoff
 
     return Card(
       elevation: 3,
@@ -308,9 +441,6 @@ class _CustomListTileForPlotVerificationsState
 
               SizedBox(height: 10 * scaleH),
 
-              // Keep insertedAt commented out
-              // Text(widget.plotv.insertedAt.toString()),
-
               // -----------------------------------------------------------
               // CENTERED HEADLINE
               // -----------------------------------------------------------
@@ -325,10 +455,10 @@ class _CustomListTileForPlotVerificationsState
                 ),
               ),
 
-              SizedBox(height: 20 * scaleH),
+              SizedBox(height: 16 * scaleH),
 
               // -----------------------------------------------------------
-              // EXPANDABLE COMMENTS
+              // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
                 "Comments:",
@@ -337,89 +467,158 @@ class _CustomListTileForPlotVerificationsState
                 ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
               ),
 
-              SizedBox(height: 4),
+              SizedBox(height: 4 * scaleH),
 
-              GestureDetector(
-                onTap: isLong
-                    ? () =>
-                          setState(() => _expandedComments = !_expandedComments)
-                    : null,
-                child: AnimatedCrossFade(
-                  duration: const Duration(milliseconds: 200),
-                  crossFadeState: !_expandedComments
-                      ? CrossFadeState.showFirst
-                      : CrossFadeState.showSecond,
-                  firstChild: Text(
-                    comments,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textSpan = TextSpan(
+                    text: comments,
                     style: Theme.of(
                       context,
                     ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
-                  ),
-                  secondChild: Text(
-                    comments,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
-                  ),
-                ),
-              ),
+                  );
 
-              if (isLong)
-                Text(
-                  _expandedComments ? "Show Less" : "Show More",
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 12 * scaleW, color: Colors.blue),
-                ),
+                  final textPainter = TextPainter(
+                    text: textSpan,
+                    maxLines: 2,
+                    textDirection: TextDirection.ltr,
+                  );
+                  textPainter.layout(maxWidth: constraints.maxWidth);
 
-              SizedBox(height: 12),
+                  final exceedsTwoLines = textPainter.didExceedMaxLines;
 
-              // -----------------------------------------------------------
-              // DOCUMENTS
-              // -----------------------------------------------------------
-              Text(
-                "Documents:",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
-              ),
-              SizedBox(height: 4),
-              Text(
-                widget.plotv.docs.isEmpty
-                    ? "No Docs"
-                    : widget.plotv.docs.join(", "),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
-              ),
-
-              SizedBox(height: 20 * scaleH),
-
-              // -----------------------------------------------------------
-              // DOCS BUTTON
-              // -----------------------------------------------------------
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      icon: Icon(Icons.link, size: 18 * scaleW),
-                      label: Text(
-                        "Docs",
-                        style: TextStyle(fontSize: 14 * scaleW),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: exceedsTwoLines
+                            ? () => setState(
+                                () => _expandedComments = !_expandedComments,
+                              )
+                            : null,
+                        child: Text(
+                          comments,
+                          maxLines: _expandedComments ? null : 2,
+                          overflow: _expandedComments
+                              ? null
+                              : TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(fontSize: 14 * scaleW),
+                        ),
                       ),
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.tertiaryFixedDim,
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onTertiaryFixed,
+                      if (exceedsTwoLines)
+                        GestureDetector(
+                          onTap: () => setState(
+                            () => _expandedComments = !_expandedComments,
+                          ),
+                          child: Text(
+                            _expandedComments ? "Show less" : "Show more",
+                            style: TextStyle(
+                              fontSize: 12 * scaleW,
+                              color: Colors.blue,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+
+              SizedBox(height: 12 * scaleH),
+
+              // -----------------------------------------------------------
+              // DOCS BUTTON (if documents exist)
+              // -----------------------------------------------------------
+              if (widget.plotv.docs.isNotEmpty)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: Icon(Icons.link, size: 18 * scaleW),
+                        label: Text(
+                          "View Docs",
+                          style: TextStyle(fontSize: 14 * scaleW),
+                        ),
+                        onPressed: () {
+                          // Add document viewing logic here
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.tertiaryFixedDim,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onTertiaryFixed,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+
+              SizedBox(height: 12 * scaleH),
+
+              // -----------------------------------------------------------
+              // BOTTOM TIMESTAMP BAR
+              // -----------------------------------------------------------
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 8 * scaleH),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.black.withAlpha(50),
+                      width: 1,
+                    ),
                   ),
-                ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Created: ${_formatDateString(widget.plotv.insertedAt)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 12 * scaleW,
+                                color: Colors.black.withAlpha(150),
+                              ),
+                        ),
+                        Text(
+                          'by ${widget.plotv.insertedBy}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 11 * scaleW,
+                                color: Colors.black.withAlpha(120),
+                              ),
+                        ),
+                      ],
+                    ),
+                    if (widget.plotv.verifiedBy.isNotEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            'Verified: ${_formatDateTime(widget.plotv.verifiedAt)}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 12 * scaleW,
+                                  color: Colors.black.withAlpha(150),
+                                ),
+                          ),
+                          Text(
+                            'by ${widget.plotv.verifiedBy}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 11 * scaleW,
+                                  color: Colors.black.withAlpha(120),
+                                ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -162,7 +162,7 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                     stage: _optionsList[i],
                     onPressed: () {
                       context.push(
-                        '/view_updates_family/${widget.villageId}/${widget.userId}/${widget.familyId}?currentStage=${_optionsList[i].stageId.toString()}',
+                        '/view_updates_family/${widget.villageId}/${widget.userId}/${widget.familyId}?currentStage=${_optionsList[i].stageId.toString()}&currentStageName=${_optionsList[i].name.toString()}',
                         extra: family!,
                       );
                     },

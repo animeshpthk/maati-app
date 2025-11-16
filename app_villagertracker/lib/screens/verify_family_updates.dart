@@ -14,12 +14,14 @@ class VerifyFamilyUpdateScreen extends StatefulWidget {
   final String userId;
   final String villageId;
   final String? currentStage;
+  final String? currentStageName;
   final Family family;
   const VerifyFamilyUpdateScreen({
     required this.familyId,
     required this.userId,
     required this.villageId,
     this.currentStage,
+    this.currentStageName,
     required this.family,
     super.key,
   });
@@ -185,6 +187,7 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
                         familyId: widget.familyId,
                         userId: widget.userId,
                         refresh: getResponse,
+                        currentStageName: widget.currentStageName,
                       );
                     },
                     separatorBuilder: (_, __) => SizedBox(height: 12 * scale),

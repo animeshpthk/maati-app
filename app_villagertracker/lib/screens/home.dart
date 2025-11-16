@@ -7,7 +7,13 @@ import 'package:provider/provider.dart';
 class MyHomePage extends StatelessWidget {
   final String villageId;
   final String userId;
-  const MyHomePage({required this.villageId, required this.userId, super.key});
+  final String villageName;
+  const MyHomePage({
+    required this.villageId,
+    required this.userId,
+    required this.villageName,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +33,7 @@ class MyHomePage extends StatelessWidget {
     final middleZone = height - (topZone + bottomZone);
 
     return Scaffold(
-      appBar: AppBar(title: Text(villageId)),
+      appBar: AppBar(title: Text(villageName)),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20 * scale),
         child: LayoutBuilder(

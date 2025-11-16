@@ -501,6 +501,7 @@ class _ApiClient implements ApiClient {
   @override
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     String id,
+    String deleted,
     String userId,
     int? page,
     int? limit,
@@ -509,6 +510,7 @@ class _ApiClient implements ApiClient {
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
+      r'deleted': deleted,
       r'userId': userId,
       r'page': page,
       r'limit': limit,
@@ -730,7 +732,7 @@ class _ApiClient implements ApiClient {
           Options(method: 'GET', headers: _headers, extra: _extra)
               .compose(
                 _dio.options,
-                '/material_updates/${villageId}/{facilityId}',
+                '/material_updates/${villageId}/${materialId}',
                 queryParameters: queryParameters,
                 data: _data,
               )
@@ -1329,9 +1331,17 @@ class _ApiClient implements ApiClient {
   Future<ApiResponse<List<FamilySmall>>> getBeneficiariesByVillageId(
     String villageId,
     String? optionId,
+    String? search,
+    int? page,
+    int? limit,
   ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'optionId': optionId};
+    final queryParameters = <String, dynamic>{
+      r'optionId': optionId,
+      r'mukhiyaName': search,
+      r'page': page,
+      r'limit': limit,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

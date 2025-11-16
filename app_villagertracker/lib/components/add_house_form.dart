@@ -78,7 +78,13 @@ class _AddHouseFormState extends State<AddHouseForm> {
   Future<void> _loadFamilies() async {
     try {
       final response = await SingletonApiClient.apiClient
-          .getBeneficiariesByVillageId(widget.villageId, null);
+          .getBeneficiariesByVillageId(
+            widget.villageId,
+            null,
+            null,
+            null,
+            null,
+          );
       familys = response.result!;
     } catch (error) {
       logger.e(error: error, "Error fetching families");

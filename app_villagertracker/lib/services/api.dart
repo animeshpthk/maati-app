@@ -105,6 +105,7 @@ abstract class ApiClient {
   @GET('/plots/{id}')
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     @Path("id") String id,
+    @Query("deleted") String deleted,
     @Query("userId") String userId,
     @Query('page') int? page,
     @Query('limit') int? limit,
@@ -128,7 +129,7 @@ abstract class ApiClient {
   // NOTE: Materials
   @GET('/materials')
   Future<ApiResponse<ResultWithCount<Material>>> getMaterials();
-  @GET('/material_updates/{villageId}/{facilityId}')
+  @GET('/material_updates/{villageId}/{materialId}')
   Future<ApiResponse<ResultWithCount<MaterialVerification>>>
   getMaterialVerificationByMaterialId(
     @Path('villageId') String villageId,
@@ -230,6 +231,9 @@ abstract class ApiClient {
   Future<ApiResponse<List<FamilySmall>>> getBeneficiariesByVillageId(
     @Path('id') String villageId,
     @Query('optionId') String? optionId,
+    @Query('mukhiyaName') String? search,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
   );
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);

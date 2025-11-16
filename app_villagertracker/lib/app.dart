@@ -117,6 +117,7 @@ class _MyAppState extends State<MyApp> {
                   child: MyHomePage(
                     villageId: state.pathParameters['villageId']!,
                     userId: user!.userId,
+                    villageName: state.extra as String,
                   ),
                 );
               },
@@ -257,6 +258,7 @@ class _MyAppState extends State<MyApp> {
               userId: state.pathParameters['userId']!,
               villageId: state.pathParameters['villageId']!,
               currentStage: state.uri.queryParameters['currentStage'],
+              currentStageName: state.uri.queryParameters['currentStageName'],
               family: state.extra as Family,
             ),
           ),

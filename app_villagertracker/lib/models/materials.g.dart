@@ -22,7 +22,6 @@ MaterialVerificationPayload _$MaterialVerificationPayloadFromJson(
   Map<String, dynamic> json,
 ) => MaterialVerificationPayload(
   type: json['type'] as String,
-  name: json['name'] as String,
   userId: json['userId'] as String,
   materialId: json['materialId'] as String,
   villageId: json['villageId'] as String,
@@ -38,7 +37,6 @@ Map<String, dynamic> _$MaterialVerificationPayloadToJson(
   MaterialVerificationPayload instance,
 ) => <String, dynamic>{
   'type': instance.type,
-  'name': instance.name,
   'userId': instance.userId,
   'materialId': instance.materialId,
   'villageId': instance.villageId,
@@ -52,7 +50,6 @@ MaterialVerificationUpdate _$MaterialVerificationUpdateFromJson(
   Map<String, dynamic> json,
 ) => MaterialVerificationUpdate(
   userId: json['userId'] as String,
-  name: json['name'] as String,
   materialId: json['materialId'] as String,
   villageId: json['villageId'] as String,
   type: json['type'] as String,
@@ -66,7 +63,6 @@ Map<String, dynamic> _$MaterialVerificationUpdateToJson(
   MaterialVerificationUpdate instance,
 ) => <String, dynamic>{
   'type': instance.type,
-  'name': instance.name,
   'userId': instance.userId,
   'materialId': instance.materialId,
   'villageId': instance.villageId,
@@ -84,11 +80,10 @@ MaterialVerification _$MaterialVerificationFromJson(
   unit: json['unit'] as String,
   materialId: json['materialId'] as String,
   villageId: json['villageId'] as String,
-  name: json['name'] as String,
   docs:
       (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
   status: (json['status'] as num).toInt(),
-  verificationId: json['verificationId'] as String,
+  updateId: json['updateId'] as String,
   verifiedAt: DateTime.parse(json['verifiedAt'] as String),
   verifiedBy: json['verifiedBy'] as String,
   insertedBy: json['insertedBy'] as String,
@@ -98,7 +93,7 @@ MaterialVerification _$MaterialVerificationFromJson(
           ?.map((e) => StatusHistory.fromJson(e as Map<String, dynamic>))
           .toList() ??
       [],
-  notes: json['notes'] as String,
+  notes: json['notes'] as String? ?? '',
 );
 
 Map<String, dynamic> _$MaterialVerificationToJson(
@@ -110,10 +105,9 @@ Map<String, dynamic> _$MaterialVerificationToJson(
   'qty': instance.qty,
   'unit': instance.unit,
   'notes': instance.notes,
-  'name': instance.name,
   'docs': instance.docs,
   'status': instance.status,
-  'verificationId': instance.verificationId,
+  'updateId': instance.updateId,
   'verifiedAt': instance.verifiedAt.toIso8601String(),
   'verifiedBy': instance.verifiedBy,
   'insertedBy': instance.insertedBy,

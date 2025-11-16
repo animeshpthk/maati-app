@@ -7,11 +7,13 @@ class CustomListTileForFamilies extends StatefulWidget {
   final FamilySmall family;
   final String userId;
   final String villageId;
+  final String optionName;
 
   const CustomListTileForFamilies({
     required this.family,
     required this.userId,
     required this.villageId,
+    required this.optionName,
     super.key,
   });
 
@@ -29,84 +31,120 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Card(
-          elevation: 3,
-          color: Theme.of(context).colorScheme.tertiaryContainer,
-          margin: const EdgeInsets.only(left: 20, right: 20, top: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: InkWell(
-            onTap: () {
-              context.push(
-                '/families/${widget.villageId}/${widget.userId}/${widget.family.familyId}',
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          children: [Icon(Icons.person, size: 100)],
-                        ),
-                      ),
-                      Expanded(child: Spacer()),
-                      Expanded(
-                        flex: 4,
-                        child: Column(
-                          children: [
-                            // Always visible rows
-                            _buildRow(
-                              "Mukhiya Name:",
-                              widget.family.mukhiyaName.toString(),
-                            ),
-                            _buildRow(
-                              "Relocation Option:",
-                              widget.family.relocationOption.toString(),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+    final scaleW = MediaQuery.of(context).size.width / 400;
+    final scaleH = MediaQuery.of(context).size.height / 800;
 
-                  // Expandable section
-                ],
+    Widget _buildRow(String label, String value) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 2 * scaleH),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 1,
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12 * scaleW,
+                  color: Theme.of(context).colorScheme.onSurface.withAlpha(180),
+                ),
               ),
             ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                value,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 12 * scaleW,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      elevation: 3,
+      color: Theme.of(context).colorScheme.tertiaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12 * scaleW),
+      ),
+      margin: EdgeInsets.symmetric(
+        horizontal: 20 * scaleW,
+        vertical: 8 * scaleH,
+      ),
+      child: InkWell(
+        onTap: () {
+          context.push(
+            '/families/${widget.villageId}/${widget.userId}/${widget.family.familyId}',
+          );
+        },
+        borderRadius: BorderRadius.circular(12 * scaleW),
+        child: Padding(
+          padding: EdgeInsets.all(16 * scaleW),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Family Icon
+              Container(
+                width: 50 * scaleW,
+                height: 50 * scaleW,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.family_restroom,
+                  size: 24 * scaleW,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
+              ),
+
+              SizedBox(width: 16 * scaleW),
+
+              // Family Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header with Mukhiya Name
+                    Text(
+                      widget.family.mukhiyaName,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16 * scaleW,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+
+                    SizedBox(height: 8 * scaleH),
+
+                    // Option Name
+                    Text(
+                      widget.optionName,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 12 * scaleW,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(150),
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+
+                    SizedBox(height: 12 * scaleH),
+
+                    // Details in compact rows
+                    _buildRow("Family ID:", widget.family.familyId),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-
-        // Action buttons
-      ],
+      ),
     );
   }
-}
-
-Widget _buildRow(String label, String value) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4.0),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-        Expanded(flex: 3, child: Text(value)),
-      ],
-    ),
-  );
 }
