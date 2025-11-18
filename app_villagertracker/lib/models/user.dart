@@ -57,6 +57,21 @@ extension RankExtension on Rank {
         throw ArgumentError('Invalid rank output name: $name');
     }
   }
+
+  static Rank fromStatus(int status) {
+    switch (status) {
+      case 1:
+        return Rank.forestGuard;
+      case 2:
+        return Rank.rangeAssistant;
+      case 3:
+        return Rank.rangeOfficer;
+      case 4:
+        return Rank.assistantDirector;
+      default:
+        throw ArgumentError('Invalid rank status: $status');
+    }
+  }
 }
 
 Rank rankFromJson(String str) => RankExtension.fromOutputName(str);

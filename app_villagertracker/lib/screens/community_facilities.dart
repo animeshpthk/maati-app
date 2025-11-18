@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_smart_debouncer/flutter_smart_debouncer.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:collection/collection.dart';
 
 class CommunityFacilitiesScreen extends StatefulWidget {
   final String villageId;
@@ -80,6 +81,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
     try {
       final responseP = await SingletonApiClient.apiClient.getPlotByVillageId(
         widget.villageId,
+        "0",
         user!.userId,
         pageKey,
         _pageSize,
@@ -157,13 +159,17 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                   ChipMenu(
                     initialSelectionIndex: 0,
                     onSelected: (value) {
-                      selectedTypeId = value;
+                      selectedTypeId =
+                          responseBuildings
+                              .firstWhereOrNull((b) => b.name == value)
+                              ?.typeId ??
+                          "";
                       _onSearchOrFilterChanged();
                     },
                     menuItemList:
                         [('All', null)] +
                         responseBuildings
-                            .map((b) => (b.typeId.toString(), null))
+                            .map((b) => (b.name.toString(), null))
                             .toList(),
                   ),
                 ],
@@ -219,6 +225,13 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                       itemBuilder: (context, plot, index) {
                         return CustomListTileForPlots(
                           plot: plot,
+                          buildingName:
+                              responseBuildings
+                                  .firstWhereOrNull(
+                                    (b) => b.typeId == plot.typeId,
+                                  )
+                                  ?.name ??
+                              "",
                           onTap: () async {
                             await context.push(
                               '/community_facilities/plot_view/${widget.villageId}/${user!.userId}',

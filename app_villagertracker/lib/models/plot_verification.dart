@@ -10,6 +10,7 @@ class PlotVerification {
   final String currentStage;
   final List<String> docs;
   final String insertedBy;
+  final String insertedAt;
   final String name;
   final String notes;
   final int status;
@@ -24,6 +25,7 @@ class PlotVerification {
     required this.currentStage,
     this.docs = const [],
     required this.insertedBy,
+    required this.insertedAt,
     required this.name,
     required this.notes,
     required this.status,

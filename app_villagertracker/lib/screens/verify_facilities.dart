@@ -36,6 +36,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
   static const int _pageSize = 10;
   late final PagingController<int, FacilityVerification> _pagingController;
   final AppLogger logger = AppLogger();
+  String _searchText = "";
 
   @override
   void initState() {
@@ -63,6 +64,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
             null,
             pageKey,
             _pageSize,
+            _searchText,
           );
 
       // Normal response → return items
@@ -107,11 +109,10 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
     final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc?.cfacilities ?? "Verify Facility")),
+      appBar: AppBar(title: Text("Verify Facility")),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
         child: Column(
@@ -151,19 +152,19 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                 spacing: 20,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // SearchBar(
-                  //   hintText: "Search FacilityVerifications",
-                  //   leading: const Icon(Icons.search),
-                  //   padding: const WidgetStatePropertyAll<EdgeInsets>(
-                  //     EdgeInsets.symmetric(horizontal: 16.0),
-                  //   ),
-                  //   onChanged: (text) {
-                  //     searchDebouncer(() {
-                  //       _searchText = text.toLowerCase().trim();
-                  //       _pagingController.refresh();
-                  //     });
-                  //   },
-                  // ),
+                  SearchBar(
+                    hintText: "Search Facility Verifications",
+                    leading: const Icon(Icons.search),
+                    padding: const WidgetStatePropertyAll<EdgeInsets>(
+                      EdgeInsets.symmetric(horizontal: 16.0),
+                    ),
+                    onChanged: (text) {
+                      searchDebouncer(() {
+                        _searchText = text.toLowerCase().trim();
+                        _pagingController.refresh();
+                      });
+                    },
+                  ),
                   if (userStatus == 1)
                     ElevatedButton.icon(
                       onPressed: () async {

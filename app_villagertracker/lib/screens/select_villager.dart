@@ -1,6 +1,7 @@
 import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/home_drawer.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
+import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -15,12 +16,16 @@ class SelectVillgeScreen extends StatefulWidget {
 }
 
 class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
-  List<String> villageList = [];
+  List<Set<String>> villageList = [];
 
   void _getVillages() async {
     final response = await AuthStorage.instance.getUser();
+    final vResponse = await SingletonApiClient.apiClient.getVillages();
     setState(() {
-      villageList = response?.villageID ?? ["V001"];
+      villageList = vResponse.result!
+          .where((village) => response!.villageID.contains(village.villageId))
+          .map((vil) => {vil.villageId, vil.name})
+          .toList();
     });
   }
 
@@ -83,8 +88,11 @@ class _SelectVillgeScreenState extends State<SelectVillgeScreen> {
                         (villageId) => Padding(
                           padding: EdgeInsets.symmetric(vertical: 6),
                           child: ElevatedButton(
-                            onPressed: () => context.push('/home/$villageId'),
-                            child: Text(villageId),
+                            onPressed: () => context.push(
+                              '/home/${villageId.first}',
+                              extra: villageId.last,
+                            ),
+                            child: Text(villageId.last),
                           ),
                         ),
                       )

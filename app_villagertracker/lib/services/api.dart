@@ -7,6 +7,7 @@ import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/fileresponse.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/models/login.dart';
+import 'package:app_villagertracker/models/materials.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:app_villagertracker/models/options.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
@@ -104,6 +105,7 @@ abstract class ApiClient {
   @GET('/plots/{id}')
   Future<ApiResponse<ResultWithCount<Plot>>> getPlotByVillageId(
     @Path("id") String id,
+    @Query("deleted") String deleted,
     @Query("userId") String userId,
     @Query('page') int? page,
     @Query('limit') int? limit,
@@ -124,6 +126,40 @@ abstract class ApiClient {
   @DELETE('/plots/{id}')
   Future<ApiResponse<dynamic>> deletePlot(@Path('id') String plotId);
 
+  // NOTE: Materials
+  @GET('/materials')
+  Future<ApiResponse<ResultWithCount<Material>>> getMaterials();
+  @GET('/material_updates/{villageId}/{materialId}')
+  Future<ApiResponse<ResultWithCount<MaterialVerification>>>
+  getMaterialVerificationByMaterialId(
+    @Path('villageId') String villageId,
+    @Path('materialId') String materialId,
+    @Query('type') String type,
+    @Query('fromDate') String? fromDate,
+    @Query('toDate') String? toDate,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
+    @Query('name') String? name,
+  );
+  @POST('/material_update/insert')
+  Future<ApiResponse> insertMaterialVerification({
+    @Body() required MaterialVerificationPayload payload,
+  });
+  @PUT('/material_update/{verificationId}')
+  Future<ApiResponse> updateMaterialVerification({
+    @Body() required MaterialVerificationUpdate update,
+    @Path('verificationId') required String verificationId,
+  });
+  @DELETE('/material_update/{verificationId}')
+  Future<ApiResponse> deleteMaterialVerification({
+    @Path('verificationId') required String verificationId,
+    @Body() required Map<String, dynamic> userId,
+  });
+  @POST('/material_update/verify')
+  Future<ApiResponse> verifyMaterialVerification(
+    @Body() MaterialVerificationVerification payload,
+  );
+
   // NOTE: Facilities
   @GET('/facilities')
   Future<ApiResponse<ResultWithCount<Facility>>> getFacilities();
@@ -136,6 +172,7 @@ abstract class ApiClient {
     @Query('toDate') String? toDate,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('name') String? name,
   );
   @POST('/facility_verification/insert')
   Future<ApiResponse> insertFacilityVerification({
@@ -196,6 +233,9 @@ abstract class ApiClient {
   Future<ApiResponse<List<FamilySmall>>> getBeneficiariesByVillageId(
     @Path('id') String villageId,
     @Query('optionId') String? optionId,
+    @Query('mukhiyaName') String? search,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
   );
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);

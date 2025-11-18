@@ -14,6 +14,7 @@ PlotVerification _$PlotVerificationFromJson(Map<String, dynamic> json) =>
           (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           const [],
       insertedBy: json['insertedBy'] as String,
+      insertedAt: json['insertedAt'] as String,
       name: json['name'] as String,
       notes: json['notes'] as String,
       status: (json['status'] as num).toInt(),
@@ -34,6 +35,7 @@ Map<String, dynamic> _$PlotVerificationToJson(PlotVerification instance) =>
       'currentStage': instance.currentStage,
       'docs': instance.docs,
       'insertedBy': instance.insertedBy,
+      'insertedAt': instance.insertedAt,
       'name': instance.name,
       'notes': instance.notes,
       'status': instance.status,

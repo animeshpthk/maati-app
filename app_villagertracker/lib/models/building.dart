@@ -50,6 +50,8 @@ class Plot {
   final bool deleted;
   final List<String> stagesCompleted;
   final String plotId;
+  // @JsonKey(defaultValue: const [])
+  // final List<String> docs;
 
   Plot({
     required this.typeId,
@@ -59,6 +61,7 @@ class Plot {
     required this.stagesCompleted,
     required this.plotId,
     this.familyId,
+    // this.docs = const [],
   });
 
   factory Plot.fromJson(Map<String, dynamic> json) => _$PlotFromJson(json);
@@ -80,6 +83,7 @@ class PlotPayload {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   final bool isEdit;
+  // final List<String>? docs;
 
   PlotPayload({
     required this.name,
@@ -88,6 +92,7 @@ class PlotPayload {
     this.familyId,
     this.deleted,
     this.isEdit = false,
+    // this.docs,
   });
 
   factory PlotPayload.fromJson(Map<String, dynamic> json) =>
@@ -96,7 +101,7 @@ class PlotPayload {
   Map<String, dynamic> toJson() {
     final json = _$PlotPayloadToJson(this);
     if (!isEdit) {
-      json["docs"] = null;
+      // json["docs"] = null;
     }
     return json;
   }
