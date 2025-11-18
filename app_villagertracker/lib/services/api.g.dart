@@ -715,6 +715,7 @@ class _ApiClient implements ApiClient {
     String? toDate,
     int? page,
     int? limit,
+    String? name,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -723,6 +724,7 @@ class _ApiClient implements ApiClient {
       r'toDate': toDate,
       r'page': page,
       r'limit': limit,
+      r'name': name,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -933,6 +935,7 @@ class _ApiClient implements ApiClient {
     String? toDate,
     int? page,
     int? limit,
+    String? name,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -940,6 +943,7 @@ class _ApiClient implements ApiClient {
       r'toDate': toDate,
       r'page': page,
       r'limit': limit,
+      r'name': name,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

@@ -18,6 +18,7 @@ class Material {
 
 @JsonSerializable()
 class MaterialVerificationPayload {
+  final String? name;
   final String type;
   final String userId;
   final String materialId;
@@ -28,6 +29,7 @@ class MaterialVerificationPayload {
   final String notes;
 
   MaterialVerificationPayload({
+    this.name,
     required this.type,
     required this.userId,
     required this.materialId,
@@ -46,6 +48,7 @@ class MaterialVerificationPayload {
 
 @JsonSerializable()
 class MaterialVerificationUpdate {
+  final String? name;
   final String type;
   final String userId;
   final String materialId;
@@ -56,6 +59,7 @@ class MaterialVerificationUpdate {
   final String? notes;
 
   MaterialVerificationUpdate({
+    this.name,
     required this.userId,
     required this.materialId,
     required this.villageId,
@@ -74,6 +78,7 @@ class MaterialVerificationUpdate {
 
 @JsonSerializable()
 class MaterialVerification {
+  final String? name;
   final String type;
   final String materialId;
   final String villageId;
@@ -93,6 +98,7 @@ class MaterialVerification {
   final List<StatusHistory> statusHistory;
 
   MaterialVerification({
+    this.name,
     required this.type,
     required this.qty,
     required this.unit,

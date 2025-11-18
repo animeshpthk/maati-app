@@ -139,6 +139,7 @@ abstract class ApiClient {
     @Query('toDate') String? toDate,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('name') String? name,
   );
   @POST('/material_update/insert')
   Future<ApiResponse> insertMaterialVerification({
@@ -171,6 +172,7 @@ abstract class ApiClient {
     @Query('toDate') String? toDate,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('name') String? name,
   );
   @POST('/facility_verification/insert')
   Future<ApiResponse> insertFacilityVerification({

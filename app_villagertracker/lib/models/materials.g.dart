@@ -21,6 +21,7 @@ Map<String, dynamic> _$MaterialToJson(Material instance) => <String, dynamic>{
 MaterialVerificationPayload _$MaterialVerificationPayloadFromJson(
   Map<String, dynamic> json,
 ) => MaterialVerificationPayload(
+  name: json['name'] as String?,
   type: json['type'] as String,
   userId: json['userId'] as String,
   materialId: json['materialId'] as String,
@@ -36,6 +37,7 @@ MaterialVerificationPayload _$MaterialVerificationPayloadFromJson(
 Map<String, dynamic> _$MaterialVerificationPayloadToJson(
   MaterialVerificationPayload instance,
 ) => <String, dynamic>{
+  'name': instance.name,
   'type': instance.type,
   'userId': instance.userId,
   'materialId': instance.materialId,
@@ -49,6 +51,7 @@ Map<String, dynamic> _$MaterialVerificationPayloadToJson(
 MaterialVerificationUpdate _$MaterialVerificationUpdateFromJson(
   Map<String, dynamic> json,
 ) => MaterialVerificationUpdate(
+  name: json['name'] as String?,
   userId: json['userId'] as String,
   materialId: json['materialId'] as String,
   villageId: json['villageId'] as String,
@@ -62,6 +65,7 @@ MaterialVerificationUpdate _$MaterialVerificationUpdateFromJson(
 Map<String, dynamic> _$MaterialVerificationUpdateToJson(
   MaterialVerificationUpdate instance,
 ) => <String, dynamic>{
+  'name': instance.name,
   'type': instance.type,
   'userId': instance.userId,
   'materialId': instance.materialId,
@@ -75,6 +79,7 @@ Map<String, dynamic> _$MaterialVerificationUpdateToJson(
 MaterialVerification _$MaterialVerificationFromJson(
   Map<String, dynamic> json,
 ) => MaterialVerification(
+  name: json['name'] as String?,
   type: json['type'] as String,
   qty: json['qty'] as String,
   unit: json['unit'] as String,
@@ -99,6 +104,7 @@ MaterialVerification _$MaterialVerificationFromJson(
 Map<String, dynamic> _$MaterialVerificationToJson(
   MaterialVerification instance,
 ) => <String, dynamic>{
+  'name': instance.name,
   'type': instance.type,
   'materialId': instance.materialId,
   'villageId': instance.villageId,
