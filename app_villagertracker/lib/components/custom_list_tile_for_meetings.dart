@@ -148,6 +148,8 @@ class CustomListTileForMeetings extends StatelessWidget {
                           ? "In ${meeting.time.difference(DateTime.now()).inDays} days"
                           : meeting.time.difference(DateTime.now()).inHours >= 0
                           ? "In ${meeting.time.difference(DateTime.now()).inHours} hours"
+                          : meeting.time.difference(DateTime.now()).inDays < 0
+                          ? "${-meeting.time.difference(DateTime.now()).inDays} days ago"
                           : "${-meeting.time.difference(DateTime.now()).inHours} hours ago",
                       textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -170,6 +172,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                 ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
               ),
               SizedBox(height: 16 * scaleH),
+              _buildRow("ID:", meeting.meetingId ?? ""),
               _buildRow("Venue:", meeting.venue),
               _buildRow("Attendees:", meeting.attendees.join(", ")),
               SizedBox(height: 16 * scaleH),

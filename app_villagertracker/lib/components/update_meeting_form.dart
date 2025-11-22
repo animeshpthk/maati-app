@@ -147,6 +147,7 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
           // Photos
           Text("Add Photos"),
           PhotosField(
+            allowGallery: true,
             onChanged: (updatedList) {
               setState(() {
                 galleryFiles = updatedList;
