@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
-import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/models/family.dart';
@@ -35,6 +35,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
   // String _selectedValue = "Option_1_1";
   String? _notes;
   List<String> _docsFiles = [];
+  List<String> _photosFiles = [];
   List<String> _optionsList = [];
 
   @override
@@ -53,7 +54,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
         currentStage: widget.optionStage,
         name: _name,
         notes: _notes,
-        docs: _docsFiles,
+        docs: _docsFiles + _photosFiles,
       );
       logger.i(jsonEncode(family.toJson()));
       await SingletonApiClient.apiClient
@@ -103,9 +104,17 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            NameField(
+            TextFormField(
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: "Enter Headline",
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) return "Required";
+                return null;
+              },
               onSaved: (name) => setState(() {
-                _name = name;
+                _name = name!;
               }),
             ),
             TextFormField(
@@ -115,14 +124,13 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
             ),
             Divider(),
             PhotosField(
-              allowGallery: true,
+              allowGallery: false,
               onChanged: (pickeddocs) => {
                 setState(() {
-                  _docsFiles = pickeddocs;
+                  _photosFiles = pickeddocs;
                 }),
               },
             ),
-            Divider(),
             DocumentsField(
               onChanged: (pickeddocs) => {
                 setState(() {
@@ -132,6 +140,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
             ),
             Divider(),
             NoteField(
+              maxLength: 500,
               onSaved: (savedNote) => setState(() {
                 _notes = savedNote;
               }),

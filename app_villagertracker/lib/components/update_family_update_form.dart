@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_villagertracker/components/add_family_update_form/name_field.dart';
 import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -33,6 +34,7 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
   String _name = '';
   String? _notes;
   List<String> _docsFiles = [];
+  List<String> _docsPhotos = [];
   bool isLoading = false;
 
   @override
@@ -47,16 +49,17 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
       setState(() {
         isLoading = true;
       });
+      List<String> docs = _docsFiles + _docsPhotos;
       _formKey.currentState!.save();
       UpdateUpdate family = UpdateUpdate(
         userId: widget.userId,
         name: _name == widget.update.name ? null : _name,
         notes: _notes == widget.update.notes ? null : _notes,
         // TODO: PLEASE IMPLEMENT DOCS PROPERLY
-        docs: _docsFiles.isNotEmpty
-            ? _docsFiles == widget.update.docs
+        docs: docs.isNotEmpty
+            ? docs == widget.update.docs
                   ? null
-                  : _docsFiles
+                  : docs
             : null,
       );
       logger.i(jsonEncode(family.toJson()));
@@ -108,11 +111,31 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
               children: [
-                NameField(
+                TextFormField(
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: "Enter Headline",
+                  ),
                   initialValue: widget.update.name,
                   onSaved: (name) => setState(() {
-                    _name = name;
+                    _name = name!;
                   }),
+                  validator: (name) {
+                    if (name == null || name.isEmpty) return "Required";
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  decoration: InputDecoration(border: OutlineInputBorder()),
+                  readOnly: true,
+                  initialValue: widget.update.currentStage,
+                ),
+                PhotosField(
+                  onChanged: (pickeddocs) => {
+                    setState(() {
+                      _docsPhotos = pickeddocs;
+                    }),
+                  },
                 ),
                 Divider(),
                 DocumentsField(

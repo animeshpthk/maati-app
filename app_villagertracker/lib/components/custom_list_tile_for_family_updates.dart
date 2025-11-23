@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/update_family_update_form.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
@@ -41,6 +42,43 @@ class _CustomListTileForFamilyUpdatesState
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // ---------------------------------------------------
+  // COLOR SCHEME HELPER
+  // ---------------------------------------------------
+  Color _getCardColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If status is 4 (immutable), use tertiary container
+    if (widget.update.status == 4) {
+      return colorScheme.tertiaryContainer.withValues(alpha: 0.7);
+    }
+
+    // If current user can verify/edit this (accessLevel-1 matches status), use primary container
+    if (accessLevel - 1 == widget.update.status) {
+      return colorScheme.primaryContainer;
+    }
+
+    // Default case - use secondary container
+    return colorScheme.secondaryContainer;
+  }
+
+  Color _getCardSurfaceColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If status is 4 (immutable), use tertiary fixed dim
+    if (widget.update.status == 4) {
+      return colorScheme.tertiaryFixedDim.withValues(alpha: 0.8);
+    }
+
+    // If current user can verify/edit this (accessLevel-1 matches status), use primary fixed dim
+    if (accessLevel - 1 == widget.update.status) {
+      return colorScheme.primaryFixedDim;
+    }
+
+    // Default case - use secondary fixed dim
+    return colorScheme.secondaryFixedDim;
   }
 
   // ---------------------------------------------------
@@ -189,14 +227,67 @@ class _CustomListTileForFamilyUpdatesState
       builder: (_) => SafeArea(
         child: Wrap(
           children: [
-            if (accessLevel - 1 == widget.update.status) ...[
+            if (accessLevel == 1 && widget.update.status != 4) ...[
+              ListTile(
+                leading: Icon(Icons.edit, size: iconSize, color: Colors.orange),
+                title: Text("Edit Update", style: textStyle),
+                onTap: () async {
+                  Navigator.pop(context);
+                  if (context.mounted) {
+                    return showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (sContext) {
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            bottom:
+                                MediaQuery.of(sContext).viewInsets.bottom + 30,
+                            left: 30,
+                            right: 30,
+                            top: 30,
+                          ),
+                          child: ListView(
+                            // crossAxisAlignment: CrossAxisAlignment.stretch,
+                            // mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                "Update ${widget.update.name}",
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineSmall,
+                              ),
+                              SizedBox(height: 20),
+                              UpdateFamilyUpdateForm(
+                                update: widget.update,
+                                familyId: widget.familyId,
+                                userId: widget.userId,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }
+                  widget.refresh();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.delete, size: iconSize, color: Colors.red),
+                title: Text("Delete Update", style: textStyle),
+                onTap: () {
+                  Navigator.pop(context);
+                  _deleteAlertBox();
+                },
+              ),
+              const Divider(),
+            ] else if (accessLevel - 1 == widget.update.status) ...[
               ListTile(
                 leading: Icon(
                   Icons.check_circle,
                   size: iconSize,
                   color: Colors.green,
                 ),
-                title: Text('Approve Update', style: textStyle),
+                title: Text("Approve Update", style: textStyle),
                 onTap: () {
                   Navigator.pop(context);
                   _verifyAlertBox(true);
@@ -204,39 +295,16 @@ class _CustomListTileForFamilyUpdatesState
               ),
               ListTile(
                 leading: Icon(Icons.cancel, size: iconSize, color: Colors.red),
-                title: Text('Decline Update', style: textStyle),
+                title: Text("Decline Update", style: textStyle),
                 onTap: () {
                   Navigator.pop(context);
                   _verifyAlertBox(false);
                 },
               ),
             ],
-            if (accessLevel == 1 && widget.update.status != 4) ...[
-              ListTile(
-                leading: Icon(Icons.edit, color: Colors.orange, size: iconSize),
-                title: Text('Edit Update', style: textStyle),
-                onTap: () async {
-                  Navigator.pop(context);
-                  await context.push(
-                    '/update_family_update/:villageId/${widget.userId}/${widget.familyId}',
-                    extra: widget.update,
-                  );
-                  widget.refresh();
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.delete, color: Colors.red, size: iconSize),
-                title: Text('Delete Update', style: textStyle),
-                onTap: () {
-                  Navigator.pop(context);
-                  _deleteAlertBox();
-                },
-              ),
-            ],
-            const Divider(),
             ListTile(
               leading: Icon(Icons.close, size: iconSize),
-              title: Text('Cancel', style: textStyle),
+              title: Text("Cancel", style: textStyle),
               onTap: () => Navigator.pop(context),
             ),
           ],
@@ -252,6 +320,15 @@ class _CustomListTileForFamilyUpdatesState
     return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} ${date.day}/${date.month}/${date.year.toString().substring(2)}';
   }
 
+  String _formatDateString(String dateString) {
+    try {
+      DateTime date = DateTime.parse(dateString);
+      return _formatDateTime(date);
+    } catch (e) {
+      return dateString;
+    }
+  }
+
   // ---------------------------------------------------
   // MAIN BUILD
   // ---------------------------------------------------
@@ -261,25 +338,25 @@ class _CustomListTileForFamilyUpdatesState
     final scaleH = MediaQuery.of(context).size.height / 800;
     final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
 
-    // Determine color based on status and access level
-    Color levelColor = (accessLevel - 1 == widget.update.status
-        ? Theme.of(context).colorScheme.primaryContainer
-        : widget.update.status == 4
-        ? Theme.of(context).colorScheme.tertiaryContainer
-        : Theme.of(context).colorScheme.secondaryContainer);
-
     final notes = widget.update.notes ?? "None";
+    final cardColor = _getCardColor(context, accessLevel);
+    final surfaceColor = _getCardSurfaceColor(context, accessLevel);
+    final canInteract = accessLevel - 1 == widget.update.status;
 
     return Card(
-      elevation: 3,
-      color: levelColor,
+      elevation: 4,
+      color: cardColor,
+      surfaceTintColor: surfaceColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12 * scaleW),
+        side: BorderSide(
+          color: canInteract
+              ? Theme.of(context).colorScheme.primary
+              : Colors.grey.withValues(alpha: 0.3),
+          width: canInteract ? 2 : 1,
+        ),
       ),
-      margin: EdgeInsets.symmetric(
-        horizontal: 20 * scaleW,
-        vertical: 10 * scaleH,
-      ),
+      margin: EdgeInsets.symmetric(vertical: 10 * scaleH),
       child: InkWell(
         onTap: null,
         onLongPress: () => _showOptionsSheet(accessLevel, scaleW),
@@ -295,7 +372,7 @@ class _CustomListTileForFamilyUpdatesState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // -----------------------------------------------------------
-              // CLEAN TOP BAR (insertedBy left, status right)
+              // TOP BAR (insertedBy left, status right)
               // -----------------------------------------------------------
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -304,17 +381,29 @@ class _CustomListTileForFamilyUpdatesState
                     widget.update.insertedBy,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 14 * scaleW,
-                      color: Colors.black.withAlpha(150),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(150),
                     ),
                   ),
-                  Text(
-                    RankExtension.fromStatus(
-                      widget.update.status,
-                    ).outputName.toUpperCase(),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 14 * scaleW,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black.withAlpha(150),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8 * scaleW,
+                      vertical: 4 * scaleH,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(context, accessLevel),
+                      borderRadius: BorderRadius.circular(8 * scaleW),
+                    ),
+                    child: Text(
+                      RankExtension.fromStatus(
+                        widget.update.status,
+                      ).outputName.toUpperCase(),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: 12 * scaleW,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
                     ),
                   ),
                 ],
@@ -332,6 +421,9 @@ class _CustomListTileForFamilyUpdatesState
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontSize: 18 * scaleW,
                     fontWeight: FontWeight.bold,
+                    color: canInteract
+                        ? Theme.of(context).colorScheme.onPrimaryContainer
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -346,16 +438,23 @@ class _CustomListTileForFamilyUpdatesState
                   "Current Stage:",
                   widget.currentStageName!,
                   scale: scaleW,
+                  canInteract: canInteract,
+                  context: context,
                 ),
+
+              if (widget.currentStageName != null) SizedBox(height: 8 * scaleH),
 
               // -----------------------------------------------------------
               // EXPANDABLE NOTES (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
                 "Notes:",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 14 * scaleW,
+                  color: canInteract
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : Theme.of(context).colorScheme.onSurface,
+                ),
               ),
 
               SizedBox(height: 4 * scaleH),
@@ -364,9 +463,12 @@ class _CustomListTileForFamilyUpdatesState
                 builder: (context, constraints) {
                   final textSpan = TextSpan(
                     text: notes,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: 14 * scaleW,
+                      color: canInteract
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                          : Theme.of(context).colorScheme.onSurface,
+                    ),
                   );
 
                   final textPainter = TextPainter(
@@ -394,7 +496,14 @@ class _CustomListTileForFamilyUpdatesState
                               ? null
                               : TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(fontSize: 14 * scaleW),
+                              ?.copyWith(
+                                fontSize: 14 * scaleW,
+                                color: canInteract
+                                    ? Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
                         ),
                       ),
                       if (exceedsTwoLines)
@@ -406,7 +515,12 @@ class _CustomListTileForFamilyUpdatesState
                             _expandedComments ? "Show less" : "Show more",
                             style: TextStyle(
                               fontSize: 12 * scaleW,
-                              color: Colors.blue,
+                              color: canInteract
+                                  ? Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer
+                                        .withValues(alpha: 0.8)
+                                  : Colors.blue,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -435,19 +549,21 @@ class _CustomListTileForFamilyUpdatesState
                           // Add document viewing logic here
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
+                          backgroundColor: _getStatusColor(
                             context,
-                          ).colorScheme.tertiaryFixedDim,
+                            accessLevel,
+                          ),
                           foregroundColor: Theme.of(
                             context,
-                          ).colorScheme.onTertiaryFixed,
+                          ).colorScheme.surface,
                         ),
                       ),
                     ),
                   ],
                 ),
 
-              SizedBox(height: 12 * scaleH),
+              if (widget.update.docs != null && widget.update.docs!.isNotEmpty)
+                SizedBox(height: 12 * scaleH),
 
               // -----------------------------------------------------------
               // BOTTOM TIMESTAMP BAR
@@ -457,7 +573,10 @@ class _CustomListTileForFamilyUpdatesState
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
-                      color: Colors.black.withAlpha(50),
+                      color: canInteract
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                                .withValues(alpha: 0.3)
+                          : Colors.grey.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -473,7 +592,12 @@ class _CustomListTileForFamilyUpdatesState
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
-                                color: Colors.black.withAlpha(150),
+                                color: canInteract
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(200)
+                                    : Colors.grey[700],
                               ),
                         ),
                         Text(
@@ -481,7 +605,12 @@ class _CustomListTileForFamilyUpdatesState
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 11 * scaleW,
-                                color: Colors.black.withAlpha(120),
+                                color: canInteract
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(180)
+                                    : Colors.grey[600],
                               ),
                         ),
                       ],
@@ -495,7 +624,12 @@ class _CustomListTileForFamilyUpdatesState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,
-                                  color: Colors.black.withAlpha(150),
+                                  color: canInteract
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(200)
+                                      : Colors.grey[700],
                                 ),
                           ),
                           Text(
@@ -503,7 +637,12 @@ class _CustomListTileForFamilyUpdatesState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 11 * scaleW,
-                                  color: Colors.black.withAlpha(120),
+                                  color: canInteract
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(180)
+                                      : Colors.grey[600],
                                 ),
                           ),
                         ],
@@ -518,7 +657,27 @@ class _CustomListTileForFamilyUpdatesState
     );
   }
 
-  Widget _buildRow(String label, String value, {required double scale}) {
+  Color _getStatusColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (widget.update.status == 4) {
+      return colorScheme.tertiary;
+    }
+
+    if (accessLevel - 1 == widget.update.status) {
+      return colorScheme.primary;
+    }
+
+    return colorScheme.secondary;
+  }
+
+  Widget _buildRow(
+    String label,
+    String value, {
+    required double scale,
+    required bool canInteract,
+    required BuildContext context,
+  }) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 4.0 * scale),
       child: Row(
@@ -531,6 +690,9 @@ class _CustomListTileForFamilyUpdatesState
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14 * scale.clamp(0.85, 1.2),
+                color: canInteract
+                    ? Theme.of(context).colorScheme.onPrimaryContainer
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
@@ -540,7 +702,11 @@ class _CustomListTileForFamilyUpdatesState
               value,
               style: TextStyle(
                 fontSize: 14 * scale.clamp(0.85, 1.2),
-                color: Colors.grey[800],
+                color: canInteract
+                    ? Theme.of(
+                        context,
+                      ).colorScheme.onPrimaryContainer.withValues(alpha: 0.9)
+                    : Colors.grey[800],
                 height: 1.3,
               ),
             ),

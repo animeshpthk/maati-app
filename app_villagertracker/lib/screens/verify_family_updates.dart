@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/add_family_update_form.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_family_updates.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
@@ -113,11 +114,37 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
     getResponse();
   }
 
-  Future<void> viewUpdatesPage() {
-    return context.push(
-      '/add_family_update/${widget.villageId}/${widget.userId}/${widget.familyId}/${widget.currentStage}',
-      extra: widget.family,
-    );
+  Future<void> viewUpdatesPage() async {
+    if (context.mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (sContext) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sContext).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: ListView(
+              children: [
+                Text(
+                  "Add Family Update",
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                SizedBox(height: 20),
+                AddFamilyUpdateForm(
+                  family: widget.family,
+                  optionStage: widget.currentStage ?? "",
+                  userId: widget.userId,
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
   }
 
   @override
@@ -147,16 +174,16 @@ class _VerifyFamilyUpdateScreenState extends State<VerifyFamilyUpdateScreen> {
             if (accessLevel == 1)
               Padding(
                 padding: EdgeInsets.only(bottom: spacing),
-                child: SizedBox(
-                  height: 48 * scale,
-                  child: ElevatedButton.icon(
-                    icon: Icon(Icons.add, size: 22 * scale),
-                    label: Text("Add", style: TextStyle(fontSize: 16 * scale)),
-                    onPressed: () async {
-                      await viewUpdatesPage();
-                      getResponse();
-                    },
+                child: ElevatedButton.icon(
+                  icon: Icon(Icons.add),
+                  label: Text(
+                    "Add Family Update",
+                    style: TextStyle(fontSize: 16 * scale),
                   ),
+                  onPressed: () async {
+                    await viewUpdatesPage();
+                    getResponse();
+                  },
                 ),
               ),
 
