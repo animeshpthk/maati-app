@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -34,6 +35,7 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
   String _name = '';
   String _notes = '';
   List<String> _docsFiles = [];
+  List<String> _docsPhotos = [];
   List<Map<String, String>> buildingTypeIdList = [];
   AppLogger logger = AppLogger();
 
@@ -45,7 +47,7 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
         userId: widget.userId,
         currentStage: widget.typeId,
         name: _name,
-        docs: _docsFiles,
+        docs: _docsFiles + _docsPhotos,
         notes: _notes,
         type: widget.homeId == null ? "plot" : "house",
       );
@@ -108,15 +110,29 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
               decoration: InputDecoration(border: const OutlineInputBorder()),
               readOnly: true,
             ),
-            NameField(
+            TextFormField(
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                hintText: "Enter Headline",
+              ),
               onSaved: (name) => setState(() {
-                _name = name;
+                _name = name!;
               }),
+              validator: (name) {
+                if (name == null) return "Required";
+                return null;
+              },
             ),
             NoteField(
               required: true,
+              maxLength: 500,
               onSaved: (savedNote) => setState(() {
                 _notes = savedNote!;
+              }),
+            ),
+            PhotosField(
+              onChanged: (pickedPhotos) => setState(() {
+                _docsPhotos = pickedPhotos;
               }),
             ),
             DocumentsField(

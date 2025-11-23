@@ -3,7 +3,13 @@ import 'package:flutter/material.dart';
 class NoteField extends StatelessWidget {
   final Function(String?) onSaved;
   final int? maxLength;
-  const NoteField({required this.onSaved, this.maxLength, super.key});
+  final bool required;
+  const NoteField({
+    required this.onSaved,
+    this.maxLength,
+    this.required = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +20,7 @@ class NoteField extends StatelessWidget {
         border: OutlineInputBorder(),
       ),
       validator: (value) {
+        if (required && (value == null || value == "")) return "Required";
         return null;
       },
       onSaved: (value) => onSaved(value!),
