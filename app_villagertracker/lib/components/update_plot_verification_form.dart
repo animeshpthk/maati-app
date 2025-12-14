@@ -104,10 +104,14 @@ class _UpdatePlotVerificationFormState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            NameField(
+            TextFormField(
               onSaved: (name) => setState(() {
-                _name = name;
+                _name = name!;
               }),
+              validator: (tx) {
+                if (tx == null || tx.isEmpty) return "Required";
+                return null;
+              },
               initialValue: widget.plotv.name,
             ),
             Divider(),

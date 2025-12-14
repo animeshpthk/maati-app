@@ -43,6 +43,9 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
+              _buildRow("Mukhiya Name:", widget.house.mukhiyaName),
+              _buildRow("Family ID:", widget.house.familyId),
+              SizedBox(height: 20 * scaleH),
               Row(
                 children: [
                   Expanded(
@@ -104,29 +107,18 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
       ),
     );
   }
+}
 
-  Widget _buildRow(String label, String value, double scaleW) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 4 * scaleW),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Flexible(
-            flex: 2,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14 * scaleW,
-              ),
-            ),
-          ),
-          Flexible(
-            flex: 3,
-            child: Text(value, style: TextStyle(fontSize: 14 * scaleW)),
-          ),
-        ],
-      ),
-    );
-  }
+Widget _buildRow(String label, String value) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4.0),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(value),
+      ],
+    ),
+  );
 }

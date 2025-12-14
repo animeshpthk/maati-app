@@ -12,6 +12,7 @@ class FamilyDetailsScreen extends StatefulWidget {
   final String familyId;
   final String userId;
   final String villageId;
+
   const FamilyDetailsScreen({
     super.key,
     required this.familyId,
@@ -28,6 +29,7 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
   bool isLoading = true;
   bool isError = false;
   final AppLogger logger = AppLogger();
+  List<OptionStage> _optionsList = [];
 
   void _getFamily() async {
     await SingletonApiClient.apiClient
@@ -81,8 +83,6 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
         });
   }
 
-  List<OptionStage> _optionsList = [];
-
   Future _getOptions(Family family) async {
     await SingletonApiClient.apiClient.getOptions().then(
       (options) => setState(() {
@@ -119,12 +119,12 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              Icon(Icons.person_outline_rounded, size: 250 * scaleH),
+              Icon(Icons.person_outline_rounded, size: 220 * scaleH),
               _buildRow("Mukhiya Name", family!.mukhiyaName, scaleW),
               _buildRow("Mukhiya Age", family!.mukhiyaAge, scaleW),
               _buildRow("Mukhiya Health", family!.mukhiyaHealth, scaleW),
 
-              SizedBox(height: 50 * scaleH),
+              SizedBox(height: 20 * scaleH),
 
               Text(
                 "Members",
@@ -132,10 +132,11 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   context,
                 ).textTheme.headlineLarge?.copyWith(fontSize: 32 * scaleW),
               ),
-              SizedBox(height: 50 * scaleH),
+              SizedBox(height: 10 * scaleH),
+
               ListView.builder(
                 shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
+                physics: const NeverScrollableScrollPhysics(),
                 itemCount: family!.members.length,
                 itemBuilder: (context, index) {
                   return CustomListTileForMembers(
@@ -143,7 +144,8 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   );
                 },
               ),
-              SizedBox(height: 50 * scaleH),
+
+              SizedBox(height: 20 * scaleH),
 
               Text(
                 "Stages",
@@ -151,11 +153,12 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   context,
                 ).textTheme.headlineLarge?.copyWith(fontSize: 32 * scaleW),
               ),
-              SizedBox(height: 50 * scaleH),
+              SizedBox(height: 10 * scaleH),
+
               if (_optionsList.isNotEmpty)
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: _optionsList.length,
                   itemBuilder: (c, i) => StagesTile(
                     isDone: _checkCheck(family!, _optionsList[i]),
@@ -169,11 +172,13 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   ),
                 ),
             ],
+
             if (isLoading && !isError)
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: screenHeight),
-                child: Center(child: CircularProgressIndicator()),
+                child: const Center(child: CircularProgressIndicator()),
               ),
+
             if (isError)
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: screenHeight),
@@ -181,7 +186,7 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
                   child: Icon(
                     Icons.warning,
                     color: Colors.white.withValues(alpha: 0.3),
-                    size: 150 * scaleH,
+                    size: 120 * scaleH,
                   ),
                 ),
               ),
@@ -190,23 +195,23 @@ class _FamilyDetailsScreenState extends State<FamilyDetailsScreen> {
       ),
     );
   }
-}
 
-Widget _buildRow(String label, String value, double scale) {
-  return Padding(
-    padding: EdgeInsets.symmetric(vertical: 4.0 * scale),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16 * scale),
-        ),
-        Flexible(
-          child: Text(value, style: TextStyle(fontSize: 16 * scale)),
-        ),
-      ],
-    ),
-  );
+  Widget _buildRow(String label, String value, double scale) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.0 * scale),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16 * scale),
+          ),
+          Flexible(
+            child: Text(value, style: TextStyle(fontSize: 16 * scale)),
+          ),
+        ],
+      ),
+    );
+  }
 }

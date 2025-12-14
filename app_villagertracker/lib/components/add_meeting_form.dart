@@ -138,6 +138,7 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
             Divider(),
             Text("Add Photos"),
             PhotosField(
+              allowGallery: true,
               onChanged: (photos) {
                 setState(() {
                   galleryFiles = photos;

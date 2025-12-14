@@ -153,7 +153,7 @@ class _PhotosFieldState extends State<PhotosField> {
 
   Future<void> pickPhoto() async {
     try {
-      ImageSource imgsrc = ImageSource.camera;
+      ImageSource? imgsrc;
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -242,43 +242,45 @@ class _PhotosFieldState extends State<PhotosField> {
           );
         },
       );
-      final XFile? picked = await picker.pickImage(
-        source: imgsrc,
-        imageQuality: 70,
-        maxWidth: 1280,
-        maxHeight: 1280,
-      );
+      if (imgsrc != null) {
+        final XFile? picked = await picker.pickImage(
+          source: imgsrc!,
+          imageQuality: 70,
+          maxWidth: 1280,
+          maxHeight: 1280,
+        );
 
-      if (picked == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('No image selected')));
+        if (picked == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('No image selected')));
+          }
+          return;
         }
-        return;
-      }
 
-      final List<XFile> newFiles = [picked];
+        final List<XFile> newFiles = [picked];
 
-      if (fileLimitExceededCheck(newFiles)) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                "One or more selected images exceed $MAXFILESIZE MB. Please select smaller files.",
+        if (fileLimitExceededCheck(newFiles)) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  "One or more selected images exceed $MAXFILESIZE MB. Please select smaller files.",
+                ),
               ),
-            ),
-          );
+            );
+          }
+          return;
         }
-        return;
+
+        setState(() => _isLoading = true);
+
+        pickedPhotos = [...pickedPhotos, ...newFiles];
+        await uploadPhotos(newFiles);
+
+        widget.onChanged(urlList);
       }
-
-      setState(() => _isLoading = true);
-
-      pickedPhotos = [...pickedPhotos, ...newFiles];
-      await uploadPhotos(newFiles);
-
-      widget.onChanged(urlList);
     } catch (e, st) {
       logger.e("pickPhoto error", error: e, stackTrace: st);
       if (mounted) {

@@ -14,10 +14,7 @@ class AddHouseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Add House")),
-      body: Padding(
-        padding: EdgeInsetsGeometry.all(40),
-        child: AddHouseForm(userId: userId, villageId: villageId),
-      ),
+      body: AddHouseForm(userId: userId, villageId: villageId),
     );
   }
 }

@@ -213,10 +213,8 @@ abstract class ApiClient {
     @Path('id2') String verificationId,
     @Body() PlotVerificationPayload verificationUpdate,
   );
-  @POST('/field_verification/verify/{id1}/{id2}')
+  @POST('/field_verification/verify')
   Future<ApiResponse<dynamic>> verifyPlotVerification(
-    @Path('id1') String plotId,
-    @Path('id2') String verificationId,
     @Body() PlotVerificationVerification approveordeny,
   );
   @DELETE('/field_verification/{plotId}/{verificationId}')

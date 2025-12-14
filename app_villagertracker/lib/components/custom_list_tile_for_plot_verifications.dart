@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -36,11 +37,49 @@ class _CustomListTileForPlotVerificationsState
   final _controller = TextEditingController();
 
   bool _expandedComments = false;
+  AppLogger logger = AppLogger();
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // ---------------------------------------------------
+  // COLOR SCHEME HELPER
+  // ---------------------------------------------------
+  Color _getCardColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If access level is 4 (immutable), use tertiary container
+    if (accessLevel == 4) {
+      return colorScheme.tertiaryContainer.withOpacity(0.7);
+    }
+
+    // If current user can verify/edit this (accessLevel matches status), use primary container
+    if (accessLevel == widget.plotv.status) {
+      return colorScheme.primaryContainer;
+    }
+
+    // Default case - use secondary container
+    return colorScheme.secondaryContainer;
+  }
+
+  Color _getCardSurfaceColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If access level is 4 (immutable), use tertiary fixed dim
+    if (accessLevel == 4) {
+      return colorScheme.tertiaryFixedDim.withOpacity(0.8);
+    }
+
+    // If current user can verify/edit this (accessLevel matches status), use primary fixed dim
+    if (accessLevel == widget.plotv.status) {
+      return colorScheme.primaryFixedDim;
+    }
+
+    // Default case - use secondary fixed dim
+    return colorScheme.secondaryFixedDim;
   }
 
   // ---------------------------------------------------
@@ -51,14 +90,16 @@ class _CustomListTileForPlotVerificationsState
     final comments = _controller.text;
 
     try {
+      PlotVerificationVerification payload = PlotVerificationVerification(
+        plotId: widget.plotId,
+        verificationId: widget.plotv.verificationId,
+        userId: widget.userId,
+        comments: comments,
+        status: approves ? 1 : -1,
+      );
+      logger.i(payload.toJson());
       final output = await SingletonApiClient.apiClient.verifyPlotVerification(
-        widget.plotId,
-        widget.plotv.verificationId,
-        PlotVerificationVerification(
-          userId: widget.userId,
-          comments: comments,
-          status: approves ? 1 : -1,
-        ),
+        payload,
       );
 
       if (!mounted) return;
@@ -72,6 +113,7 @@ class _CustomListTileForPlotVerificationsState
     } catch (err) {
       if (!mounted) return;
 
+      logger.e(err, error: err);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text("Error: $err")));
@@ -178,6 +220,7 @@ class _CustomListTileForPlotVerificationsState
     String comments = "";
     String name = "";
     List<String> urls = [];
+    List<String> urlsPics = [];
 
     User? user = await AuthStorage.instance.getUser();
 
@@ -210,7 +253,7 @@ class _CustomListTileForPlotVerificationsState
                       TextFormField(
                         initialValue: widget.plotv.name,
                         decoration: const InputDecoration(
-                          labelText: "Name",
+                          labelText: "Headline",
                           border: OutlineInputBorder(),
                         ),
                         validator: (val) =>
@@ -235,6 +278,15 @@ class _CustomListTileForPlotVerificationsState
                         }),
                       ),
                       const SizedBox(height: 12),
+                      PhotosField(
+                        allowGallery: false,
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            urlsPics = changedUrls;
+                          }),
+                        },
+                      ),
+                      const SizedBox(height: 12),
                       DocumentsField(
                         initialValue: widget.plotv.docs,
                         onChanged: (changedUrls) => {
@@ -250,7 +302,7 @@ class _CustomListTileForPlotVerificationsState
                             _formKey.currentState!.save();
                             final action = PlotVerificationPayload(
                               userId: user!.userId,
-                              docs: urls,
+                              docs: urls + urlsPics,
                               notes: comments == widget.plotv.notes
                                   ? null
                                   : comments,
@@ -329,7 +381,7 @@ class _CustomListTileForPlotVerificationsState
                 },
               ),
               const Divider(),
-            ] else ...[
+            ] else if (accessLevel == widget.plotv.status + 1) ...[
               ListTile(
                 leading: Icon(
                   Icons.check_circle,
@@ -388,17 +440,23 @@ class _CustomListTileForPlotVerificationsState
     final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
 
     final comments = widget.plotv.notes;
+    final cardColor = _getCardColor(context, accessLevel);
+    final surfaceColor = _getCardSurfaceColor(context, accessLevel);
 
     return Card(
-      elevation: 3,
-      color: Theme.of(context).colorScheme.tertiaryContainer,
+      elevation: 4,
+      color: cardColor,
+      surfaceTintColor: surfaceColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12 * scaleW),
+        side: BorderSide(
+          color: accessLevel == widget.plotv.status
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          width: accessLevel == widget.plotv.status ? 2 : 1,
+        ),
       ),
-      margin: EdgeInsets.symmetric(
-        horizontal: 20 * scaleW,
-        vertical: 10 * scaleH,
-      ),
+      margin: EdgeInsets.symmetric(vertical: 10 * scaleH),
       child: InkWell(
         onTap: null,
         onLongPress: () => _showOptionsSheet(accessLevel, scaleW),
@@ -414,7 +472,7 @@ class _CustomListTileForPlotVerificationsState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // -----------------------------------------------------------
-              // TOP BAR (username left, status right)
+              // TOP BAR (insertedBy left, status right)
               // -----------------------------------------------------------
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -423,17 +481,29 @@ class _CustomListTileForPlotVerificationsState
                     widget.plotv.insertedBy,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 14 * scaleW,
-                      color: Colors.black.withAlpha(150),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(150),
                     ),
                   ),
-                  Text(
-                    RankExtension.fromStatus(
-                      widget.plotv.status,
-                    ).outputName.toUpperCase(),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 14 * scaleW,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black.withAlpha(150),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8 * scaleW,
+                      vertical: 4 * scaleH,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(context, accessLevel),
+                      borderRadius: BorderRadius.circular(8 * scaleW),
+                    ),
+                    child: Text(
+                      RankExtension.fromStatus(
+                        widget.plotv.status,
+                      ).outputName.toUpperCase(),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: 12 * scaleW,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
                     ),
                   ),
                 ],
@@ -451,6 +521,9 @@ class _CustomListTileForPlotVerificationsState
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontSize: 18 * scaleW,
                     fontWeight: FontWeight.bold,
+                    color: accessLevel == widget.plotv.status
+                        ? Theme.of(context).colorScheme.onPrimaryContainer
+                        : null,
                   ),
                 ),
               ),
@@ -458,13 +531,28 @@ class _CustomListTileForPlotVerificationsState
               SizedBox(height: 16 * scaleH),
 
               // -----------------------------------------------------------
+              // CURRENT STAGE
+              // -----------------------------------------------------------
+              _buildRow(
+                "Current Stage:",
+                widget.plotv.currentStage,
+                scale: scaleW,
+                accessLevel: accessLevel,
+              ),
+
+              SizedBox(height: 8 * scaleH),
+
+              // -----------------------------------------------------------
               // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
                 "Comments:",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 14 * scaleW,
+                  color: accessLevel == widget.plotv.status
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : null,
+                ),
               ),
 
               SizedBox(height: 4 * scaleH),
@@ -473,9 +561,12 @@ class _CustomListTileForPlotVerificationsState
                 builder: (context, constraints) {
                   final textSpan = TextSpan(
                     text: comments,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: 14 * scaleW,
+                      color: accessLevel == widget.plotv.status
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                          : null,
+                    ),
                   );
 
                   final textPainter = TextPainter(
@@ -503,7 +594,14 @@ class _CustomListTileForPlotVerificationsState
                               ? null
                               : TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(fontSize: 14 * scaleW),
+                              ?.copyWith(
+                                fontSize: 14 * scaleW,
+                                color: accessLevel == widget.plotv.status
+                                    ? Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer
+                                    : null,
+                              ),
                         ),
                       ),
                       if (exceedsTwoLines)
@@ -515,7 +613,12 @@ class _CustomListTileForPlotVerificationsState
                             _expandedComments ? "Show less" : "Show more",
                             style: TextStyle(
                               fontSize: 12 * scaleW,
-                              color: Colors.blue,
+                              color: accessLevel == widget.plotv.status
+                                  ? Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer
+                                        .withOpacity(0.8)
+                                  : Colors.blue,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -528,7 +631,7 @@ class _CustomListTileForPlotVerificationsState
               SizedBox(height: 12 * scaleH),
 
               // -----------------------------------------------------------
-              // DOCS BUTTON (if documents exist)
+              // DOCUMENTS BUTTON (if documents exist)
               // -----------------------------------------------------------
               if (widget.plotv.docs.isNotEmpty)
                 Row(
@@ -544,12 +647,16 @@ class _CustomListTileForPlotVerificationsState
                           // Add document viewing logic here
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.tertiaryFixedDim,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onTertiaryFixed,
+                          backgroundColor: accessLevel == widget.plotv.status
+                              ? Theme.of(context).colorScheme.primary
+                              : accessLevel == 4
+                              ? Theme.of(context).colorScheme.tertiary
+                              : Theme.of(context).colorScheme.secondary,
+                          foregroundColor: accessLevel == widget.plotv.status
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : accessLevel == 4
+                              ? Theme.of(context).colorScheme.onTertiary
+                              : Theme.of(context).colorScheme.onSecondary,
                         ),
                       ),
                     ),
@@ -566,7 +673,11 @@ class _CustomListTileForPlotVerificationsState
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
-                      color: Colors.black.withAlpha(50),
+                      color: accessLevel == widget.plotv.status
+                          ? Theme.of(
+                              context,
+                            ).colorScheme.onPrimaryContainer.withOpacity(0.3)
+                          : Colors.black.withAlpha(50),
                       width: 1,
                     ),
                   ),
@@ -582,7 +693,12 @@ class _CustomListTileForPlotVerificationsState
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
-                                color: Colors.black.withAlpha(150),
+                                color: accessLevel == widget.plotv.status
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(200)
+                                    : Colors.black.withAlpha(150),
                               ),
                         ),
                         Text(
@@ -590,7 +706,12 @@ class _CustomListTileForPlotVerificationsState
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 11 * scaleW,
-                                color: Colors.black.withAlpha(120),
+                                color: accessLevel == widget.plotv.status
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(180)
+                                    : Colors.black.withAlpha(120),
                               ),
                         ),
                       ],
@@ -604,7 +725,12 @@ class _CustomListTileForPlotVerificationsState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,
-                                  color: Colors.black.withAlpha(150),
+                                  color: accessLevel == widget.plotv.status
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(200)
+                                      : Colors.black.withAlpha(150),
                                 ),
                           ),
                           Text(
@@ -612,7 +738,12 @@ class _CustomListTileForPlotVerificationsState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 11 * scaleW,
-                                  color: Colors.black.withAlpha(120),
+                                  color: accessLevel == widget.plotv.status
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(180)
+                                      : Colors.black.withAlpha(120),
                                 ),
                           ),
                         ],
@@ -623,6 +754,64 @@ class _CustomListTileForPlotVerificationsState
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Color _getStatusColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (accessLevel == 4) {
+      return colorScheme.tertiary;
+    }
+
+    if (accessLevel == widget.plotv.status) {
+      return colorScheme.primary;
+    }
+
+    return colorScheme.secondary;
+  }
+
+  Widget _buildRow(
+    String label,
+    String value, {
+    required double scale,
+    required int accessLevel,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.0 * scale),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14 * scale.clamp(0.85, 1.2),
+                color: accessLevel == widget.plotv.status
+                    ? Theme.of(context).colorScheme.onPrimaryContainer
+                    : null,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14 * scale.clamp(0.85, 1.2),
+                color: accessLevel == widget.plotv.status
+                    ? Theme.of(
+                        context,
+                      ).colorScheme.onPrimaryContainer.withOpacity(0.9)
+                    : Colors.grey[800],
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

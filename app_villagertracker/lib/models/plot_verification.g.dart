@@ -71,6 +71,8 @@ Map<String, dynamic> _$PlotVerificationPayloadToJson(
 PlotVerificationVerification _$PlotVerificationVerificationFromJson(
   Map<String, dynamic> json,
 ) => PlotVerificationVerification(
+  plotId: json['plotId'] as String,
+  verificationId: json['verificationId'] as String,
   userId: json['userId'] as String,
   status: (json['status'] as num).toInt(),
   comments: json['comments'] as String,
@@ -79,6 +81,8 @@ PlotVerificationVerification _$PlotVerificationVerificationFromJson(
 Map<String, dynamic> _$PlotVerificationVerificationToJson(
   PlotVerificationVerification instance,
 ) => <String, dynamic>{
+  'plotId': instance.plotId,
+  'verificationId': instance.verificationId,
   'userId': instance.userId,
   'status': instance.status,
   'comments': instance.comments,

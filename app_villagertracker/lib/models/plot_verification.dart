@@ -72,10 +72,14 @@ class PlotVerificationPayload {
 
 @JsonSerializable()
 class PlotVerificationVerification {
+  final String plotId;
+  final String verificationId;
   final String userId;
   final int status;
   final String comments;
   PlotVerificationVerification({
+    required this.plotId,
+    required this.verificationId,
     required this.userId,
     required this.status,
     required this.comments,

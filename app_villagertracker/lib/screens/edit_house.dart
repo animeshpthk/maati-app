@@ -17,13 +17,10 @@ class EditHouseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Edit House")),
-      body: Padding(
-        padding: EdgeInsetsGeometry.all(40),
-        child: AddHouseForm(
-          userId: userId,
-          villageId: villageId,
-          initialData: initialData,
-        ),
+      body: AddHouseForm(
+        userId: userId,
+        villageId: villageId,
+        initialData: initialData,
       ),
     );
   }

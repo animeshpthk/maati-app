@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/fam_search_bar_formfield.dart';
 import 'package:collection/collection.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ class _AddHouseFormState extends State<AddHouseForm> {
     GlobalKey<FormState>(),
     GlobalKey<FormState>(),
   ];
+
   Future<void> _initializeData() async {
     await Future.wait([_getTypeIds(), _loadFamilies()]);
 
@@ -85,7 +87,9 @@ class _AddHouseFormState extends State<AddHouseForm> {
             null,
             null,
           );
-      familys = response.result!;
+      setState(() {
+        familys = response.result!;
+      });
     } catch (error) {
       logger.e(error: error, "Error fetching families");
     }
@@ -191,117 +195,197 @@ class _AddHouseFormState extends State<AddHouseForm> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return SingleChildScrollView(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          spacing: 10,
-          children: [
-            // 🧍 Main Mukhiya
-            if (familys.isNotEmpty)
-              _rowBuilder(
-                "Mukhiya name:",
-                DropdownButtonFormField<FamilySmall>(
-                  initialValue: selectedFam,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 600;
+    final padding = isSmallScreen ? 16.0 : 24.0;
+    final horizontalPadding = isSmallScreen ? 16.0 : 32.0;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              SizedBox(height: padding),
+
+              // 🧍 Main Mukhiya
+              if (familys.isNotEmpty)
+                _responsiveRowBuilder(
+                  context,
+                  "Mukhiya name:",
+                  FamilySearchDropdownField(
+                    initialValue: widget.initialData?.mukhiyaName,
+                    villageId: widget.villageId,
+                    onSelected: (value) => {
+                      setState(() {
+                        selectedFam = value;
+                      }),
+                    },
                   ),
-                  items: familys
+                ),
+
+              SizedBox(height: padding),
+
+              _responsiveRowBuilder(
+                context,
+                "Building Type:",
+                DropdownButtonFormField<String>(
+                  initialValue: _typeId,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    isDense: isSmallScreen,
+                    contentPadding: isSmallScreen
+                        ? const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 8,
+                          )
+                        : const EdgeInsets.all(16),
+                  ),
+                  items: buildingTypeIdList
                       .map(
-                        (family) => DropdownMenuItem(
-                          value: family,
-                          child: Text(family.mukhiyaName),
+                        (opt) => DropdownMenuItem(
+                          value: opt.keys.first,
+                          child: Text(
+                            "${opt.values.first} (${opt.keys.first})",
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: isSmallScreen ? 14 : 16),
+                          ),
                         ),
                       )
                       .toList(),
                   onChanged: (value) => setState(() {
-                    selectedFam = value;
+                    _typeId = value;
                   }),
                   validator: (value) =>
-                      value == null ? "Please select a family" : null,
+                      value == null ? "Please select building type" : null,
                 ),
               ),
 
-            _rowBuilder(
-              "Building Type:",
-              DropdownButtonFormField<String>(
-                initialValue: _typeId,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                items: buildingTypeIdList
-                    .map(
-                      (opt) => DropdownMenuItem(
-                        value: opt.keys.first,
-                        child: Text("${opt.values.first} (${opt.keys.first})"),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) => setState(() {
-                  _typeId = value;
-                }),
-                validator: (value) =>
-                    value == null ? "Please select building type" : null,
-              ),
-            ),
+              SizedBox(height: padding),
 
-            _rowBuilder(
-              "No of Houses:",
-              DropdownButtonFormField<int>(
-                initialValue: _numberOfHomes,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                items: [1, 2, 3]
-                    .map(
-                      (n) =>
-                          DropdownMenuItem(value: n, child: Text(n.toString())),
-                    )
-                    .toList(),
-                onChanged: (val) => setState(() {
-                  _numberOfHomes = val ?? 1;
-                }),
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            ListView.builder(
-              itemCount: _numberOfHomes,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: _HomeDetailSubform(
-                    formKey: _subformKeys[index],
-                    index: index,
-                    families: familys,
-                    preselectedFamily: index == 0 ? selectedFam : null,
-                    onSaved: (detail) {
-                      if (_homeDetails.length > index) {
-                        _homeDetails[index] = detail;
-                      } else {
-                        _homeDetails.add(detail);
-                      }
-                    },
+              _responsiveRowBuilder(
+                context,
+                "No of Houses:",
+                DropdownButtonFormField<int>(
+                  initialValue: _numberOfHomes,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    isDense: isSmallScreen,
+                    contentPadding: isSmallScreen
+                        ? const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 8,
+                          )
+                        : const EdgeInsets.all(16),
                   ),
-                );
-              },
-            ),
+                  items: [1, 2, 3]
+                      .map(
+                        (n) => DropdownMenuItem(
+                          value: n,
+                          child: Text(
+                            n.toString(),
+                            style: TextStyle(fontSize: isSmallScreen ? 14 : 16),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) => setState(() {
+                    _numberOfHomes = val ?? 1;
+                  }),
+                ),
+              ),
 
-            ElevatedButton(onPressed: _submitForm, child: const Text("Submit")),
-          ],
+              SizedBox(height: 30),
+
+              ListView.builder(
+                itemCount: _numberOfHomes,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: padding),
+                    child: _HomeDetailSubform(
+                      formKey: _subformKeys[index],
+                      villageId: widget.villageId,
+                      index: index,
+                      families: familys,
+                      preselectedFamily: index == 0 ? selectedFam : null,
+                      onSaved: (detail) {
+                        if (_homeDetails.length > index) {
+                          _homeDetails[index] = detail;
+                        } else {
+                          _homeDetails.add(detail);
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              SizedBox(height: padding),
+
+              // Responsive button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _submitForm,
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(
+                      vertical: isSmallScreen ? 16 : 20,
+                    ),
+                  ),
+                  child: Text(
+                    "Submit",
+                    style: TextStyle(
+                      fontSize: isSmallScreen ? 16 : 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: padding),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-Widget _rowBuilder(String desc, Widget formW) {
-  return Row(
-    children: [
-      Expanded(child: Text(desc)),
-      const SizedBox(width: 10),
-      Expanded(flex: 3, child: formW),
-    ],
-  );
+Widget _responsiveRowBuilder(BuildContext context, String desc, Widget formW) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final isSmallScreen = screenWidth < 600;
+
+  if (isSmallScreen) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(desc, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+        SizedBox(height: 8),
+        formW,
+      ],
+    );
+  } else {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              desc,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+        SizedBox(width: 16),
+        Expanded(flex: 3, child: formW),
+      ],
+    );
+  }
 }
 
 class _HomeDetailSubform extends StatefulWidget {
@@ -309,13 +393,15 @@ class _HomeDetailSubform extends StatefulWidget {
   final List<FamilySmall> families;
   final FamilySmall? preselectedFamily;
   final ValueChanged<HomeDetail> onSaved;
-  final GlobalKey<FormState> formKey; // 👈 new
+  final GlobalKey<FormState> formKey;
+  final String villageId;
 
   const _HomeDetailSubform({
     required this.index,
     required this.families,
     required this.onSaved,
-    required this.formKey, // 👈 required now
+    required this.formKey,
+    required this.villageId,
     this.preselectedFamily,
     super.key,
   });
@@ -343,66 +429,65 @@ class _HomeDetailSubformState extends State<_HomeDetailSubform> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 600;
+    final padding = isSmallScreen ? 12.0 : 16.0;
+
     List<String> urls = [];
+
     return Form(
-      key: widget.formKey, // 👈 this is now the correct form key
+      key: widget.formKey,
       child: Card(
         elevation: 2,
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(padding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
             children: [
               Text(
                 "🏠 House ${widget.index + 1}",
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: isSmallScreen ? 16 : 18,
+                ),
               ),
 
+              SizedBox(height: padding),
+
               if (widget.preselectedFamily == null)
-                _rowBuilder(
+                _responsiveRowBuilder(
+                  context,
                   "Mukhiya Name:",
-                  DropdownButtonFormField<FamilySmall>(
-                    initialValue: _selectedFamily,
-                    decoration: const InputDecoration(
-                      labelText: "Mukhiya name",
-                      border: OutlineInputBorder(),
-                    ),
-                    items: widget.families
-                        .map(
-                          (family) => DropdownMenuItem(
-                            value: family,
-                            child: Text(family.mukhiyaName),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) => setState(() {
-                      _selectedFamily = value;
-                    }),
-                    validator: (value) =>
-                        value == null ? "Please select a mukhiya" : null,
-                    onSaved: (val) {
-                      final fam = widget.preselectedFamily ?? _selectedFamily!;
-                      widget.onSaved(
-                        HomeDetail(
-                          familyId: fam.familyId,
-                          mukhiyaName: fam.mukhiyaName,
-                          docs: urls,
-                        ),
-                      );
+                  FamilySearchDropdownField(
+                    villageId: widget.villageId,
+                    onSelected: (value) => {
+                      setState(() {
+                        _selectedFamily = value;
+                      }),
                     },
                   ),
                 )
               else
-                _rowBuilder(
+                _responsiveRowBuilder(
+                  context,
                   "Mukhiya Name:",
                   TextFormField(
                     initialValue: widget.preselectedFamily!.mukhiyaName,
                     readOnly: true,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    // decoration: const InputDecoration(
-                    //   border: OutlineInputBorder(),
-                    // ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: isSmallScreen ? 14 : 16,
+                    ),
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      isDense: isSmallScreen,
+                      contentPadding: isSmallScreen
+                          ? const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 12,
+                            )
+                          : const EdgeInsets.all(16),
+                    ),
                     onSaved: (val) {
                       final fam = widget.preselectedFamily ?? _selectedFamily!;
                       widget.onSaved(
@@ -415,7 +500,11 @@ class _HomeDetailSubformState extends State<_HomeDetailSubform> {
                     },
                   ),
                 ),
-              _rowBuilder(
+
+              SizedBox(height: padding),
+
+              _responsiveRowBuilder(
+                context,
                 "Documents:",
                 DocumentsField(
                   onChanged: (newUrls) {

@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/docs_photos_preview.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:flutter/material.dart';
 
@@ -148,6 +149,8 @@ class CustomListTileForMeetings extends StatelessWidget {
                           ? "In ${meeting.time.difference(DateTime.now()).inDays} days"
                           : meeting.time.difference(DateTime.now()).inHours >= 0
                           ? "In ${meeting.time.difference(DateTime.now()).inHours} hours"
+                          : meeting.time.difference(DateTime.now()).inDays < 0
+                          ? "${-meeting.time.difference(DateTime.now()).inDays} days ago"
                           : "${-meeting.time.difference(DateTime.now()).inHours} hours ago",
                       textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -170,6 +173,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                 ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
               ),
               SizedBox(height: 16 * scaleH),
+              _buildRow("ID:", meeting.meetingId ?? ""),
               _buildRow("Venue:", meeting.venue),
               _buildRow("Attendees:", meeting.attendees.join(", ")),
               SizedBox(height: 16 * scaleH),
@@ -180,7 +184,13 @@ class CustomListTileForMeetings extends StatelessWidget {
                     child: ElevatedButton.icon(
                       iconAlignment: IconAlignment.start,
                       icon: Icon(Icons.link, size: 18 * scaleW),
-                      onPressed: () {},
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) =>
+                              DocumentPreviewBottomSheet(showPhotos: false),
+                        );
+                      },
                       label: Text(
                         "Docs",
                         style: TextStyle(fontSize: 14 * scaleW),
@@ -199,7 +209,13 @@ class CustomListTileForMeetings extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       iconAlignment: IconAlignment.start,
-                      onPressed: () {},
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) =>
+                              DocumentPreviewBottomSheet(showPhotos: true),
+                        );
+                      },
                       label: Text(
                         "Photos",
                         style: TextStyle(fontSize: 14 * scaleW),

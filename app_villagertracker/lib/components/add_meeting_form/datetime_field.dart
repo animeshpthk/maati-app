@@ -33,8 +33,8 @@ class _DateTimeFieldState extends State<DateTimeField> {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: _selectedDateTime ?? now,
-      firstDate: now,
-      lastDate: DateTime(2100),
+      firstDate: widget.initialValue ?? DateTime.fromMillisecondsSinceEpoch(0),
+      lastDate: now,
     );
 
     if (!context.mounted || pickedDate == null) return;
