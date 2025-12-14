@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/components/docs_photos_preview.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:flutter/material.dart';
 
@@ -183,7 +184,13 @@ class CustomListTileForMeetings extends StatelessWidget {
                     child: ElevatedButton.icon(
                       iconAlignment: IconAlignment.start,
                       icon: Icon(Icons.link, size: 18 * scaleW),
-                      onPressed: () {},
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) =>
+                              DocumentPreviewBottomSheet(showPhotos: false),
+                        );
+                      },
                       label: Text(
                         "Docs",
                         style: TextStyle(fontSize: 14 * scaleW),
@@ -202,7 +209,13 @@ class CustomListTileForMeetings extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       iconAlignment: IconAlignment.start,
-                      onPressed: () {},
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) =>
+                              DocumentPreviewBottomSheet(showPhotos: true),
+                        );
+                      },
                       label: Text(
                         "Photos",
                         style: TextStyle(fontSize: 14 * scaleW),

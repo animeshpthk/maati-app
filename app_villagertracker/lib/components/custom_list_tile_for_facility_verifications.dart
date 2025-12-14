@@ -1,4 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/facilities.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -32,6 +34,43 @@ class _CustomListTileForFacilityVerificationsState
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
   bool _expandedComments = false;
+
+  // ---------------------------------------------------
+  // COLOR SCHEME HELPER
+  // ---------------------------------------------------
+  Color _getCardColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If access level is 4 (immutable), use tertiary container
+    if (accessLevel == 4) {
+      return colorScheme.tertiaryContainer.withValues(alpha: 0.7);
+    }
+
+    // If current user can verify/edit this (accessLevel matches status), use primary container
+    if (accessLevel == widget.facv.status + 1) {
+      return colorScheme.primaryContainer;
+    }
+
+    // Default case - use secondary container
+    return colorScheme.secondaryContainer;
+  }
+
+  Color _getCardSurfaceColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // If access level is 4 (immutable), use tertiary fixed dim
+    if (accessLevel == 4) {
+      return colorScheme.tertiaryFixedDim.withValues(alpha: 0.8);
+    }
+
+    // If current user can verify/edit this (accessLevel matches status), use primary fixed dim
+    if (accessLevel == widget.facv.status + 1) {
+      return colorScheme.primaryFixedDim;
+    }
+
+    // Default case - use secondary fixed dim
+    return colorScheme.secondaryFixedDim;
+  }
 
   // ---------------------------------------------------
   // VERIFICATION HANDLERS
@@ -155,6 +194,144 @@ class _CustomListTileForFacilityVerificationsState
   }
 
   // ---------------------------------------------------
+  // EDIT FORM
+  // ---------------------------------------------------
+  Future<void> _editFacilityVerificationForm(
+    FacilityVerification initialValue,
+  ) async {
+    final _formKey = GlobalKey<FormState>();
+    String comments = "";
+    String name = "";
+    List<String> urls = [];
+    List<String> newPicUrls = [];
+
+    User? user = await AuthStorage.instance.getUser();
+    final parentContext = context;
+
+    if (mounted) {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (sContext) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sContext).viewInsets.bottom + 30,
+              left: 30,
+              right: 30,
+              top: 30,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "Update Facility Verification ${widget.facv.name}",
+                  style: Theme.of(sContext).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 40),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        initialValue: widget.facv.name,
+                        decoration: const InputDecoration(
+                          labelText: "Headline",
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) =>
+                            val == null || val.isEmpty ? "Required" : null,
+                        onSaved: (value) => setState(() {
+                          name = value!.trim();
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      NoteField(
+                        initialValue: widget.facv.notes,
+                        maxLength: 500,
+                        required: true,
+                        onSaved: (value) => setState(() {
+                          comments = value ?? widget.facv.notes;
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      PhotosField(
+                        allowGallery: false,
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            newPicUrls = changedUrls;
+                          }),
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      DocumentsField(
+                        initialValue: widget.facv.docs,
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            urls = changedUrls;
+                          }),
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (_formKey.currentState?.validate() ?? false) {
+                            _formKey.currentState!.save();
+                            logger.i("click");
+
+                            final action = FacilityVerificationUpdate(
+                              userId: user!.userId,
+                              docs: (urls + newPicUrls) == widget.facv.docs
+                                  ? null
+                                  : (urls + newPicUrls),
+                              notes: comments == widget.facv.notes
+                                  ? null
+                                  : comments,
+                              name: name == widget.facv.name ? null : name,
+                            );
+
+                            try {
+                              await SingletonApiClient.apiClient
+                                  .updateFacilityVerification(
+                                    update: action,
+                                    verificationId: widget.facv.verificationId,
+                                  );
+
+                              if (sContext.mounted) {
+                                Navigator.pop(sContext, true);
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      "Facility Verification Updated!",
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (err) {
+                              if (sContext.mounted) {
+                                ScaffoldMessenger.of(sContext).showSnackBar(
+                                  SnackBar(content: Text("Error: $err")),
+                                );
+                              }
+                            }
+                          }
+                        },
+                        child: const Text("Submit"),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+  }
+
+  // ---------------------------------------------------
   // OPTIONS BOTTOM SHEET
   // ---------------------------------------------------
   void _showOptionsSheet(int accessLevel, double scaleW) {
@@ -188,7 +365,7 @@ class _CustomListTileForFacilityVerificationsState
                 },
               ),
               const Divider(),
-            ] else ...[
+            ] else if (accessLevel == widget.facv.status + 1) ...[
               ListTile(
                 leading: Icon(
                   Icons.check_circle,
@@ -222,146 +399,19 @@ class _CustomListTileForFacilityVerificationsState
   }
 
   // ---------------------------------------------------
-  // EDIT FORM
-  // ---------------------------------------------------
-  Future<void> _editFacilityVerificationForm(
-    FacilityVerification initialValue,
-  ) async {
-    final _formKey = GlobalKey<FormState>();
-    String comments = initialValue.notes;
-    String name = initialValue.name;
-    List<String> urls = initialValue.docs;
-
-    User? user = await AuthStorage.instance.getUser();
-    final parentContext = context;
-
-    if (mounted) {
-      return showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) {
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom + 30,
-              left: 30,
-              right: 30,
-              top: 30,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  "Update Facility Verification",
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 40),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        initialValue: initialValue.name,
-                        decoration: const InputDecoration(
-                          labelText: "Headline",
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (val) =>
-                            val == null || val.isEmpty ? "Required" : null,
-                        onSaved: (value) => name = value!.trim(),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        initialValue: initialValue.notes,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: "Comments",
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (val) => val == null || val.isEmpty
-                            ? "Enter comments"
-                            : null,
-                        onSaved: (value) => comments = value ?? "",
-                      ),
-                      const SizedBox(height: 12),
-                      DocumentsField(
-                        initialValue: initialValue.docs,
-                        onChanged: (changedUrls) => urls = changedUrls,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
-
-                            logger.i("click");
-
-                            final action = FacilityVerificationUpdate(
-                              userId: user!.userId,
-                              docs: urls == initialValue.docs ? null : urls,
-                              notes: comments == initialValue.notes
-                                  ? null
-                                  : comments,
-                              name: name == initialValue.name ? null : name,
-                            );
-
-                            try {
-                              await SingletonApiClient.apiClient
-                                  .updateFacilityVerification(
-                                    update: action,
-                                    verificationId: initialValue.verificationId,
-                                  );
-
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
-
-                              if (parentContext.mounted) {
-                                ScaffoldMessenger.of(
-                                  parentContext,
-                                ).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      "Facility Verification submitted!",
-                                    ),
-                                  ),
-                                );
-                              }
-                              widget.refresh();
-                            } catch (err) {
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
-                              if (parentContext.mounted) {
-                                ScaffoldMessenger.of(
-                                  parentContext,
-                                ).showSnackBar(
-                                  SnackBar(content: Text("Error: $err")),
-                                );
-                              }
-                            }
-                          }
-                        },
-                        child: const Text("Submit"),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    }
-  }
-
-  // ---------------------------------------------------
   // DATE FORMATTING HELPER
   // ---------------------------------------------------
   String _formatDateTime(DateTime date) {
     return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} ${date.day}/${date.month}/${date.year.toString().substring(2)}';
+  }
+
+  String _formatDateString(String dateString) {
+    try {
+      DateTime date = DateTime.parse(dateString);
+      return _formatDateTime(date);
+    } catch (e) {
+      return dateString;
+    }
   }
 
   // ---------------------------------------------------
@@ -373,18 +423,24 @@ class _CustomListTileForFacilityVerificationsState
     final scaleH = MediaQuery.of(context).size.height / 800;
     final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
 
-    final notes = widget.facv.notes;
+    final comments = widget.facv.notes;
+    final cardColor = _getCardColor(context, accessLevel);
+    final surfaceColor = _getCardSurfaceColor(context, accessLevel);
 
     return Card(
-      elevation: 3,
-      color: Theme.of(context).colorScheme.tertiaryContainer,
+      elevation: 4,
+      color: cardColor,
+      surfaceTintColor: surfaceColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12 * scaleW),
+        side: BorderSide(
+          color: accessLevel == widget.facv.status + 1
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          width: accessLevel == widget.facv.status ? 2 : 1,
+        ),
       ),
-      margin: EdgeInsets.symmetric(
-        horizontal: 20 * scaleW,
-        vertical: 10 * scaleH,
-      ),
+      margin: EdgeInsets.symmetric(vertical: 10 * scaleH),
       child: InkWell(
         onTap: null,
         onLongPress: () => _showOptionsSheet(accessLevel, scaleW),
@@ -409,17 +465,29 @@ class _CustomListTileForFacilityVerificationsState
                     widget.facv.insertedBy,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 14 * scaleW,
-                      color: Colors.black.withAlpha(150),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(150),
                     ),
                   ),
-                  Text(
-                    RankExtension.fromStatus(
-                      widget.facv.status,
-                    ).outputName.toUpperCase(),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 14 * scaleW,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black.withAlpha(150),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8 * scaleW,
+                      vertical: 4 * scaleH,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(context, accessLevel),
+                      borderRadius: BorderRadius.circular(8 * scaleW),
+                    ),
+                    child: Text(
+                      RankExtension.fromStatus(
+                        widget.facv.status,
+                      ).outputName.toUpperCase(),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: 12 * scaleW,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
                     ),
                   ),
                 ],
@@ -437,6 +505,9 @@ class _CustomListTileForFacilityVerificationsState
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontSize: 18 * scaleW,
                     fontWeight: FontWeight.bold,
+                    color: accessLevel == widget.facv.status + 1
+                        ? Theme.of(context).colorScheme.onPrimaryContainer
+                        : null,
                   ),
                 ),
               ),
@@ -444,13 +515,16 @@ class _CustomListTileForFacilityVerificationsState
               SizedBox(height: 16 * scaleH),
 
               // -----------------------------------------------------------
-              // EXPANDABLE NOTES (2-line limit with show more)
+              // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
-                "Notes:",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
+                "Comments:",
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 14 * scaleW,
+                  color: accessLevel == widget.facv.status + 1
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : null,
+                ),
               ),
 
               SizedBox(height: 4 * scaleH),
@@ -458,10 +532,13 @@ class _CustomListTileForFacilityVerificationsState
               LayoutBuilder(
                 builder: (context, constraints) {
                   final textSpan = TextSpan(
-                    text: notes,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
+                    text: comments,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: 14 * scaleW,
+                      color: accessLevel == widget.facv.status + 1
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                          : null,
+                    ),
                   );
 
                   final textPainter = TextPainter(
@@ -483,13 +560,20 @@ class _CustomListTileForFacilityVerificationsState
                               )
                             : null,
                         child: Text(
-                          notes,
+                          comments,
                           maxLines: _expandedComments ? null : 2,
                           overflow: _expandedComments
                               ? null
                               : TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(fontSize: 14 * scaleW),
+                              ?.copyWith(
+                                fontSize: 14 * scaleW,
+                                color: accessLevel == widget.facv.status + 1
+                                    ? Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer
+                                    : null,
+                              ),
                         ),
                       ),
                       if (exceedsTwoLines)
@@ -501,7 +585,12 @@ class _CustomListTileForFacilityVerificationsState
                             _expandedComments ? "Show less" : "Show more",
                             style: TextStyle(
                               fontSize: 12 * scaleW,
-                              color: Colors.blue,
+                              color: accessLevel == widget.facv.status + 1
+                                  ? Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer
+                                        .withValues(alpha: 0.8)
+                                  : Colors.blue,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -530,12 +619,16 @@ class _CustomListTileForFacilityVerificationsState
                           // Add document viewing logic here
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.tertiaryFixedDim,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onTertiaryFixed,
+                          backgroundColor: accessLevel == widget.facv.status + 1
+                              ? Theme.of(context).colorScheme.primary
+                              : accessLevel == 4
+                              ? Theme.of(context).colorScheme.tertiary
+                              : Theme.of(context).colorScheme.secondary,
+                          foregroundColor: accessLevel == widget.facv.status + 1
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : accessLevel == 4
+                              ? Theme.of(context).colorScheme.onTertiary
+                              : Theme.of(context).colorScheme.onSecondary,
                         ),
                       ),
                     ),
@@ -552,7 +645,10 @@ class _CustomListTileForFacilityVerificationsState
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
-                      color: Colors.black.withAlpha(50),
+                      color: accessLevel == widget.facv.status + 1
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                                .withValues(alpha: 0.3)
+                          : Colors.black.withAlpha(50),
                       width: 1,
                     ),
                   ),
@@ -564,11 +660,16 @@ class _CustomListTileForFacilityVerificationsState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateTime(widget.facv.insertedAt)}',
+                          'Created: ${_formatDateString(widget.facv.insertedAt.toString())}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
-                                color: Colors.black.withAlpha(150),
+                                color: accessLevel == widget.facv.status + 1
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(200)
+                                    : Colors.black.withAlpha(150),
                               ),
                         ),
                         Text(
@@ -576,7 +677,12 @@ class _CustomListTileForFacilityVerificationsState
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 11 * scaleW,
-                                color: Colors.black.withAlpha(120),
+                                color: accessLevel == widget.facv.status + 1
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                          .withAlpha(180)
+                                    : Colors.black.withAlpha(120),
                               ),
                         ),
                       ],
@@ -590,7 +696,12 @@ class _CustomListTileForFacilityVerificationsState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,
-                                  color: Colors.black.withAlpha(150),
+                                  color: accessLevel == widget.facv.status + 1
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(200)
+                                      : Colors.black.withAlpha(150),
                                 ),
                           ),
                           Text(
@@ -598,7 +709,12 @@ class _CustomListTileForFacilityVerificationsState
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 11 * scaleW,
-                                  color: Colors.black.withAlpha(120),
+                                  color: accessLevel == widget.facv.status + 1
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                            .withAlpha(180)
+                                      : Colors.black.withAlpha(120),
                                 ),
                           ),
                         ],
@@ -611,5 +727,19 @@ class _CustomListTileForFacilityVerificationsState
         ),
       ),
     );
+  }
+
+  Color _getStatusColor(BuildContext context, int accessLevel) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (accessLevel == 4) {
+      return colorScheme.tertiary;
+    }
+
+    if (accessLevel == widget.facv.status + 1) {
+      return colorScheme.primary;
+    }
+
+    return colorScheme.secondary;
   }
 }

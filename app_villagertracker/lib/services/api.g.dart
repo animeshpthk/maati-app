@@ -1230,8 +1230,6 @@ class _ApiClient implements ApiClient {
 
   @override
   Future<ApiResponse<dynamic>> verifyPlotVerification(
-    String plotId,
-    String verificationId,
     PlotVerificationVerification approveordeny,
   ) async {
     final _extra = <String, dynamic>{};
@@ -1243,7 +1241,7 @@ class _ApiClient implements ApiClient {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/field_verification/verify/${plotId}/${verificationId}',
+            '/field_verification/verify',
             queryParameters: queryParameters,
             data: _data,
           )

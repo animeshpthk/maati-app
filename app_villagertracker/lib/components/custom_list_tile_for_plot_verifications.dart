@@ -37,6 +37,7 @@ class _CustomListTileForPlotVerificationsState
   final _controller = TextEditingController();
 
   bool _expandedComments = false;
+  AppLogger logger = AppLogger();
 
   @override
   void dispose() {
@@ -89,14 +90,16 @@ class _CustomListTileForPlotVerificationsState
     final comments = _controller.text;
 
     try {
+      PlotVerificationVerification payload = PlotVerificationVerification(
+        plotId: widget.plotId,
+        verificationId: widget.plotv.verificationId,
+        userId: widget.userId,
+        comments: comments,
+        status: approves ? 1 : -1,
+      );
+      logger.i(payload.toJson());
       final output = await SingletonApiClient.apiClient.verifyPlotVerification(
-        widget.plotId,
-        widget.plotv.verificationId,
-        PlotVerificationVerification(
-          userId: widget.userId,
-          comments: comments,
-          status: approves ? 1 : -1,
-        ),
+        payload,
       );
 
       if (!mounted) return;
@@ -110,6 +113,7 @@ class _CustomListTileForPlotVerificationsState
     } catch (err) {
       if (!mounted) return;
 
+      logger.e(err, error: err);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text("Error: $err")));
@@ -377,7 +381,7 @@ class _CustomListTileForPlotVerificationsState
                 },
               ),
               const Divider(),
-            ] else if (accessLevel == widget.plotv.status) ...[
+            ] else if (accessLevel == widget.plotv.status + 1) ...[
               ListTile(
                 leading: Icon(
                   Icons.check_circle,

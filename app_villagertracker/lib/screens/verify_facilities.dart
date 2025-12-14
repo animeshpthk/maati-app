@@ -1,4 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_facility_verifications.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
@@ -231,9 +233,10 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
 
   Future<void> _openFacilityVerificationForm() async {
     final _formKey = GlobalKey<FormState>();
-    final TextEditingController _commentsController = TextEditingController();
     String name = "";
+    String comments = "";
     List<String> urls = [];
+    List<String> urlsPhotos = [];
 
     User? user = await AuthStorage.instance.getUser();
 
@@ -265,7 +268,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                     children: [
                       TextFormField(
                         decoration: const InputDecoration(
-                          labelText: "Name",
+                          labelText: "Headline",
                           border: OutlineInputBorder(),
                         ),
                         validator: (val) =>
@@ -275,16 +278,21 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                         }),
                       ),
                       const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _commentsController,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: "Comments",
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (val) => val == null || val.isEmpty
-                            ? "Enter comments"
-                            : null,
+                      NoteField(
+                        required: true,
+                        maxLength: 500,
+                        onSaved: (val) => setState(() {
+                          comments = val!.trim();
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      PhotosField(
+                        allowGallery: false,
+                        onChanged: (changedUrls) => {
+                          setState(() {
+                            urlsPhotos = changedUrls;
+                          }),
+                        },
                       ),
                       const SizedBox(height: 12),
                       DocumentsField(
@@ -301,10 +309,10 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                             _formKey.currentState!.save();
                             final action = FacilityVerificationPayload(
                               userId: user!.userId,
-                              docs: urls,
+                              docs: urls + urlsPhotos,
                               facilityId: widget.facilityId,
                               villageId: widget.villageId,
-                              notes: _commentsController.text,
+                              notes: comments,
                               name: name,
                             );
 

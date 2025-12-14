@@ -1,4 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_material_verifications.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
@@ -240,11 +242,12 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
 
   Future<void> _openMaterialVerificationForm() async {
     final formKey = GlobalKey<FormState>();
-    final commentsController = TextEditingController();
+    String comments = "";
     String name = "";
     String qty = "";
     String unit = "";
     List<String> urls = [];
+    List<String> urlsPics = [];
 
     final user = await AuthStorage.instance.getUser();
 
@@ -286,15 +289,10 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                   const SizedBox(height: 12),
 
                   // Comments
-                  TextFormField(
-                    controller: commentsController,
-                    maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: "Comments",
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (val) =>
-                        val == null || val.isEmpty ? "Enter comments" : null,
+                  NoteField(
+                    maxLength: 500,
+                    onSaved: (val) => comments = val!.trim(),
+                    required: true,
                   ),
                   const SizedBox(height: 12),
 
@@ -319,6 +317,15 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                     validator: (val) =>
                         val == null || val.isEmpty ? "Required" : null,
                     onSaved: (value) => unit = value!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Documents
+                  PhotosField(
+                    allowGallery: false,
+                    onChanged: (changedUrls) {
+                      urlsPics = changedUrls;
+                    },
                   ),
                   const SizedBox(height: 12),
 
@@ -348,12 +355,12 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                         name: name,
                         type: widget.type,
                         userId: user!.userId,
-                        docs: urls,
+                        docs: urls + urlsPics,
                         materialId: widget.materialId,
                         qty: qty,
                         unit: unit,
                         villageId: widget.villageId,
-                        notes: commentsController.text,
+                        notes: comments,
                       );
                       logger.i(payload.toJson());
 

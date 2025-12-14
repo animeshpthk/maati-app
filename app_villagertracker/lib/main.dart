@@ -7,7 +7,7 @@ import 'package:device_preview/device_preview.dart';
 void main() {
   runApp(
     DevicePreview(
-      enabled: !kReleaseMode,
+      enabled: false, //!kReleaseMode,
       builder: (context) => ChangeNotifierProvider(
         create: (_) => AccessLevelProvider(),
         child: const MyApp(),

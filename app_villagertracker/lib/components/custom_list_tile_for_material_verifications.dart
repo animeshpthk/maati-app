@@ -1,4 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/materials.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -226,6 +228,7 @@ class _CustomListTileForMaterialVerificationsState
     String unit = initialValue.unit;
     String qty = initialValue.qty;
     List<String> urls = initialValue.docs;
+    List<String> urlPics = [];
 
     User? user = await AuthStorage.instance.getUser();
     final parentContext = context;
@@ -242,136 +245,136 @@ class _CustomListTileForMaterialVerificationsState
               right: 30,
               top: 30,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  "Update Material Verification",
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 40),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        initialValue: initialValue.name,
-                        decoration: const InputDecoration(
-                          labelText: "Headline",
-                          border: OutlineInputBorder(),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    "Update Material Verification",
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 40),
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          initialValue: initialValue.name,
+                          decoration: const InputDecoration(
+                            labelText: "Headline",
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (val) =>
+                              val == null || val.isEmpty ? "Required" : null,
+                          onSaved: (value) => name = value!.trim(),
                         ),
-                        validator: (val) =>
-                            val == null || val.isEmpty ? "Required" : null,
-                        onSaved: (value) => name = value!.trim(),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        initialValue: initialValue.qty,
-                        decoration: const InputDecoration(
-                          labelText: "Quantity",
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          initialValue: initialValue.qty,
+                          decoration: const InputDecoration(
+                            labelText: "Quantity",
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (val) =>
+                              val == null || val.isEmpty ? "Required" : null,
+                          onSaved: (value) => qty = value!.trim(),
                         ),
-                        validator: (val) =>
-                            val == null || val.isEmpty ? "Required" : null,
-                        onSaved: (value) => qty = value!.trim(),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        initialValue: initialValue.unit,
-                        decoration: const InputDecoration(
-                          labelText: "Unit",
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          initialValue: initialValue.unit,
+                          decoration: const InputDecoration(
+                            labelText: "Unit",
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (val) =>
+                              val == null || val.isEmpty ? "Required" : null,
+                          onSaved: (value) => unit = value!.trim(),
                         ),
-                        validator: (val) =>
-                            val == null || val.isEmpty ? "Required" : null,
-                        onSaved: (value) => unit = value!.trim(),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        initialValue: initialValue.notes,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: "Comments",
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 12),
+                        NoteField(
+                          initialValue: initialValue.notes,
+                          required: true,
+                          maxLength: 500,
+                          onSaved: (val) => comments = val!.trim(),
                         ),
-                        validator: (val) => val == null || val.isEmpty
-                            ? "Enter comments"
-                            : null,
-                        onSaved: (value) => comments = value ?? "",
-                      ),
-                      const SizedBox(height: 12),
-                      DocumentsField(
-                        initialValue: initialValue.docs,
-                        onChanged: (changedUrls) => urls = changedUrls,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                        const SizedBox(height: 12),
+                        PhotosField(
+                          onChanged: (changedUrls) => urlPics = changedUrls,
+                        ),
+                        const SizedBox(height: 12),
+                        DocumentsField(
+                          initialValue: initialValue.docs,
+                          onChanged: (changedUrls) => urls = changedUrls,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () async {
+                            if (_formKey.currentState?.validate() ?? false) {
+                              _formKey.currentState!.save();
 
-                            logger.i("click");
+                              logger.i("click");
 
-                            final action = MaterialVerificationUpdate(
-                              name: name,
-                              qty: qty,
-                              unit: unit,
-                              villageId: widget.matv.villageId,
-                              materialId: widget.matv.materialId,
-                              type: widget.matv.type,
-                              userId: user!.userId,
-                              docs: urls,
-                              notes: comments,
-                            );
-                            logger.i(action.toJson());
+                              final action = MaterialVerificationUpdate(
+                                name: name,
+                                qty: qty,
+                                unit: unit,
+                                villageId: widget.matv.villageId,
+                                materialId: widget.matv.materialId,
+                                type: widget.matv.type,
+                                userId: user!.userId,
+                                docs: urls + urlPics,
+                                notes: comments,
+                              );
+                              logger.i(action.toJson());
 
-                            try {
-                              await SingletonApiClient.apiClient
-                                  .updateMaterialVerification(
-                                    update: action,
-                                    verificationId: initialValue.updateId,
-                                  );
+                              try {
+                                await SingletonApiClient.apiClient
+                                    .updateMaterialVerification(
+                                      update: action,
+                                      verificationId: initialValue.updateId,
+                                    );
 
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                }
 
-                              if (parentContext.mounted) {
-                                ScaffoldMessenger.of(
-                                  parentContext,
-                                ).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      "Material Verification submitted!",
+                                if (parentContext.mounted) {
+                                  ScaffoldMessenger.of(
+                                    parentContext,
+                                  ).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        "Material Verification submitted!",
+                                      ),
                                     ),
-                                  ),
-                                );
-                              }
-                              widget.refresh();
-                            } catch (err) {
-                              logger.e(error: err, err);
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
-                              if (parentContext.mounted) {
-                                ScaffoldMessenger.of(
-                                  parentContext,
-                                ).showSnackBar(
-                                  SnackBar(content: Text("Error: $err")),
-                                );
+                                  );
+                                }
+                                widget.refresh();
+                              } catch (err) {
+                                logger.e(error: err, err);
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                }
+                                if (parentContext.mounted) {
+                                  ScaffoldMessenger.of(
+                                    parentContext,
+                                  ).showSnackBar(
+                                    SnackBar(content: Text("Error: $err")),
+                                  );
+                                }
                               }
                             }
-                          }
-                        },
-                        child: const Text("Submit"),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
+                          },
+                          child: const Text("Submit"),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -405,7 +408,7 @@ class _CustomListTileForMaterialVerificationsState
         borderRadius: BorderRadius.circular(12 * scaleW),
       ),
       margin: EdgeInsets.symmetric(
-        horizontal: 20 * scaleW,
+        // horizontal: 20 * scaleW,
         vertical: 10 * scaleH,
       ),
       child: InkWell(

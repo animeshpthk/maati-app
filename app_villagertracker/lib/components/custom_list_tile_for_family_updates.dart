@@ -7,7 +7,6 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class CustomListTileForFamilyUpdates extends StatefulWidget {
@@ -247,8 +246,6 @@ class _CustomListTileForFamilyUpdatesState
                             top: 30,
                           ),
                           child: ListView(
-                            // crossAxisAlignment: CrossAxisAlignment.stretch,
-                            // mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 "Update ${widget.update.name}",
@@ -352,7 +349,7 @@ class _CustomListTileForFamilyUpdatesState
         side: BorderSide(
           color: canInteract
               ? Theme.of(context).colorScheme.primary
-              : Colors.grey.withValues(alpha: 0.3),
+              : Colors.transparent,
           width: canInteract ? 2 : 1,
         ),
       ),
@@ -423,7 +420,7 @@ class _CustomListTileForFamilyUpdatesState
                     fontWeight: FontWeight.bold,
                     color: canInteract
                         ? Theme.of(context).colorScheme.onPrimaryContainer
-                        : Theme.of(context).colorScheme.onSurface,
+                        : null,
                   ),
                 ),
               ),
@@ -453,7 +450,7 @@ class _CustomListTileForFamilyUpdatesState
                   fontSize: 14 * scaleW,
                   color: canInteract
                       ? Theme.of(context).colorScheme.onPrimaryContainer
-                      : Theme.of(context).colorScheme.onSurface,
+                      : null,
                 ),
               ),
 
@@ -467,7 +464,7 @@ class _CustomListTileForFamilyUpdatesState
                       fontSize: 14 * scaleW,
                       color: canInteract
                           ? Theme.of(context).colorScheme.onPrimaryContainer
-                          : Theme.of(context).colorScheme.onSurface,
+                          : null,
                     ),
                   );
 
@@ -502,7 +499,7 @@ class _CustomListTileForFamilyUpdatesState
                                     ? Theme.of(
                                         context,
                                       ).colorScheme.onPrimaryContainer
-                                    : Theme.of(context).colorScheme.onSurface,
+                                    : null,
                               ),
                         ),
                       ),
@@ -549,13 +546,16 @@ class _CustomListTileForFamilyUpdatesState
                           // Add document viewing logic here
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _getStatusColor(
-                            context,
-                            accessLevel,
-                          ),
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.surface,
+                          backgroundColor: canInteract
+                              ? Theme.of(context).colorScheme.primary
+                              : widget.update.status == 4
+                              ? Theme.of(context).colorScheme.tertiary
+                              : Theme.of(context).colorScheme.secondary,
+                          foregroundColor: canInteract
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : widget.update.status == 4
+                              ? Theme.of(context).colorScheme.onTertiary
+                              : Theme.of(context).colorScheme.onSecondary,
                         ),
                       ),
                     ),
@@ -576,7 +576,7 @@ class _CustomListTileForFamilyUpdatesState
                       color: canInteract
                           ? Theme.of(context).colorScheme.onPrimaryContainer
                                 .withValues(alpha: 0.3)
-                          : Colors.grey.withValues(alpha: 0.3),
+                          : Colors.black.withAlpha(50),
                       width: 1,
                     ),
                   ),
@@ -588,7 +588,7 @@ class _CustomListTileForFamilyUpdatesState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateTime(widget.update.insertedAt)}',
+                          'Created: ${_formatDateString(widget.update.insertedAt.toString())}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
@@ -597,7 +597,7 @@ class _CustomListTileForFamilyUpdatesState
                                           .colorScheme
                                           .onPrimaryContainer
                                           .withAlpha(200)
-                                    : Colors.grey[700],
+                                    : Colors.black.withAlpha(150),
                               ),
                         ),
                         Text(
@@ -610,7 +610,7 @@ class _CustomListTileForFamilyUpdatesState
                                           .colorScheme
                                           .onPrimaryContainer
                                           .withAlpha(180)
-                                    : Colors.grey[600],
+                                    : Colors.black.withAlpha(120),
                               ),
                         ),
                       ],
@@ -629,7 +629,7 @@ class _CustomListTileForFamilyUpdatesState
                                             .colorScheme
                                             .onPrimaryContainer
                                             .withAlpha(200)
-                                      : Colors.grey[700],
+                                      : Colors.black.withAlpha(150),
                                 ),
                           ),
                           Text(
@@ -642,7 +642,7 @@ class _CustomListTileForFamilyUpdatesState
                                             .colorScheme
                                             .onPrimaryContainer
                                             .withAlpha(180)
-                                      : Colors.grey[600],
+                                      : Colors.black.withAlpha(120),
                                 ),
                           ),
                         ],
@@ -692,7 +692,7 @@ class _CustomListTileForFamilyUpdatesState
                 fontSize: 14 * scale.clamp(0.85, 1.2),
                 color: canInteract
                     ? Theme.of(context).colorScheme.onPrimaryContainer
-                    : Theme.of(context).colorScheme.onSurface,
+                    : null,
               ),
             ),
           ),
