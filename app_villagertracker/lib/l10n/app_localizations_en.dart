@@ -63,6 +63,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get logoutCnf => 'Are you sure you want to logout?';
+
+  @override
   String get changeTheme => 'Change Theme';
 
   @override

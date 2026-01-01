@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/docs_photos_preview.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:flutter/material.dart';
 
@@ -19,6 +20,7 @@ class CustomListTileForMeetings extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
+    final loc = AppLocalizations.of(context);
 
     Widget buildRow(String label, String value) {
       return Padding(
@@ -70,7 +72,10 @@ class CustomListTileForMeetings extends StatelessWidget {
                     size: iconSize,
                     color: Colors.orangeAccent,
                   ),
-                  title: Text("Edit Meeting", style: textStyle),
+                  title: Text(
+                    "${loc?.edit ?? "Edit"} ${loc?.meetings ?? "Meeting"}",
+                    style: textStyle,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onEdit();
@@ -82,7 +87,10 @@ class CustomListTileForMeetings extends StatelessWidget {
                     size: iconSize,
                     color: Colors.redAccent,
                   ),
-                  title: Text("Delete Meeting", style: textStyle),
+                  title: Text(
+                    "${loc?.delete ?? "Delete"} ${loc?.meetings ?? "Meeting"}",
+                    style: textStyle,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onDelete();
@@ -91,7 +99,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.close, size: iconSize),
-                  title: Text("Cancel", style: textStyle),
+                  title: Text(loc?.cancel ?? "Cancel", style: textStyle),
                   onTap: () => Navigator.pop(context),
                 ),
               ],
@@ -174,8 +182,11 @@ class CustomListTileForMeetings extends StatelessWidget {
               ),
               SizedBox(height: 16 * scaleH),
               buildRow("ID:", meeting.meetingId ?? ""),
-              buildRow("Venue:", meeting.venue),
-              buildRow("Attendees:", meeting.attendees.join(", ")),
+              buildRow("${loc?.venue ?? "Venue"}:", meeting.venue),
+              buildRow(
+                "${loc?.attendees ?? "Attendees"}:",
+                meeting.attendees.join(", "),
+              ),
               SizedBox(height: 16 * scaleH),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

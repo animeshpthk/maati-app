@@ -18,6 +18,7 @@
   "sessionExpiresIn": "सत्र खत्म होगा",
   "reAuthenticateEmployee": "कर्मचारी को दोबारा चेक करें",
   "logout": "लॉगआउट",
+  "logoutCnf": "क्या आप लॉग आउट करना चाहते हैं?",
   "changeTheme": "थीम बदलें",
   "switchToHindi": "Switch to English",
   "heldBy": "किसने किया",

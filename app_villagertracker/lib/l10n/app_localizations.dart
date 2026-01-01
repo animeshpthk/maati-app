@@ -203,6 +203,12 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
+  /// No description provided for @logoutCnf.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to logout?'**
+  String get logoutCnf;
+
   /// No description provided for @changeTheme.
   ///
   /// In en, this message translates to:

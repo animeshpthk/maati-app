@@ -18,6 +18,7 @@
   "sessionExpiresIn": "Session expires in",
   "reAuthenticateEmployee": "Re-Authenticate Employee",
   "logout": "Logout",
+  "logoutCnf": "Are you sure you want to logout?",
   "changeTheme": "Change Theme",
   "switchToHindi": "हिंदी में बदलें",
   "heldBy": "held by",

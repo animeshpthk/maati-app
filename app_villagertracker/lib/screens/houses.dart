@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/chipmenu.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_houses.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -93,9 +94,9 @@ class _HouseScreenState extends State<HouseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // AppLocalizations? loc = AppLocalizations.of(context);
+    final localizations = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text("Houses")),
+      appBar: AppBar(title: Text(localizations?.houses ?? "Houses")),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
         child: Column(
@@ -111,7 +112,7 @@ class _HouseScreenState extends State<HouseScreen> {
                   Expanded(
                     flex: 2,
                     child: SearchBar(
-                      hintText: "Search Houses",
+                      hintText: localizations?.searchHouses ?? "Search Houses",
                       leading: const Icon(Icons.search),
                       padding: const WidgetStatePropertyAll<EdgeInsets>(
                         EdgeInsets.symmetric(horizontal: 16.0),
@@ -131,14 +132,16 @@ class _HouseScreenState extends State<HouseScreen> {
                     child: ChipMenu(
                       initialSelectionIndex: 0,
                       onSelected: (value) {
-                        final int? noH = value == "No. of Homes"
+                        final int? noH =
+                            value ==
+                                (localizations?.noOfHouses ?? "No. of Homes")
                             ? null
                             : int.parse(value);
                         _noOfHomes = noH;
                         _pagingController.refresh();
                       },
                       menuItemList: [
-                        ('No. of Homes', null),
+                        (localizations?.noOfHouses ?? 'No. of Homes', null),
                         ('1', null),
                         ('2', null),
                         ('3', null),
@@ -160,7 +163,7 @@ class _HouseScreenState extends State<HouseScreen> {
                   _pagingController.refresh();
                 },
                 icon: const Icon(Icons.add),
-                label: const Text("Add House"),
+                label: Text("Add ${localizations?.houses ?? 'House'}"),
               ),
             ),
 

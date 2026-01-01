@@ -116,7 +116,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                 Expanded(
                   flex: 2,
                   child: SearchBar(
-                    hintText: "Search Meetings",
+                    hintText: loc?.searchMeetings ?? "Search Meetings",
                     leading: Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -159,7 +159,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                 _pagingController.refresh();
               },
               icon: Icon(Icons.add),
-              label: Text("Add Meeting"),
+              label: Text("Add ${loc?.meetings ?? 'Meeting'}"),
             ),
           ),
 

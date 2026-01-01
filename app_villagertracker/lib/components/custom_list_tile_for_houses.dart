@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/house.dart';
@@ -22,7 +23,7 @@ class CustomListTileForHouses extends StatelessWidget {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
     final int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
-
+    final loc = AppLocalizations.of(context);
     void showOptionsSheet() {
       showModalBottomSheet(
         context: context,
@@ -110,7 +111,7 @@ class CustomListTileForHouses extends StatelessWidget {
 
                     // Village name and home count
                     Text(
-                      '${house.numberOfHome} Homes',
+                      '${house.numberOfHome} ${loc?.homes ?? "Homes"}',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(
                           context,

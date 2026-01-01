@@ -63,6 +63,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get logout => 'लॉगआउट';
 
   @override
+  String get logoutCnf => 'क्या आप लॉग आउट करना चाहते हैं?';
+
+  @override
   String get changeTheme => 'थीम बदलें';
 
   @override
