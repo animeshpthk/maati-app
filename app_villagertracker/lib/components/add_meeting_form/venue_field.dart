@@ -7,6 +7,7 @@ class VenueField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      maxLength: 50,
       decoration: InputDecoration(
         hintText: "Enter Venue",
         border: OutlineInputBorder(),

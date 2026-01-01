@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/update_family_update_form.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/models/family_update.dart';
@@ -340,6 +341,8 @@ class _CustomListTileForFamilyUpdatesState
     final surfaceColor = _getCardSurfaceColor(context, accessLevel);
     final canInteract = accessLevel - 1 == widget.update.status;
 
+    final loc = AppLocalizations.of(context);
+
     return Card(
       elevation: 4,
       color: cardColor,
@@ -509,7 +512,9 @@ class _CustomListTileForFamilyUpdatesState
                             () => _expandedComments = !_expandedComments,
                           ),
                           child: Text(
-                            _expandedComments ? "Show less" : "Show more",
+                            _expandedComments
+                                ? "Show less"
+                                : (loc?.showMore ?? "Show more"),
                             style: TextStyle(
                               fontSize: 12 * scaleW,
                               color: canInteract

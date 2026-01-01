@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -442,6 +443,7 @@ class _CustomListTileForPlotVerificationsState
     final comments = widget.plotv.notes;
     final cardColor = _getCardColor(context, accessLevel);
     final surfaceColor = _getCardSurfaceColor(context, accessLevel);
+    final loc = AppLocalizations.of(context);
 
     return Card(
       elevation: 4,
@@ -546,7 +548,7 @@ class _CustomListTileForPlotVerificationsState
               // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
-                "Comments:",
+                "${loc?.comments ?? "Comments"}:",
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontSize: 14 * scaleW,
                   color: accessLevel == widget.plotv.status
@@ -689,7 +691,7 @@ class _CustomListTileForPlotVerificationsState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateString(widget.plotv.insertedAt)}',
+                          '${loc?.created ?? "Created"}: ${_formatDateString(widget.plotv.insertedAt)}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
@@ -721,7 +723,7 @@ class _CustomListTileForPlotVerificationsState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Verified: ${_formatDateTime(widget.plotv.verifiedAt)}',
+                            '${loc?.verified ?? "Verified"}: ${_formatDateTime(widget.plotv.verifiedAt)}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,

@@ -115,6 +115,7 @@ class _EditMeetingFormState extends State<EditMeetingForm> {
           SizedBox(height: 20),
           // Venue
           TextFormField(
+            maxLength: 50,
             initialValue: venue,
             decoration: const InputDecoration(labelText: "Venue"),
             validator: (v) => v == null || v.isEmpty ? 'Required' : null,

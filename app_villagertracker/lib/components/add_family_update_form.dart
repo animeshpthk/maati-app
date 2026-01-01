@@ -105,6 +105,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
           spacing: 10,
           children: [
             TextFormField(
+              maxLength: 50,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 hintText: "Enter Headline",

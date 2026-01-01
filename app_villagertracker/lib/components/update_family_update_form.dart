@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:app_villagertracker/components/add_family_update_form/note_field.dart';
+import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/models/family.dart';
@@ -111,6 +111,7 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
               spacing: 10,
               children: [
                 TextFormField(
+                  maxLength: 50,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     hintText: "Enter Headline",
@@ -146,6 +147,7 @@ class _UpdateFamilyUpdateFormState extends State<UpdateFamilyUpdateForm> {
                 ),
                 Divider(),
                 NoteField(
+                  maxLength: 500,
                   initialValue: widget.update.notes,
                   onSaved: (savedNote) => setState(() {
                     _notes = savedNote;
