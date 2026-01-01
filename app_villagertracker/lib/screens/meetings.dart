@@ -136,7 +136,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                       borderRadius: BorderRadius.circular(50),
                     ),
                     showCheckmark: false,
-                    label: Text("Held by you"),
+                    label: Text(loc?.heldByYou ?? "Held by you"),
                     selected: _filterEnabled,
                     onSelected: (bool selected) {
                       setState(() {
@@ -159,7 +159,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                 _pagingController.refresh();
               },
               icon: Icon(Icons.add),
-              label: Text("Add ${loc?.meetings ?? 'Meeting'}"),
+              label: Text("${loc?.add ?? "Add"} ${loc?.meetings ?? 'Meeting'}"),
             ),
           ),
 

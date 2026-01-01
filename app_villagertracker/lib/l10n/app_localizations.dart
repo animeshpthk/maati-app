@@ -95,6 +95,30 @@ abstract class AppLocalizations {
     Locale('hi')
   ];
 
+  /// No description provided for @heldByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Held by you'**
+  String get heldByYou;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'days ago'**
+  String get daysAgo;
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'hours ago'**
+  String get hoursAgo;
+
   /// No description provided for @home.
   ///
   /// In en, this message translates to:

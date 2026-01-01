@@ -158,8 +158,8 @@ class CustomListTileForMeetings extends StatelessWidget {
                           : meeting.time.difference(DateTime.now()).inHours >= 0
                           ? "In ${meeting.time.difference(DateTime.now()).inHours} hours"
                           : meeting.time.difference(DateTime.now()).inDays < 0
-                          ? "${-meeting.time.difference(DateTime.now()).inDays} days ago"
-                          : "${-meeting.time.difference(DateTime.now()).inHours} hours ago",
+                          ? "${-meeting.time.difference(DateTime.now()).inDays} ${loc?.daysAgo ?? "days ago"}"
+                          : "${-meeting.time.difference(DateTime.now()).inHours} ${loc?.hoursAgo ?? "hours ago"}",
                       textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -198,12 +198,14 @@ class CustomListTileForMeetings extends StatelessWidget {
                       onPressed: () {
                         showModalBottomSheet(
                           context: context,
-                          builder: (context) =>
-                              DocumentPreviewBottomSheet(showPhotos: false),
+                          builder: (context) => DocumentPreviewBottomSheet(
+                            showPhotos: false,
+                            urls: meeting.docs ?? [],
+                          ),
                         );
                       },
                       label: Text(
-                        "Docs",
+                        loc?.documents ?? "Documents",
                         style: TextStyle(fontSize: 14 * scaleW),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -223,12 +225,14 @@ class CustomListTileForMeetings extends StatelessWidget {
                       onPressed: () {
                         showModalBottomSheet(
                           context: context,
-                          builder: (context) =>
-                              DocumentPreviewBottomSheet(showPhotos: true),
+                          builder: (context) => DocumentPreviewBottomSheet(
+                            showPhotos: true,
+                            urls: meeting.photos ?? [],
+                          ),
                         );
                       },
                       label: Text(
-                        "Photos",
+                        loc?.photos ?? "Photos",
                         style: TextStyle(fontSize: 14 * scaleW),
                       ),
                       icon: Icon(

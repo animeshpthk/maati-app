@@ -163,7 +163,9 @@ class _HouseScreenState extends State<HouseScreen> {
                   _pagingController.refresh();
                 },
                 icon: const Icon(Icons.add),
-                label: Text("Add ${localizations?.houses ?? 'House'}"),
+                label: Text(
+                  "${localizations?.add ?? 'Add'} ${localizations?.houses ?? 'House'}",
+                ),
               ),
             ),
 

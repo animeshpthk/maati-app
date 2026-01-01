@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "heldByYou": "Held by you",
+  "add": "Add",
+  "daysAgo": "days ago",
+  "hoursAgo": "hours ago",
   "home": "Home",
   "meetings": "Meetings",
   "houses": "Houses",

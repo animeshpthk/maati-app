@@ -9,6 +9,18 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get heldByYou => 'आपके द्वारा';
+
+  @override
+  String get add => 'जोड़ें';
+
+  @override
+  String get daysAgo => 'दिन पहले';
+
+  @override
+  String get hoursAgo => '15 घंटे पहले';
+
+  @override
   String get home => 'होम';
 
   @override

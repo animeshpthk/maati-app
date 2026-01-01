@@ -1,5 +1,9 @@
 {
   "@@locale": "hi",
+  "heldByYou": "आपके द्वारा",
+  "add": "जोड़ें",
+  "daysAgo": "दिन पहले",
+  "hoursAgo": "15 घंटे पहले",
   "home": "होम",
   "meetings": "बैठकें",
   "houses": "घर",
