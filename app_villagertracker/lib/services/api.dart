@@ -304,7 +304,7 @@ abstract class ApiClient {
   Future<ApiResponse> deleteFile(@Body() Map<String, String> url);
 
   @POST('/access')
-  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3_uri);
+  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3Uri);
 
   // NOTE: Remainder
 

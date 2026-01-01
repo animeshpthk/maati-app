@@ -1,4 +1,3 @@
-import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class LogoHero extends StatelessWidget {
@@ -49,7 +48,7 @@ class LogoTextHero extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context)!.anugrah,
+              "MAATI",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 80 * scale,
@@ -58,7 +57,7 @@ class LogoTextHero extends StatelessWidget {
               ),
             ),
             Text(
-              AppLocalizations.of(context)!.easyCTRelief,
+              "माटी",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 60 * scale,

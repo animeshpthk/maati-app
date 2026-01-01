@@ -114,9 +114,9 @@ class FeedbackDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (fbModel.statusHistory.isNotEmpty)
-                  ...fbModel.statusHistory
-                      .map((h) => FeedbackStatusTile(history: h))
-                      .toList()
+                  ...fbModel.statusHistory.map(
+                    (h) => FeedbackStatusTile(history: h),
+                  )
                 else
                   Text(
                     "No status updates yet",
@@ -167,9 +167,9 @@ class FeedbackDetailsScreen extends StatelessWidget {
 }
 
 void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _commentsController = TextEditingController();
-  int _status = 1; // default status
+  final formKey = GlobalKey<FormState>();
+  final TextEditingController commentsController = TextEditingController();
+  int status = 1; // default status
 
   User? user = await AuthStorage.instance.getUser();
 
@@ -195,12 +195,12 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
               ),
               const SizedBox(height: 40),
               Form(
-                key: _formKey,
+                key: formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     TextFormField(
-                      controller: _commentsController,
+                      controller: commentsController,
                       maxLines: 3,
                       decoration: const InputDecoration(
                         labelText: "Comments",
@@ -211,13 +211,13 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
-                      initialValue: _status,
+                      initialValue: status,
                       items: const [
                         DropdownMenuItem(value: -1, child: Text("Rejected")),
                         DropdownMenuItem(value: 1, child: Text("Approved")),
                       ],
                       onChanged: (val) {
-                        if (val != null) _status = val;
+                        if (val != null) status = val;
                       },
                       decoration: const InputDecoration(
                         labelText: "Status",
@@ -227,11 +227,11 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () async {
-                        if (_formKey.currentState?.validate() ?? false) {
+                        if (formKey.currentState?.validate() ?? false) {
                           final action = fb.FeedbackAction(
                             userId: user!.userId,
-                            comments: _commentsController.text,
-                            status: _status,
+                            comments: commentsController.text,
+                            status: status,
                           );
 
                           try {

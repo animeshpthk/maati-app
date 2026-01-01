@@ -232,7 +232,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
   }
 
   Future<void> _openFacilityVerificationForm() async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String name = "";
     String comments = "";
     List<String> urls = [];
@@ -262,7 +262,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                 ),
                 const SizedBox(height: 40),
                 Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -305,8 +305,8 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                          if (formKey.currentState?.validate() ?? false) {
+                            formKey.currentState!.save();
                             final action = FacilityVerificationPayload(
                               userId: user!.userId,
                               docs: urls + urlsPhotos,

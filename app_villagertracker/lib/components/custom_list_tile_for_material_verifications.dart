@@ -222,7 +222,7 @@ class _CustomListTileForMaterialVerificationsState
   Future<void> _editMaterialVerificationForm(
     MaterialVerification initialValue,
   ) async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String comments = initialValue.notes;
     String name = initialValue.name ?? "";
     String unit = initialValue.unit;
@@ -256,7 +256,7 @@ class _CustomListTileForMaterialVerificationsState
                   ),
                   const SizedBox(height: 40),
                   Form(
-                    key: _formKey,
+                    key: formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -311,8 +311,8 @@ class _CustomListTileForMaterialVerificationsState
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: () async {
-                            if (_formKey.currentState?.validate() ?? false) {
-                              _formKey.currentState!.save();
+                            if (formKey.currentState?.validate() ?? false) {
+                              formKey.currentState!.save();
 
                               logger.i("click");
 

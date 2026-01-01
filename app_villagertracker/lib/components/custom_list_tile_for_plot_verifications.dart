@@ -216,7 +216,7 @@ class _CustomListTileForPlotVerificationsState
   // EDIT FORM
   // ---------------------------------------------------
   Future<void> _openPlotVerificationEditForm() async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String comments = "";
     String name = "";
     List<String> urls = [];
@@ -246,7 +246,7 @@ class _CustomListTileForPlotVerificationsState
                 ),
                 const SizedBox(height: 40),
                 Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -298,8 +298,8 @@ class _CustomListTileForPlotVerificationsState
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                          if (formKey.currentState?.validate() ?? false) {
+                            formKey.currentState!.save();
                             final action = PlotVerificationPayload(
                               userId: user!.userId,
                               docs: urls + urlsPics,

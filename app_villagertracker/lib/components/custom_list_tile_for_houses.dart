@@ -23,7 +23,7 @@ class CustomListTileForHouses extends StatelessWidget {
     final scaleH = MediaQuery.of(context).size.height / 800;
     final int accessLevel = context.watch<AccessLevelProvider>().accessLevel;
 
-    void _showOptionsSheet() {
+    void showOptionsSheet() {
       showModalBottomSheet(
         context: context,
         shape: RoundedRectangleBorder(
@@ -86,7 +86,7 @@ class CustomListTileForHouses extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        onLongPress: accessLevel == 1 ? _showOptionsSheet : null,
+        onLongPress: accessLevel == 1 ? showOptionsSheet : null,
         child: Padding(
           padding: EdgeInsets.all(16.0 * ((scaleW + scaleH) / 2)),
           child: Row(

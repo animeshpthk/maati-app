@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/house.dart';
-import 'package:app_villagertracker/main.dart';
-import 'package:provider/provider.dart';
 
 class CustomListTileForHomes extends StatelessWidget {
   final HomeDetail home;

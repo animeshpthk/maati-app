@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/login.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -74,6 +75,7 @@ class _FormWidgetState extends State<FormWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
     final List<DropdownMenuEntry<Rank>> dropdownMenuEntries = [
       for (final rank in Rank.values)
         DropdownMenuEntry<Rank>(value: rank, label: rank.displayName),

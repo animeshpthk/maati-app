@@ -1,6 +1,5 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/plot_option_tile.dart';
-import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
@@ -8,7 +7,6 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class HomeDetailsScreen extends StatefulWidget {
   final String plotId;

@@ -5,7 +5,6 @@ import 'package:app_villagertracker/components/custom_list_tile_for_material_ver
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/materials.dart';
-import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';

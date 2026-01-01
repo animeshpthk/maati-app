@@ -34,7 +34,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
 
-    Widget _buildRow(String label, String value) {
+    Widget buildRow(String label, String value) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 2 * scaleH),
         child: Row(
@@ -137,7 +137,7 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                     SizedBox(height: 12 * scaleH),
 
                     // Details in compact rows
-                    _buildRow("Family ID:", widget.family.familyId),
+                    buildRow("Family ID:", widget.family.familyId),
                   ],
                 ),
               ),

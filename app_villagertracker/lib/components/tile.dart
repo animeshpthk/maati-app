@@ -36,23 +36,25 @@ class Tile extends StatelessWidget {
         route = '/meetings';
         break;
       case TileType.houses:
-        title = "Houses";
+        title = localizations?.houses ?? "Houses";
         route = '/houses';
         break;
       case TileType.houseMaterials:
-        title = "House Materials";
+        title = localizations?.houseMaterials ?? "House Materials";
         route = "/materials/houses";
         break;
       case TileType.communityFacilities:
-        title = localizations?.cfacilities ?? "Community Facilities";
+        title = localizations?.communityFacilities ?? "Community Facilities";
         route = '/community_facilities';
         break;
       case TileType.communityFacilitiesMaterials:
-        title = "Community Facility Materials";
+        title =
+            localizations?.communityFacilityMaterials ??
+            "Community Facility Materials";
         route = "/materials/community_facilities";
         break;
       case TileType.facilities:
-        title = 'Verify Facilities';
+        title = localizations?.verifyFacilities ?? 'Verify Facilities';
         route = '/facilities';
         break;
       case TileType.families:

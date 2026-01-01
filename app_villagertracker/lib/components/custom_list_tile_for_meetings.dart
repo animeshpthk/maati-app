@@ -20,7 +20,7 @@ class CustomListTileForMeetings extends StatelessWidget {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
 
-    Widget _buildRow(String label, String value) {
+    Widget buildRow(String label, String value) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 4 * scaleH),
         child: Row(
@@ -49,7 +49,7 @@ class CustomListTileForMeetings extends StatelessWidget {
       );
     }
 
-    void _showOptionsSheet() {
+    void showOptionsSheet() {
       showModalBottomSheet(
         context: context,
         shape: RoundedRectangleBorder(
@@ -114,7 +114,7 @@ class CustomListTileForMeetings extends StatelessWidget {
       child: InkWell(
         onTap: null, // No tap action
         onLongPress: heldBy == meeting.heldBy
-            ? _showOptionsSheet
+            ? showOptionsSheet
             : null, // Long press
         borderRadius: BorderRadius.circular(12 * scaleW),
         child: Padding(
@@ -173,9 +173,9 @@ class CustomListTileForMeetings extends StatelessWidget {
                 ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
               ),
               SizedBox(height: 16 * scaleH),
-              _buildRow("ID:", meeting.meetingId ?? ""),
-              _buildRow("Venue:", meeting.venue),
-              _buildRow("Attendees:", meeting.attendees.join(", ")),
+              buildRow("ID:", meeting.meetingId ?? ""),
+              buildRow("Venue:", meeting.venue),
+              buildRow("Attendees:", meeting.attendees.join(", ")),
               SizedBox(height: 16 * scaleH),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -20,7 +20,7 @@ class FormWidget extends StatefulWidget {
 class _FormWidgetState extends State<FormWidget> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   AppLogger logger = AppLogger();
-  bool _obscureText = true;
+  final bool _obscureText = true;
   Rank _selectedRole = Rank.forestGuard;
   String _mobilenumber = "";
   String _officerId = "";

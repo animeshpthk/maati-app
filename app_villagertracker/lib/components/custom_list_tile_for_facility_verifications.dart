@@ -199,7 +199,7 @@ class _CustomListTileForFacilityVerificationsState
   Future<void> _editFacilityVerificationForm(
     FacilityVerification initialValue,
   ) async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String comments = "";
     String name = "";
     List<String> urls = [];
@@ -230,7 +230,7 @@ class _CustomListTileForFacilityVerificationsState
                 ),
                 const SizedBox(height: 40),
                 Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -276,8 +276,8 @@ class _CustomListTileForFacilityVerificationsState
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                          if (formKey.currentState?.validate() ?? false) {
+                            formKey.currentState!.save();
                             logger.i("click");
 
                             final action = FacilityVerificationUpdate(

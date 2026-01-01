@@ -23,6 +23,7 @@ class ProfileDrawer extends StatefulWidget {
 }
 
 class _ProfileDrawerState extends State<ProfileDrawer> {
+  bool reauthing = false;
   AppLogger logger = AppLogger();
   Widget _buildDetail(BuildContext context, String label, String value) {
     final scheme = Theme.of(context).colorScheme;
@@ -132,98 +133,118 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 
     return Drawer(
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Stack(
           children: [
-            const SizedBox(height: 10),
-
-            _buildDetail(context, "User Name", user?.name ?? "Loading"),
-            _buildDetail(context, "User Id", user?.userId ?? "Loading"),
-            _buildDetail(
-              context,
-              "User Rank",
-              user?.role.displayName ?? "Loading",
-            ),
-            _buildDetail(context, "Mobile", user?.mobile ?? "Loading"),
-            _buildDetail(context, "Email", user?.email ?? "Loading"),
-            _buildDetail(
-              context,
-              "Villages",
-              user?.villageID.join(', ') ?? "Loading",
-            ),
-
-            // _buildDetail(context, "Last Login IP", "1.6.29.197"),
-            // _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
-            const SizedBox(height: 12),
-            Text(
-              _remaining > Duration.zero
-                  ? 'Session expires in: ${_formatDuration(_remaining)}'
-                  : 'Session expired',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurfaceVariant,
+            if (reauthing)
+              Center(
+                child: Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  color: Colors.black54,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await SingletonApiClient.apiClient
-                    .refresh()
-                    .then((response) async {
-                      if (response.token != null &&
-                          response.token!.isNotEmpty) {
-                        await AuthStorage.instance.setAccessToken(
-                          response.token!,
-                        );
-                        await AuthStorage.instance.setUser(response.user!);
-                      } else {
-                        AuthStorage.instance.clearAll();
-                        if (context.mounted) {
-                          context.pushReplacement(
-                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                          );
-                        }
-                      }
-                    })
-                    .catchError((error) {
-                      if (error is DioException &&
-                          (error.response!.statusCode == 401 ||
-                              error.response!.statusCode == 403)) {
-                        AuthStorage.instance.clearAll();
-                      } else if (error is DioException) {
-                        logger.e(error: error, error.error);
-                      } else {
-                        logger.e(error, error: error);
-                      }
-                      if (context.mounted) {
-                        context.pushReplacement(
-                          "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                        );
-                      }
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SizedBox(height: 10),
+
+                _buildDetail(context, "User Name", user?.name ?? "Loading"),
+                _buildDetail(context, "User Id", user?.userId ?? "Loading"),
+                _buildDetail(
+                  context,
+                  "User Rank",
+                  user?.role.displayName ?? "Loading",
+                ),
+                _buildDetail(context, "Mobile", user?.mobile ?? "Loading"),
+                _buildDetail(context, "Email", user?.email ?? "Loading"),
+                _buildDetail(
+                  context,
+                  "Villages",
+                  user?.villageID.join(', ') ?? "Loading",
+                ),
+
+                // _buildDetail(context, "Last Login IP", "1.6.29.197"),
+                // _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
+                const SizedBox(height: 12),
+                Text(
+                  _remaining > Duration.zero
+                      ? 'Session expires in: ${_formatDuration(_remaining)}'
+                      : 'Session expired',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () async {
+                    setState(() {
+                      reauthing = true;
                     });
-              },
-              child: const Text("Re-Authenticate Employee"),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: _logoutConfirmation,
-              child: const Text("Logout"),
-            ),
-            const SizedBox(height: 10),
+                    await SingletonApiClient.apiClient
+                        .refresh()
+                        .then((response) async {
+                          if (response.token != null &&
+                              response.token!.isNotEmpty) {
+                            await AuthStorage.instance.setAccessToken(
+                              response.token!,
+                            );
+                            await AuthStorage.instance.setUser(response.user!);
+                          } else {
+                            AuthStorage.instance.clearAll();
+                            if (context.mounted) {
+                              context.pushReplacement(
+                                "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                              );
+                            }
+                          }
+                        })
+                        .catchError((error) {
+                          if (error is DioException &&
+                              (error.response!.statusCode == 401 ||
+                                  error.response!.statusCode == 403)) {
+                            AuthStorage.instance.clearAll();
+                          } else if (error is DioException) {
+                            logger.e(error: error, error.error);
+                          } else {
+                            logger.e(error, error: error);
+                          }
+                          if (context.mounted) {
+                            context.pushReplacement(
+                              "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+                            );
+                          }
+                        });
+                    setState(() {
+                      reauthing = false;
+                    });
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                  child: const Text("Re-Authenticate Employee"),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: _logoutConfirmation,
+                  child: const Text("Logout"),
+                ),
+                const SizedBox(height: 10),
 
-            ElevatedButton(
-              onPressed: widget.toggleTheme,
-              child: const Text("Change Theme"),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: widget.toggleLocale,
-              child: Text(
-                AppLocalizations.of(context)?.languageToggle ??
-                    "Switch to English",
-              ),
+                ElevatedButton(
+                  onPressed: widget.toggleTheme,
+                  child: const Text("Change Theme"),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: widget.toggleLocale,
+                  child: Text(
+                    AppLocalizations.of(context)?.switchToHindi ??
+                        "Switch to English",
+                  ),
+                ),
+              ],
             ),
           ],
         ),

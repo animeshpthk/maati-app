@@ -84,7 +84,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     TextButton.icon(
                       icon: const Icon(Icons.translate),
                       onPressed: widget.toggleLocale,
-                      label: Text(AppLocalizations.of(context)!.languageToggle),
+                      label: Text(AppLocalizations.of(context)!.switchToHindi),
                     ),
                   ],
                 ),

@@ -7,7 +7,6 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/services/logger.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class VerifyFamilyUpdateScreen extends StatefulWidget {

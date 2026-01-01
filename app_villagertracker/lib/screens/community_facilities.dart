@@ -139,7 +139,9 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
     final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc?.cfacilities ?? "Community Facilities")),
+      appBar: AppBar(
+        title: Text(loc?.communityFacilities ?? "Community Facilities"),
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
         child: Column(

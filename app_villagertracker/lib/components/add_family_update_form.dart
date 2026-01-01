@@ -36,7 +36,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
   String? _notes;
   List<String> _docsFiles = [];
   List<String> _photosFiles = [];
-  List<String> _optionsList = [];
+  final List<String> _optionsList = [];
 
   @override
   void initState() {

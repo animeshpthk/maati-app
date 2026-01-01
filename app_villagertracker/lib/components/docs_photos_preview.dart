@@ -7,7 +7,7 @@ class DocumentPreviewBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ScrollController _scrollController = ScrollController();
+    final ScrollController scrollController = ScrollController();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -55,10 +55,10 @@ class DocumentPreviewBottomSheet extends StatelessWidget {
                 Flexible(
                   child: Scrollbar(
                     thumbVisibility: false,
-                    controller: _scrollController,
+                    controller: scrollController,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      controller: _scrollController,
+                      controller: scrollController,
                       itemCount: showPhotos ? 5 : 5,
                       itemBuilder: (context, index) {
                         return Card(
