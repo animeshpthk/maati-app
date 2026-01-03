@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:app_villagertracker/models/house.dart';
 
@@ -15,7 +16,7 @@ class CustomListTileForHomes extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
-
+    final loc = AppLocalizations.of(context);
     return Card(
       elevation: 3,
       color: Theme.of(context).colorScheme.tertiaryContainer,
@@ -45,7 +46,9 @@ class CustomListTileForHomes extends StatelessWidget {
 
               // Home ID
               Text(
-                home.familyId.isNotEmpty ? "ID: ${home.familyId}" : "No ID",
+                home.familyId.isNotEmpty
+                    ? "${loc?.id ?? "ID"}: ${home.familyId}"
+                    : "No ID",
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
                   fontSize: 14 * scaleW,

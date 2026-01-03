@@ -234,6 +234,7 @@ abstract class ApiClient {
     @Query('mukhiyaName') String? search,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('havePlot') bool? havePlot,
   );
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);

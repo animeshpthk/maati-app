@@ -76,7 +76,7 @@ class _FormWidgetState extends State<FormWidget> {
   Widget build(BuildContext context) {
     final List<DropdownMenuEntry<Rank>> dropdownMenuEntries = [
       for (final rank in Rank.values)
-        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName),
+        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName(context)),
     ];
 
     return LayoutBuilder(

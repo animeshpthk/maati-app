@@ -110,6 +110,7 @@ class _AddPlotVerificationFormState extends State<AddPlotVerificationForm> {
               readOnly: true,
             ),
             TextFormField(
+              maxLength: 50,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
                 hintText: "Enter Headline",

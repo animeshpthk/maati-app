@@ -8,6 +8,7 @@ class NameField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      maxLength: 30,
       initialValue: initialValue,
       decoration: InputDecoration(
         hintText: "Enter Name",

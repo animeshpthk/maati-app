@@ -18,7 +18,7 @@ class EditPlotScreen extends StatelessWidget {
           builder: (context, constraints) => Stack(
             children: [
               Positioned(
-                top: constraints.maxHeight * 0.1,
+                top: constraints.maxHeight * 0.05,
                 right: 0,
                 left: 0,
                 child: LogoHero(alpha: 0.4),
@@ -30,7 +30,7 @@ class EditPlotScreen extends StatelessWidget {
                 child: LogoTextHero(alpha: 0.4),
               ),
               Positioned(
-                top: constraints.maxHeight * 0.47,
+                top: constraints.maxHeight * 0.3,
                 left: 0,
                 right: 0,
                 child: EditPlotForm(plot: plot),

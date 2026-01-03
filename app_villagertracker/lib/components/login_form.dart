@@ -78,7 +78,7 @@ class _FormWidgetState extends State<FormWidget> {
     final localizations = AppLocalizations.of(context);
     final List<DropdownMenuEntry<Rank>> dropdownMenuEntries = [
       for (final rank in Rank.values)
-        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName),
+        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName(context)),
     ];
 
     return LayoutBuilder(
@@ -106,7 +106,7 @@ class _FormWidgetState extends State<FormWidget> {
                 DropdownMenuFormField(
                   dropdownMenuEntries: dropdownMenuEntries,
                   initialSelection: _selectedRole,
-                  label: const Text("Select Role"),
+                  label: Text(localizations?.selectRole ?? "Select Role"),
                   expandedInsets: EdgeInsets.zero,
                   validator: (value) {
                     if (value == null) return "Required";
@@ -121,8 +121,8 @@ class _FormWidgetState extends State<FormWidget> {
                 SizedBox(height: mediumGap),
 
                 TextFormField(
-                  decoration: const InputDecoration(
-                    hintText: "Enter your mobile number",
+                  decoration: InputDecoration(
+                    hintText: localizations?.mobile ?? "Mobile",
                     border: OutlineInputBorder(),
                   ),
                   keyboardType: TextInputType.phone,
@@ -144,8 +144,8 @@ class _FormWidgetState extends State<FormWidget> {
                 SizedBox(height: smallGap),
 
                 TextFormField(
-                  decoration: const InputDecoration(
-                    hintText: "Enter your Officer ID",
+                  decoration: InputDecoration(
+                    hintText: localizations?.officerID ?? "Officer ID",
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -162,7 +162,7 @@ class _FormWidgetState extends State<FormWidget> {
 
                 TextFormField(
                   decoration: InputDecoration(
-                    hintText: "Enter your password",
+                    hintText: localizations?.password ?? "Password",
                     border: OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -195,7 +195,7 @@ class _FormWidgetState extends State<FormWidget> {
                   tag: "loginButton",
                   child: ElevatedButton(
                     onPressed: onSubmit,
-                    child: const Text("Login"),
+                    child: Text(localizations?.login ?? "Login"),
                   ),
                 ),
               ],

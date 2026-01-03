@@ -86,6 +86,7 @@ class _FamilySearchDropdownFieldState extends State<FamilySearchDropdownField> {
             _searchText.isEmpty ? null : _searchText,
             pageKey,
             _pageSize,
+            false,
           );
 
       return response.result?.whereType<FamilySmall>().toList() ?? [];
@@ -109,6 +110,7 @@ class _FamilySearchDropdownFieldState extends State<FamilySearchDropdownField> {
           mukhiyaName, // search term
           1,
           20, // more results increases match chance
+          false,
         );
 
     final list = response.result?.whereType<FamilySmall>().toList() ?? [];

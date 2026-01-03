@@ -27,6 +27,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isSquareish = (size.height / size.width) < 1.3;
+    final loc = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -56,7 +57,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         onPressed: () {
                           context.push('/add_feedback');
                         },
-                        child: const Text("Give Feedback"),
+                        child: Text(loc?.giveFeedback ?? "Give Feedback"),
                       ),
                     ),
                     Hero(
@@ -65,7 +66,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         onPressed: () {
                           context.push('/welcome/login');
                         },
-                        child: const Text("Official Login"),
+                        child: Text(loc?.officialLogin ?? "Official Login"),
                       ),
                     ),
                   ],
@@ -79,7 +80,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     TextButton.icon(
                       icon: const Icon(Icons.brightness_4),
                       onPressed: widget.toggleTheme,
-                      label: const Text("Theme"),
+                      label: Text(loc?.changeTheme ?? "Change Theme"),
                     ),
                     TextButton.icon(
                       icon: const Icon(Icons.translate),

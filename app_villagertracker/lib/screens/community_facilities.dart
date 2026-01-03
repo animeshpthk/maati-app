@@ -155,7 +155,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                 spacing: 10,
                 children: [
                   Text(
-                    "Building type:",
+                    "${loc?.type ?? "Type"}:",
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   ChipMenu(
@@ -186,7 +186,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SearchBar(
-                    hintText: "Search Plots",
+                    hintText: loc?.searchPlot ?? "Search Plots",
                     leading: const Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -207,7 +207,7 @@ class _CommunityFacilitiesScreenState extends State<CommunityFacilitiesScreen> {
                         _onSearchOrFilterChanged();
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text("New Plot"),
+                      label: Text(loc?.newPlot ?? "New Plot"),
                     ),
                 ],
               ),

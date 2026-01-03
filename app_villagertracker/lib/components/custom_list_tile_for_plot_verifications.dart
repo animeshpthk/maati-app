@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
+import 'package:app_villagertracker/components/docs_photos_preview.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
@@ -646,7 +647,13 @@ class _CustomListTileForPlotVerificationsState
                           style: TextStyle(fontSize: 14 * scaleW),
                         ),
                         onPressed: () {
-                          // Add document viewing logic here
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => DocumentPreviewBottomSheet(
+                              showPhotos: false,
+                              urls: widget.plotv.docs,
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accessLevel == widget.plotv.status

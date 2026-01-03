@@ -9,6 +9,36 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get viewDocs => 'डॉक्यूमेंट देखें';
+
+  @override
+  String get selectRole => 'पद चुनें';
+
+  @override
+  String get id => 'आईडी';
+
+  @override
+  String get officerID => 'अधिकारी आईडी';
+
+  @override
+  String get login => 'लॉग इन करें';
+
+  @override
+  String get password => 'पासवर्ड';
+
+  @override
+  String get forgotPassword => 'पासवर्ड भूल गए?';
+
+  @override
+  String get signUp => 'साइन अप करें';
+
+  @override
+  String get giveFeedback => 'फीडबैक दें';
+
+  @override
+  String get officialLogin => 'आधिकारिक लॉगिन';
+
+  @override
   String get heldByYou => 'आपके द्वारा';
 
   @override
@@ -39,7 +69,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get communityFacilityMaterials => 'सुविधा का सामान';
 
   @override
+  String get facilities => 'सुविधाएँ';
+
+  @override
   String get verifyFacilities => 'सुविधा चेक करें';
+
+  @override
+  String get newFacilityVerification => 'नयी सुविधा की जाँच';
 
   @override
   String get families => 'परिवार';
@@ -55,6 +91,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get forestGuard => 'वन रक्षक';
+
+  @override
+  String get rangeAssistant => 'क्षेत्र सहायक';
+
+  @override
+  String get rangeOfficer => 'वन क्षेत्रपाल';
+
+  @override
+  String get assistantDirector => 'सहायक निदेशक';
 
   @override
   String get mobile => 'मोबाइल';
@@ -111,6 +156,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notes => 'नोट';
 
   @override
+  String get by => 'द्वारा';
+
+  @override
   String get addPhotos => 'फोटो जोड़ें';
 
   @override
@@ -139,6 +187,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchCommunityFacilities => 'गाँव की सुविधाएँ खोजें';
+
+  @override
+  String get searchMaterialVerifications => 'सामग्री जाँच खोजें';
 
   @override
   String get searchFacilities => 'सुविधा खोजें';
@@ -199,6 +250,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newVerification => 'नया चेक';
+
+  @override
+  String get newMaterialVerification => 'नयी सामग्री जाँच';
 
   @override
   String get comments => 'टिप्पणी';

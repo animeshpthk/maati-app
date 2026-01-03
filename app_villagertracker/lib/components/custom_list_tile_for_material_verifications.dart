@@ -1,4 +1,6 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
+import 'package:validators/sanitizers.dart';
 import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/main.dart';
@@ -273,7 +275,7 @@ class _CustomListTileForMaterialVerificationsState
                         const SizedBox(height: 12),
                         TextFormField(
                           initialValue: initialValue.qty,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: "Quantity",
                             border: OutlineInputBorder(),
                           ),
@@ -288,8 +290,11 @@ class _CustomListTileForMaterialVerificationsState
                             labelText: "Unit",
                             border: OutlineInputBorder(),
                           ),
-                          validator: (val) =>
-                              val == null || val.isEmpty ? "Required" : null,
+                          validator: (val) => val == null || val.isEmpty
+                              ? "Required"
+                              : toFloat(val).isNaN || toFloat(val) <= 0
+                              ? "Must be a number"
+                              : null,
                           onSaved: (value) => unit = value!.trim(),
                         ),
                         const SizedBox(height: 12),
@@ -397,6 +402,7 @@ class _CustomListTileForMaterialVerificationsState
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
     final accessLevel = context.watch<AccessLevelProvider>().accessLevel;
+    final loc = AppLocalizations.of(context);
 
     final notes = widget.matv.notes;
     final name = widget.matv.name ?? ""; // Handle nullable name
@@ -473,7 +479,7 @@ class _CustomListTileForMaterialVerificationsState
               // QUANTITY AND UNIT
               // -----------------------------------------------------------
               _buildRow(
-                "Quantity:",
+                "${loc?.quantity ?? "Quantity"}:",
                 "${widget.matv.qty} ${widget.matv.unit}",
                 scale: scaleW,
               ),
@@ -484,7 +490,7 @@ class _CustomListTileForMaterialVerificationsState
               // EXPANDABLE NOTES (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
-                "Notes:",
+                "${loc?.notes ?? "Notes"}:",
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontSize: 14 * scaleW),
@@ -560,7 +566,7 @@ class _CustomListTileForMaterialVerificationsState
                       child: ElevatedButton.icon(
                         icon: Icon(Icons.link, size: 18 * scaleW),
                         label: Text(
-                          "View Docs",
+                          loc?.viewDocs ?? "View Docs",
                           style: TextStyle(fontSize: 14 * scaleW),
                         ),
                         onPressed: () {
@@ -601,7 +607,7 @@ class _CustomListTileForMaterialVerificationsState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateTime(widget.matv.insertedAt)}',
+                          '${loc?.created ?? "Created"}: ${_formatDateTime(widget.matv.insertedAt)}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
@@ -609,7 +615,7 @@ class _CustomListTileForMaterialVerificationsState
                               ),
                         ),
                         Text(
-                          'by ${widget.matv.insertedBy}',
+                          '${loc?.by ?? 'by'} ${widget.matv.insertedBy}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 11 * scaleW,
@@ -623,7 +629,7 @@ class _CustomListTileForMaterialVerificationsState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Verified: ${_formatDateTime(widget.matv.verifiedAt)}',
+                            '${loc?.verified ?? 'Verified'}: ${_formatDateTime(widget.matv.verifiedAt)}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,
@@ -631,7 +637,7 @@ class _CustomListTileForMaterialVerificationsState
                                 ),
                           ),
                           Text(
-                            'by ${widget.matv.verifiedBy}',
+                            '${loc?.by ?? 'by'} ${widget.matv.verifiedBy}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 11 * scaleW,

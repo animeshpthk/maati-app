@@ -95,6 +95,66 @@ abstract class AppLocalizations {
     Locale('hi')
   ];
 
+  /// No description provided for @viewDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'View Docs'**
+  String get viewDocs;
+
+  /// No description provided for @selectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Role'**
+  String get selectRole;
+
+  /// No description provided for @id.
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get id;
+
+  /// No description provided for @officerID.
+  ///
+  /// In en, this message translates to:
+  /// **'Officer ID'**
+  String get officerID;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @giveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Feedback'**
+  String get giveFeedback;
+
+  /// No description provided for @officialLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Login'**
+  String get officialLogin;
+
   /// No description provided for @heldByYou.
   ///
   /// In en, this message translates to:
@@ -155,11 +215,23 @@ abstract class AppLocalizations {
   /// **'Community Facility Materials'**
   String get communityFacilityMaterials;
 
+  /// No description provided for @facilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get facilities;
+
   /// No description provided for @verifyFacilities.
   ///
   /// In en, this message translates to:
   /// **'Verify Facilities'**
   String get verifyFacilities;
+
+  /// No description provided for @newFacilityVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'New Facility Verification'**
+  String get newFacilityVerification;
 
   /// No description provided for @families.
   ///
@@ -190,6 +262,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forest Guard'**
   String get forestGuard;
+
+  /// No description provided for @rangeAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Range Assistant'**
+  String get rangeAssistant;
+
+  /// No description provided for @rangeOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Range Officer'**
+  String get rangeOfficer;
+
+  /// No description provided for @assistantDirector.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant Director'**
+  String get assistantDirector;
 
   /// No description provided for @mobile.
   ///
@@ -299,6 +389,12 @@ abstract class AppLocalizations {
   /// **'notes'**
   String get notes;
 
+  /// No description provided for @by.
+  ///
+  /// In en, this message translates to:
+  /// **'द्वारा'**
+  String get by;
+
   /// No description provided for @addPhotos.
   ///
   /// In en, this message translates to:
@@ -358,6 +454,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'search community facilities'**
   String get searchCommunityFacilities;
+
+  /// No description provided for @searchMaterialVerifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Material Verifications'**
+  String get searchMaterialVerifications;
 
   /// No description provided for @searchFacilities.
   ///
@@ -478,6 +580,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New verification'**
   String get newVerification;
+
+  /// No description provided for @newMaterialVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'New Material Verification'**
+  String get newMaterialVerification;
 
   /// No description provided for @comments.
   ///

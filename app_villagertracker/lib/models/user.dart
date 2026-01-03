@@ -1,19 +1,22 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:flutter/material.dart';
 part 'user.g.dart';
 
 enum Rank { forestGuard, rangeAssistant, rangeOfficer, assistantDirector }
 
 extension RankExtension on Rank {
-  String get displayName {
+  String displayName(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     switch (this) {
       case Rank.forestGuard:
-        return 'Forest Guard';
+        return loc?.forestGuard ?? 'Forest Guard';
       case Rank.rangeAssistant:
-        return 'Range Assistant';
+        return loc?.rangeAssistant ?? 'Range Assistant';
       case Rank.rangeOfficer:
-        return 'Range Officer';
+        return loc?.rangeOfficer ?? 'Range Officer';
       case Rank.assistantDirector:
-        return 'Assistant Director';
+        return loc?.assistantDirector ?? 'Assistant Director';
     }
   }
 

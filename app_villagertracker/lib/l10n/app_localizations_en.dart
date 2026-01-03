@@ -9,6 +9,36 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get viewDocs => 'View Docs';
+
+  @override
+  String get selectRole => 'Select Role';
+
+  @override
+  String get id => 'ID';
+
+  @override
+  String get officerID => 'Officer ID';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get giveFeedback => 'Give Feedback';
+
+  @override
+  String get officialLogin => 'Official Login';
+
+  @override
   String get heldByYou => 'Held by you';
 
   @override
@@ -39,7 +69,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityFacilityMaterials => 'Community Facility Materials';
 
   @override
+  String get facilities => 'Facilities';
+
+  @override
   String get verifyFacilities => 'Verify Facilities';
+
+  @override
+  String get newFacilityVerification => 'New Facility Verification';
 
   @override
   String get families => 'Families';
@@ -55,6 +91,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forestGuard => 'Forest Guard';
+
+  @override
+  String get rangeAssistant => 'Range Assistant';
+
+  @override
+  String get rangeOfficer => 'Range Officer';
+
+  @override
+  String get assistantDirector => 'Assistant Director';
 
   @override
   String get mobile => 'Mobile';
@@ -111,6 +156,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notes => 'notes';
 
   @override
+  String get by => 'द्वारा';
+
+  @override
   String get addPhotos => 'add photos';
 
   @override
@@ -139,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchCommunityFacilities => 'search community facilities';
+
+  @override
+  String get searchMaterialVerifications => 'Search Material Verifications';
 
   @override
   String get searchFacilities => 'search facilities';
@@ -199,6 +250,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newVerification => 'New verification';
+
+  @override
+  String get newMaterialVerification => 'New Material Verification';
 
   @override
   String get comments => 'comments';

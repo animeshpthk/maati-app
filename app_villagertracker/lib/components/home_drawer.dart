@@ -192,7 +192,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 _buildDetail(
                   context,
                   localizations?.userRank ?? "User Rank",
-                  user?.role.displayName ?? "Loading",
+                  user?.role.displayName(context) ?? "Loading",
                 ),
                 _buildDetail(
                   context,

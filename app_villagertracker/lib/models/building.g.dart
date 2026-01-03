@@ -48,6 +48,8 @@ Plot _$PlotFromJson(Map<String, dynamic> json) => Plot(
       .toList(),
   plotId: json['plotId'] as String,
   familyId: json['familyId'] as String?,
+  docs:
+      (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
 );
 
 Map<String, dynamic> _$PlotToJson(Plot instance) => <String, dynamic>{
@@ -58,6 +60,7 @@ Map<String, dynamic> _$PlotToJson(Plot instance) => <String, dynamic>{
   'deleted': instance.deleted,
   'stagesCompleted': instance.stagesCompleted,
   'plotId': instance.plotId,
+  'docs': instance.docs,
 };
 
 PlotPayload _$PlotPayloadFromJson(Map<String, dynamic> json) => PlotPayload(
@@ -66,6 +69,7 @@ PlotPayload _$PlotPayloadFromJson(Map<String, dynamic> json) => PlotPayload(
   villageId: json['villageId'] as String,
   familyId: json['familyId'] as String?,
   deleted: json['deleted'] as bool?,
+  docs: (json['docs'] as List<dynamic>?)?.map((e) => e as String).toList(),
 );
 
 Map<String, dynamic> _$PlotPayloadToJson(PlotPayload instance) =>
@@ -75,4 +79,5 @@ Map<String, dynamic> _$PlotPayloadToJson(PlotPayload instance) =>
       'villageId': instance.villageId,
       'familyId': ?instance.familyId,
       'deleted': ?instance.deleted,
+      'docs': instance.docs,
     };

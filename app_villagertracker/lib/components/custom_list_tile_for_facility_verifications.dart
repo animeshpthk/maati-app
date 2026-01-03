@@ -2,6 +2,7 @@ import 'package:app_villagertracker/components/add_meeting_form/documents_field.
 import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/docs_photos_preview.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/facilities.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -427,6 +428,7 @@ class _CustomListTileForFacilityVerificationsState
     final comments = widget.facv.notes;
     final cardColor = _getCardColor(context, accessLevel);
     final surfaceColor = _getCardSurfaceColor(context, accessLevel);
+    final loc = AppLocalizations.of(context);
 
     return Card(
       elevation: 4,
@@ -519,7 +521,7 @@ class _CustomListTileForFacilityVerificationsState
               // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
-                "Comments:",
+                "${loc?.comments ?? "Comments"}:",
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontSize: 14 * scaleW,
                   color: accessLevel == widget.facv.status + 1
@@ -613,7 +615,7 @@ class _CustomListTileForFacilityVerificationsState
                       child: ElevatedButton.icon(
                         icon: Icon(Icons.link, size: 18 * scaleW),
                         label: Text(
-                          "View Docs",
+                          loc?.viewDocs ?? "View Docs",
                           style: TextStyle(fontSize: 14 * scaleW),
                         ),
                         onPressed: () {
@@ -667,7 +669,7 @@ class _CustomListTileForFacilityVerificationsState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateString(widget.facv.insertedAt.toString())}',
+                          '${loc?.created ?? "Created"}: ${_formatDateString(widget.facv.insertedAt.toString())}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
@@ -680,7 +682,7 @@ class _CustomListTileForFacilityVerificationsState
                               ),
                         ),
                         Text(
-                          'by ${widget.facv.insertedBy}',
+                          '${loc?.by ?? "by"} ${widget.facv.insertedBy}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 11 * scaleW,
@@ -699,7 +701,7 @@ class _CustomListTileForFacilityVerificationsState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Verified: ${_formatDateTime(widget.facv.verifiedAt)}',
+                            '${loc?.verified ?? 'Verified'}: ${_formatDateTime(widget.facv.verifiedAt)}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,
@@ -712,7 +714,7 @@ class _CustomListTileForFacilityVerificationsState
                                 ),
                           ),
                           Text(
-                            'by ${widget.facv.verifiedBy}',
+                            '${loc?.by ?? 'by'} ${widget.facv.verifiedBy}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 11 * scaleW,

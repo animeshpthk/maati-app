@@ -181,7 +181,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                 ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
               ),
               SizedBox(height: 16 * scaleH),
-              buildRow("ID:", meeting.meetingId ?? ""),
+              buildRow("${loc?.id ?? "ID"}:", meeting.meetingId ?? ""),
               buildRow("${loc?.venue ?? "Venue"}:", meeting.venue),
               buildRow(
                 "${loc?.attendees ?? "Attendees"}:",

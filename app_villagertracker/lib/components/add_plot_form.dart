@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -24,6 +25,7 @@ class _AddPlotFormState extends State<AddPlotForm> {
   // // Variable to store the entered email
   String _name = '';
   String? _selectedValue;
+  List<String> _selectedUrls = [];
 
   AppLogger logger = AppLogger();
 
@@ -66,6 +68,7 @@ class _AddPlotFormState extends State<AddPlotForm> {
         typeId: _selectedValue!,
         name: _name,
         isEdit: false,
+        docs: _selectedUrls,
       );
       logger.i(jsonEncode(plot.toJson()));
       await SingletonApiClient.apiClient
@@ -149,6 +152,11 @@ class _AddPlotFormState extends State<AddPlotForm> {
               },
               validator: (value) =>
                   value == null ? "Please select an option" : null,
+            ),
+            DocumentsField(
+              onChanged: (selectedUrls) => setState(() {
+                _selectedUrls = selectedUrls;
+              }),
             ),
             ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
           ],
