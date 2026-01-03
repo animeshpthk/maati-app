@@ -1,11 +1,12 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
+import 'package:validators/sanitizers.dart';
+import 'package:validators/validators.dart';
 import 'package:app_villagertracker/components/add_meeting_form/note_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_material_verifications.dart';
 import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/materials.dart';
-import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
@@ -121,7 +122,10 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "${widget.type == 'house' ? "House" : "Community Facility"} Materials",
+          widget.type == 'house'
+              ? loc?.houseMaterials ?? "House Materials"
+              : loc?.communityFacilityMaterials ??
+                    "Community Facility Materials",
         ),
       ),
       body: Padding(
@@ -164,7 +168,9 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SearchBar(
-                    hintText: "Search Material Verifications",
+                    hintText:
+                        loc?.searchMaterialVerifications ??
+                        "Search Material Verifications",
                     leading: const Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -183,7 +189,10 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                         _pagingController.refresh();
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text("New Material Verification"),
+                      label: Text(
+                        loc?.newMaterialVerification ??
+                            "New Material Verification",
+                      ),
                     ),
                 ],
               ),
@@ -278,6 +287,7 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
                   const SizedBox(height: 24),
 
                   TextFormField(
+                    maxLength: 50,
                     decoration: const InputDecoration(
                       labelText: "Headline",
                       border: OutlineInputBorder(),
@@ -298,12 +308,19 @@ class _VerifyMaterialScreenState extends State<VerifyMaterialScreen> {
 
                   // Quantity
                   TextFormField(
+                    keyboardType: TextInputType.numberWithOptions(
+                      signed: false,
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: "Quantity",
                       border: OutlineInputBorder(),
                     ),
-                    validator: (val) =>
-                        val == null || val.isEmpty ? "Required" : null,
+                    validator: (val) => val == null || val.isEmpty
+                        ? "Required"
+                        : toFloat(val).isNaN || toFloat(val) <= 0
+                        ? "Must be a number"
+                        : null,
                     onSaved: (value) => qty = value!.trim(),
                   ),
                   const SizedBox(height: 12),

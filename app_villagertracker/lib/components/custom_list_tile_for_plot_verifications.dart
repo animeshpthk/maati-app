@@ -1,5 +1,7 @@
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_meeting_form/photos_field.dart';
+import 'package:app_villagertracker/components/docs_photos_preview.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
 import 'package:app_villagertracker/models/user.dart';
@@ -216,7 +218,7 @@ class _CustomListTileForPlotVerificationsState
   // EDIT FORM
   // ---------------------------------------------------
   Future<void> _openPlotVerificationEditForm() async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String comments = "";
     String name = "";
     List<String> urls = [];
@@ -246,7 +248,7 @@ class _CustomListTileForPlotVerificationsState
                 ),
                 const SizedBox(height: 40),
                 Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -298,8 +300,8 @@ class _CustomListTileForPlotVerificationsState
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                          if (formKey.currentState?.validate() ?? false) {
+                            formKey.currentState!.save();
                             final action = PlotVerificationPayload(
                               userId: user!.userId,
                               docs: urls + urlsPics,
@@ -442,6 +444,7 @@ class _CustomListTileForPlotVerificationsState
     final comments = widget.plotv.notes;
     final cardColor = _getCardColor(context, accessLevel);
     final surfaceColor = _getCardSurfaceColor(context, accessLevel);
+    final loc = AppLocalizations.of(context);
 
     return Card(
       elevation: 4,
@@ -546,7 +549,7 @@ class _CustomListTileForPlotVerificationsState
               // EXPANDABLE COMMENTS (2-line limit with show more)
               // -----------------------------------------------------------
               Text(
-                "Comments:",
+                "${loc?.comments ?? "Comments"}:",
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontSize: 14 * scaleW,
                   color: accessLevel == widget.plotv.status
@@ -644,7 +647,13 @@ class _CustomListTileForPlotVerificationsState
                           style: TextStyle(fontSize: 14 * scaleW),
                         ),
                         onPressed: () {
-                          // Add document viewing logic here
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => DocumentPreviewBottomSheet(
+                              showPhotos: false,
+                              urls: widget.plotv.docs,
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accessLevel == widget.plotv.status
@@ -689,7 +698,7 @@ class _CustomListTileForPlotVerificationsState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Created: ${_formatDateString(widget.plotv.insertedAt)}',
+                          '${loc?.created ?? "Created"}: ${_formatDateString(widget.plotv.insertedAt)}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontSize: 12 * scaleW,
@@ -721,7 +730,7 @@ class _CustomListTileForPlotVerificationsState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Verified: ${_formatDateTime(widget.plotv.verifiedAt)}',
+                            '${loc?.verified ?? "Verified"}: ${_formatDateTime(widget.plotv.verifiedAt)}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 12 * scaleW,

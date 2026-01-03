@@ -1336,6 +1336,7 @@ class _ApiClient implements ApiClient {
     String? search,
     int? page,
     int? limit,
+    bool? havePlot,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -1343,6 +1344,7 @@ class _ApiClient implements ApiClient {
       r'mukhiyaName': search,
       r'page': page,
       r'limit': limit,
+      r'havePlot': havePlot,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -1841,12 +1843,12 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<FileResponse>> getFile(Map<String, String> s3_uri) async {
+  Future<ApiResponse<FileResponse>> getFile(Map<String, String> s3Uri) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
-    _data.addAll(s3_uri);
+    _data.addAll(s3Uri);
     final _options = _setStreamType<ApiResponse<FileResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(

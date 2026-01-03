@@ -9,23 +9,269 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get meetings => 'Meetings';
+  String get viewDocs => 'View Docs';
 
   @override
-  String get cfacilities => 'Community Facilities';
+  String get selectRole => 'Select Role';
 
   @override
-  String get families => 'Families';
+  String get id => 'ID';
+
+  @override
+  String get officerID => 'Officer ID';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get giveFeedback => 'Give Feedback';
+
+  @override
+  String get officialLogin => 'Official Login';
+
+  @override
+  String get heldByYou => 'Held by you';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get daysAgo => 'days ago';
+
+  @override
+  String get hoursAgo => 'hours ago';
 
   @override
   String get home => 'Home';
 
   @override
-  String get easyCTRelief => 'MAATI';
+  String get meetings => 'Meetings';
 
   @override
-  String get anugrah => 'माटी';
+  String get houses => 'Houses';
 
   @override
-  String get languageToggle => 'हिंदी में बदलें';
+  String get houseMaterials => 'House Materials';
+
+  @override
+  String get communityFacilities => 'Community Facilities';
+
+  @override
+  String get communityFacilityMaterials => 'Community Facility Materials';
+
+  @override
+  String get facilities => 'Facilities';
+
+  @override
+  String get verifyFacilities => 'Verify Facilities';
+
+  @override
+  String get newFacilityVerification => 'New Facility Verification';
+
+  @override
+  String get families => 'Families';
+
+  @override
+  String get userName => 'User Name';
+
+  @override
+  String get userId => 'User Id';
+
+  @override
+  String get userRank => 'User Rank';
+
+  @override
+  String get forestGuard => 'Forest Guard';
+
+  @override
+  String get rangeAssistant => 'Range Assistant';
+
+  @override
+  String get rangeOfficer => 'Range Officer';
+
+  @override
+  String get assistantDirector => 'Assistant Director';
+
+  @override
+  String get mobile => 'Mobile';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get villages => 'Villages';
+
+  @override
+  String get sessionExpiresIn => 'Session expires in';
+
+  @override
+  String get reAuthenticateEmployee => 'Re-Authenticate Employee';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get logoutCnf => 'Are you sure you want to logout?';
+
+  @override
+  String get changeTheme => 'Change Theme';
+
+  @override
+  String get switchToHindi => 'हिंदी में बदलें';
+
+  @override
+  String get heldBy => 'held by';
+
+  @override
+  String get venue => 'venue';
+
+  @override
+  String get attendees => 'attendees';
+
+  @override
+  String get photos => 'photos';
+
+  @override
+  String get documents => 'documents';
+
+  @override
+  String get edit => 'edit';
+
+  @override
+  String get delete => 'delete';
+
+  @override
+  String get cancel => 'cancel';
+
+  @override
+  String get notes => 'notes';
+
+  @override
+  String get by => 'द्वारा';
+
+  @override
+  String get addPhotos => 'add photos';
+
+  @override
+  String get addDocs => 'add docs';
+
+  @override
+  String get selectDateAndTime => 'select date and time';
+
+  @override
+  String get enterVenue => 'enter venue';
+
+  @override
+  String get enterNote => 'enter note';
+
+  @override
+  String get addAttendee => 'add attendee';
+
+  @override
+  String get submit => 'submit';
+
+  @override
+  String get searchMeetings => 'search meetings';
+
+  @override
+  String get searchHouses => 'search houses';
+
+  @override
+  String get searchCommunityFacilities => 'search community facilities';
+
+  @override
+  String get searchMaterialVerifications => 'Search Material Verifications';
+
+  @override
+  String get searchFacilities => 'search facilities';
+
+  @override
+  String get searchFamilies => 'search families';
+
+  @override
+  String get materials => 'materials';
+
+  @override
+  String get familyId => 'familyId';
+
+  @override
+  String get mukhiyaName => 'mukhiya name';
+
+  @override
+  String get mukhiyaAge => 'mukhiya age';
+
+  @override
+  String get mukhiyaHealth => 'mukhiya health';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get stages => 'Stages';
+
+  @override
+  String get familyUpdates => 'Family Updates';
+
+  @override
+  String get showMore => 'show more';
+
+  @override
+  String get created => 'created';
+
+  @override
+  String get verified => 'verified';
+
+  @override
+  String get filter => 'filter';
+
+  @override
+  String get newPlot => 'new plot';
+
+  @override
+  String get searchPlot => 'search plot';
+
+  @override
+  String get type => 'type';
+
+  @override
+  String get villageId => 'villageId';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get newVerification => 'New verification';
+
+  @override
+  String get newMaterialVerification => 'New Material Verification';
+
+  @override
+  String get comments => 'comments';
+
+  @override
+  String get quantity => 'quantity';
+
+  @override
+  String get unit => 'unit';
+
+  @override
+  String get noOfHouses => 'no. of houses';
+
+  @override
+  String get homes => 'homes';
+
+  @override
+  String get invalidCredentials => 'invalid credentials';
+
+  @override
+  String get error => 'Error';
 }

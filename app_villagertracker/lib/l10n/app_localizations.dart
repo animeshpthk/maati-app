@@ -95,23 +95,89 @@ abstract class AppLocalizations {
     Locale('hi')
   ];
 
-  /// No description provided for @meetings.
+  /// No description provided for @viewDocs.
   ///
   /// In en, this message translates to:
-  /// **'Meetings'**
-  String get meetings;
+  /// **'View Docs'**
+  String get viewDocs;
 
-  /// No description provided for @cfacilities.
+  /// No description provided for @selectRole.
   ///
   /// In en, this message translates to:
-  /// **'Community Facilities'**
-  String get cfacilities;
+  /// **'Select Role'**
+  String get selectRole;
 
-  /// No description provided for @families.
+  /// No description provided for @id.
   ///
   /// In en, this message translates to:
-  /// **'Families'**
-  String get families;
+  /// **'ID'**
+  String get id;
+
+  /// No description provided for @officerID.
+  ///
+  /// In en, this message translates to:
+  /// **'Officer ID'**
+  String get officerID;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @giveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Feedback'**
+  String get giveFeedback;
+
+  /// No description provided for @officialLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Login'**
+  String get officialLogin;
+
+  /// No description provided for @heldByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Held by you'**
+  String get heldByYou;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'days ago'**
+  String get daysAgo;
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'hours ago'**
+  String get hoursAgo;
 
   /// No description provided for @home.
   ///
@@ -119,23 +185,449 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @easyCTRelief.
+  /// No description provided for @meetings.
   ///
   /// In en, this message translates to:
-  /// **'MAATI'**
-  String get easyCTRelief;
+  /// **'Meetings'**
+  String get meetings;
 
-  /// No description provided for @anugrah.
+  /// No description provided for @houses.
   ///
   /// In en, this message translates to:
-  /// **'माटी'**
-  String get anugrah;
+  /// **'Houses'**
+  String get houses;
 
-  /// No description provided for @languageToggle.
+  /// No description provided for @houseMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'House Materials'**
+  String get houseMaterials;
+
+  /// No description provided for @communityFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Facilities'**
+  String get communityFacilities;
+
+  /// No description provided for @communityFacilityMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Facility Materials'**
+  String get communityFacilityMaterials;
+
+  /// No description provided for @facilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get facilities;
+
+  /// No description provided for @verifyFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Facilities'**
+  String get verifyFacilities;
+
+  /// No description provided for @newFacilityVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'New Facility Verification'**
+  String get newFacilityVerification;
+
+  /// No description provided for @families.
+  ///
+  /// In en, this message translates to:
+  /// **'Families'**
+  String get families;
+
+  /// No description provided for @userName.
+  ///
+  /// In en, this message translates to:
+  /// **'User Name'**
+  String get userName;
+
+  /// No description provided for @userId.
+  ///
+  /// In en, this message translates to:
+  /// **'User Id'**
+  String get userId;
+
+  /// No description provided for @userRank.
+  ///
+  /// In en, this message translates to:
+  /// **'User Rank'**
+  String get userRank;
+
+  /// No description provided for @forestGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest Guard'**
+  String get forestGuard;
+
+  /// No description provided for @rangeAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Range Assistant'**
+  String get rangeAssistant;
+
+  /// No description provided for @rangeOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Range Officer'**
+  String get rangeOfficer;
+
+  /// No description provided for @assistantDirector.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant Director'**
+  String get assistantDirector;
+
+  /// No description provided for @mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobile;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @villages.
+  ///
+  /// In en, this message translates to:
+  /// **'Villages'**
+  String get villages;
+
+  /// No description provided for @sessionExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expires in'**
+  String get sessionExpiresIn;
+
+  /// No description provided for @reAuthenticateEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-Authenticate Employee'**
+  String get reAuthenticateEmployee;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @logoutCnf.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to logout?'**
+  String get logoutCnf;
+
+  /// No description provided for @changeTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Theme'**
+  String get changeTheme;
+
+  /// No description provided for @switchToHindi.
   ///
   /// In en, this message translates to:
   /// **'हिंदी में बदलें'**
-  String get languageToggle;
+  String get switchToHindi;
+
+  /// No description provided for @heldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'held by'**
+  String get heldBy;
+
+  /// No description provided for @venue.
+  ///
+  /// In en, this message translates to:
+  /// **'venue'**
+  String get venue;
+
+  /// No description provided for @attendees.
+  ///
+  /// In en, this message translates to:
+  /// **'attendees'**
+  String get attendees;
+
+  /// No description provided for @photos.
+  ///
+  /// In en, this message translates to:
+  /// **'photos'**
+  String get photos;
+
+  /// No description provided for @documents.
+  ///
+  /// In en, this message translates to:
+  /// **'documents'**
+  String get documents;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel'**
+  String get cancel;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'notes'**
+  String get notes;
+
+  /// No description provided for @by.
+  ///
+  /// In en, this message translates to:
+  /// **'द्वारा'**
+  String get by;
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'add photos'**
+  String get addPhotos;
+
+  /// No description provided for @addDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'add docs'**
+  String get addDocs;
+
+  /// No description provided for @selectDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'select date and time'**
+  String get selectDateAndTime;
+
+  /// No description provided for @enterVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'enter venue'**
+  String get enterVenue;
+
+  /// No description provided for @enterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'enter note'**
+  String get enterNote;
+
+  /// No description provided for @addAttendee.
+  ///
+  /// In en, this message translates to:
+  /// **'add attendee'**
+  String get addAttendee;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'submit'**
+  String get submit;
+
+  /// No description provided for @searchMeetings.
+  ///
+  /// In en, this message translates to:
+  /// **'search meetings'**
+  String get searchMeetings;
+
+  /// No description provided for @searchHouses.
+  ///
+  /// In en, this message translates to:
+  /// **'search houses'**
+  String get searchHouses;
+
+  /// No description provided for @searchCommunityFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'search community facilities'**
+  String get searchCommunityFacilities;
+
+  /// No description provided for @searchMaterialVerifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Material Verifications'**
+  String get searchMaterialVerifications;
+
+  /// No description provided for @searchFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'search facilities'**
+  String get searchFacilities;
+
+  /// No description provided for @searchFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'search families'**
+  String get searchFamilies;
+
+  /// No description provided for @materials.
+  ///
+  /// In en, this message translates to:
+  /// **'materials'**
+  String get materials;
+
+  /// No description provided for @familyId.
+  ///
+  /// In en, this message translates to:
+  /// **'familyId'**
+  String get familyId;
+
+  /// No description provided for @mukhiyaName.
+  ///
+  /// In en, this message translates to:
+  /// **'mukhiya name'**
+  String get mukhiyaName;
+
+  /// No description provided for @mukhiyaAge.
+  ///
+  /// In en, this message translates to:
+  /// **'mukhiya age'**
+  String get mukhiyaAge;
+
+  /// No description provided for @mukhiyaHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'mukhiya health'**
+  String get mukhiyaHealth;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get members;
+
+  /// No description provided for @stages.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get stages;
+
+  /// No description provided for @familyUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Updates'**
+  String get familyUpdates;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'show more'**
+  String get showMore;
+
+  /// No description provided for @created.
+  ///
+  /// In en, this message translates to:
+  /// **'created'**
+  String get created;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'verified'**
+  String get verified;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'filter'**
+  String get filter;
+
+  /// No description provided for @newPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'new plot'**
+  String get newPlot;
+
+  /// No description provided for @searchPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'search plot'**
+  String get searchPlot;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'type'**
+  String get type;
+
+  /// No description provided for @villageId.
+  ///
+  /// In en, this message translates to:
+  /// **'villageId'**
+  String get villageId;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @newVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'New verification'**
+  String get newVerification;
+
+  /// No description provided for @newMaterialVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'New Material Verification'**
+  String get newMaterialVerification;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'comments'**
+  String get comments;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'quantity'**
+  String get quantity;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'unit'**
+  String get unit;
+
+  /// No description provided for @noOfHouses.
+  ///
+  /// In en, this message translates to:
+  /// **'no. of houses'**
+  String get noOfHouses;
+
+  /// No description provided for @homes.
+  ///
+  /// In en, this message translates to:
+  /// **'homes'**
+  String get homes;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'invalid credentials'**
+  String get invalidCredentials;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

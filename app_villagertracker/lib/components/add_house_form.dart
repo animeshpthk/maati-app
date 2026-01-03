@@ -35,7 +35,7 @@ class _AddHouseFormState extends State<AddHouseForm> {
   List<Map<String, String>> buildingTypeIdList = [];
   List<FamilySmall> familys = [];
   List<HomeDetail> _homeDetails = [];
-  List<GlobalKey<FormState>> _subformKeys = [
+  final List<GlobalKey<FormState>> _subformKeys = [
     GlobalKey<FormState>(),
     GlobalKey<FormState>(),
     GlobalKey<FormState>(),
@@ -82,6 +82,7 @@ class _AddHouseFormState extends State<AddHouseForm> {
       final response = await SingletonApiClient.apiClient
           .getBeneficiariesByVillageId(
             widget.villageId,
+            null,
             null,
             null,
             null,
@@ -135,7 +136,7 @@ class _AddHouseFormState extends State<AddHouseForm> {
     );
 
     logger.i("Collected Payload: ${payload.toJson().toString()}");
-    if (widget.initialData == null)
+    if (widget.initialData == null) {
       SingletonApiClient.apiClient
           .insertHouse(payload)
           .then((response) {
@@ -150,18 +151,20 @@ class _AddHouseFormState extends State<AddHouseForm> {
           .catchError((error) {
             logger.e(error: error, error);
             if (error is DioException) {
-              if (mounted)
+              if (mounted) {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+              }
             } else {
-              if (mounted)
+              if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Unexpected Error: $error")),
                 );
+              }
             }
           });
-    else
+    } else {
       SingletonApiClient.apiClient
           .updateHouse(widget.initialData!.plotId, updPayload)
           .then((response) {
@@ -176,17 +179,20 @@ class _AddHouseFormState extends State<AddHouseForm> {
           .catchError((error) {
             logger.e(error: error, error);
             if (error is DioException) {
-              if (mounted)
+              if (mounted) {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+              }
             } else {
-              if (mounted)
+              if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Unexpected Error: $error")),
                 );
+              }
             }
           });
+    }
   }
 
   @override
@@ -403,7 +409,6 @@ class _HomeDetailSubform extends StatefulWidget {
     required this.formKey,
     required this.villageId,
     this.preselectedFamily,
-    super.key,
   });
 
   @override

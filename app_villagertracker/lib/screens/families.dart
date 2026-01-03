@@ -33,18 +33,18 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   AppLogger logger = AppLogger();
   List<Set<String>> _optionsList = [
-    {"Filter by option", ""},
+    {"Filter", ""},
   ];
   String _selectedValue = "";
   String _searchText = "";
 
-  Future<void> getOptions() async {
+  Future<void> getOptions(BuildContext context) async {
     try {
       final options = await SingletonApiClient.apiClient.getOptions();
       setState(() {
         _optionsList =
             [
-              {"Filter by option", ""},
+              {AppLocalizations.of(context)?.filter ?? "Filter", ""},
             ] +
             (options.result?.items
                     .map((option) => {option.name, option.optionId})
@@ -71,6 +71,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
             _searchText.isEmpty ? null : _searchText,
             pageKey,
             _pageSize,
+            null,
           );
 
       // Normal response → return items
@@ -114,7 +115,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
           state.lastPageIsEmpty ? null : state.nextIntPageKey,
       fetchPage: (pageKey) => _fetchPageList(pageKey),
     );
-    getOptions();
+    getOptions(context);
   }
 
   @override
@@ -144,7 +145,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 Expanded(
                   flex: 5,
                   child: SearchBar(
-                    hintText: "Search Families",
+                    hintText: loc?.searchFamilies ?? "Search Families",
                     leading: Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -164,7 +165,9 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   child: Column(
                     children: [
                       ChipMenu(
-                        selected: _selectedValue != "Filter by option",
+                        selected:
+                            _selectedValue !=
+                            (AppLocalizations.of(context)?.filter ?? "Filter"),
                         menuItemList: _optionsList
                             .map((options) => (options.first, null))
                             .toList(),

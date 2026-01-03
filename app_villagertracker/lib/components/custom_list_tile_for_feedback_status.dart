@@ -247,9 +247,9 @@ class FeedbackDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (fbModel.statusHistory.isNotEmpty)
-                  ...fbModel.statusHistory
-                      .map((h) => FeedbackStatusTile(history: h))
-                      .toList()
+                  ...fbModel.statusHistory.map(
+                    (h) => FeedbackStatusTile(history: h),
+                  )
                 else
                   Text(
                     "No status updates yet",

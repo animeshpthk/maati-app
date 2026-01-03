@@ -36,7 +36,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
   String? _notes;
   List<String> _docsFiles = [];
   List<String> _photosFiles = [];
-  List<String> _optionsList = [];
+  final List<String> _optionsList = [];
 
   @override
   void initState() {
@@ -105,6 +105,7 @@ class _AddFamilyUpdateFormState extends State<AddFamilyUpdateForm> {
           spacing: 10,
           children: [
             TextFormField(
+              maxLength: 50,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 hintText: "Enter Headline",

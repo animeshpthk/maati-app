@@ -112,9 +112,10 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
   @override
   Widget build(BuildContext context) {
     final int userStatus = context.watch<AccessLevelProvider>().accessLevel;
+    final loc = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text("Verify Facility")),
+      appBar: AppBar(title: Text(loc?.verifyFacilities ?? "Verify Facility")),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
         child: Column(
@@ -155,7 +156,9 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SearchBar(
-                    hintText: "Search Facility Verifications",
+                    hintText:
+                        loc?.searchFacilities ??
+                        "Search Facility Verifications",
                     leading: const Icon(Icons.search),
                     padding: const WidgetStatePropertyAll<EdgeInsets>(
                       EdgeInsets.symmetric(horizontal: 16.0),
@@ -174,7 +177,10 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                         _pagingController.refresh();
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text("New Facility Verification"),
+                      label: Text(
+                        loc?.newFacilityVerification ??
+                            "New Facility Verification",
+                      ),
                     ),
                 ],
               ),
@@ -232,7 +238,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
   }
 
   Future<void> _openFacilityVerificationForm() async {
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
     String name = "";
     String comments = "";
     List<String> urls = [];
@@ -262,7 +268,7 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                 ),
                 const SizedBox(height: 40),
                 Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -305,8 +311,8 @@ class _VerifyFacilityScreenState extends State<VerifyFacilityScreen> {
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          if (_formKey.currentState?.validate() ?? false) {
-                            _formKey.currentState!.save();
+                          if (formKey.currentState?.validate() ?? false) {
+                            formKey.currentState!.save();
                             final action = FacilityVerificationPayload(
                               userId: user!.userId,
                               docs: urls + urlsPhotos,

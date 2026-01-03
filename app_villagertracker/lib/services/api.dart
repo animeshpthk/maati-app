@@ -234,6 +234,7 @@ abstract class ApiClient {
     @Query('mukhiyaName') String? search,
     @Query('page') int? page,
     @Query('limit') int? limit,
+    @Query('havePlot') bool? havePlot,
   );
   @GET('/families/{id}')
   Future<ApiResponse<Family>> getFamily(@Path('id') String familyId);
@@ -304,7 +305,7 @@ abstract class ApiClient {
   Future<ApiResponse> deleteFile(@Body() Map<String, String> url);
 
   @POST('/access')
-  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3_uri);
+  Future<ApiResponse<FileResponse>> getFile(@Body() Map<String, String> s3Uri);
 
   // NOTE: Remainder
 

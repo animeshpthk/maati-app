@@ -1,6 +1,6 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/plot_option_tile.dart';
-import 'package:app_villagertracker/main.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/building.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/screens/verify_plots.dart';
@@ -8,7 +8,6 @@ import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class HomeDetailsScreen extends StatefulWidget {
   final String plotId;
@@ -95,6 +94,7 @@ class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
     final size = MediaQuery.of(context).size;
     final scaleW = size.width / 400; // baseline width
     final scaleH = size.height / 800; // baseline height
+    final loc = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.home.mukhiyaName)),
       body: Padding(
@@ -109,11 +109,17 @@ class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
                 ).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
-              _buildRow("Type:", buildingType),
-              _buildRow("Village ID:", widget.villageId.toString()),
+              _buildRow("${loc?.type ?? "Type"}:", buildingType),
+              _buildRow(
+                "${loc?.villageId ?? "Village ID"}:",
+                widget.villageId.toString(),
+              ),
 
               SizedBox(height: 50),
-              Text("Stages", style: Theme.of(context).textTheme.headlineLarge),
+              Text(
+                loc?.stages ?? "Stages",
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
               SizedBox(height: 20),
               if (_optionsList.isNotEmpty)
                 ListView.builder(

@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/family.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:flutter/material.dart';
@@ -33,8 +34,9 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
   Widget build(BuildContext context) {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
+    final loc = AppLocalizations.of(context);
 
-    Widget _buildRow(String label, String value) {
+    Widget buildRow(String label, String value) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 2 * scaleH),
         child: Row(
@@ -137,7 +139,10 @@ class _CustomListTileForFamiliesState extends State<CustomListTileForFamilies> {
                     SizedBox(height: 12 * scaleH),
 
                     // Details in compact rows
-                    _buildRow("Family ID:", widget.family.familyId),
+                    buildRow(
+                      "${loc?.familyId ?? "Family ID"}:",
+                      widget.family.familyId,
+                    ),
                   ],
                 ),
               ),

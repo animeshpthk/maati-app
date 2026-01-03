@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_material.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/materials.dart' as mx;
 import 'package:app_villagertracker/screens/verify_materials.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -36,10 +37,14 @@ class _ViewMaterialScreenState extends State<ViewMaterialScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "${widget.type == 'house' ? "House" : "Community Facility"} Materials",
+          widget.type == 'house'
+              ? loc?.houseMaterials ?? "House Materials"
+              : loc?.communityFacilityMaterials ??
+                    "Community Facility Materials",
         ),
       ),
       body: Padding(

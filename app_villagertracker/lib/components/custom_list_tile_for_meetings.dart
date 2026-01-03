@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/docs_photos_preview.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/meeting.dart';
 import 'package:flutter/material.dart';
 
@@ -19,8 +20,9 @@ class CustomListTileForMeetings extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaleW = MediaQuery.of(context).size.width / 400;
     final scaleH = MediaQuery.of(context).size.height / 800;
+    final loc = AppLocalizations.of(context);
 
-    Widget _buildRow(String label, String value) {
+    Widget buildRow(String label, String value) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 4 * scaleH),
         child: Row(
@@ -49,7 +51,7 @@ class CustomListTileForMeetings extends StatelessWidget {
       );
     }
 
-    void _showOptionsSheet() {
+    void showOptionsSheet() {
       showModalBottomSheet(
         context: context,
         shape: RoundedRectangleBorder(
@@ -70,7 +72,10 @@ class CustomListTileForMeetings extends StatelessWidget {
                     size: iconSize,
                     color: Colors.orangeAccent,
                   ),
-                  title: Text("Edit Meeting", style: textStyle),
+                  title: Text(
+                    "${loc?.edit ?? "Edit"} ${loc?.meetings ?? "Meeting"}",
+                    style: textStyle,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onEdit();
@@ -82,7 +87,10 @@ class CustomListTileForMeetings extends StatelessWidget {
                     size: iconSize,
                     color: Colors.redAccent,
                   ),
-                  title: Text("Delete Meeting", style: textStyle),
+                  title: Text(
+                    "${loc?.delete ?? "Delete"} ${loc?.meetings ?? "Meeting"}",
+                    style: textStyle,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onDelete();
@@ -91,7 +99,7 @@ class CustomListTileForMeetings extends StatelessWidget {
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.close, size: iconSize),
-                  title: Text("Cancel", style: textStyle),
+                  title: Text(loc?.cancel ?? "Cancel", style: textStyle),
                   onTap: () => Navigator.pop(context),
                 ),
               ],
@@ -114,7 +122,7 @@ class CustomListTileForMeetings extends StatelessWidget {
       child: InkWell(
         onTap: null, // No tap action
         onLongPress: heldBy == meeting.heldBy
-            ? _showOptionsSheet
+            ? showOptionsSheet
             : null, // Long press
         borderRadius: BorderRadius.circular(12 * scaleW),
         child: Padding(
@@ -150,8 +158,8 @@ class CustomListTileForMeetings extends StatelessWidget {
                           : meeting.time.difference(DateTime.now()).inHours >= 0
                           ? "In ${meeting.time.difference(DateTime.now()).inHours} hours"
                           : meeting.time.difference(DateTime.now()).inDays < 0
-                          ? "${-meeting.time.difference(DateTime.now()).inDays} days ago"
-                          : "${-meeting.time.difference(DateTime.now()).inHours} hours ago",
+                          ? "${-meeting.time.difference(DateTime.now()).inDays} ${loc?.daysAgo ?? "days ago"}"
+                          : "${-meeting.time.difference(DateTime.now()).inHours} ${loc?.hoursAgo ?? "hours ago"}",
                       textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -173,9 +181,12 @@ class CustomListTileForMeetings extends StatelessWidget {
                 ).textTheme.bodyLarge?.copyWith(fontSize: 14 * scaleW),
               ),
               SizedBox(height: 16 * scaleH),
-              _buildRow("ID:", meeting.meetingId ?? ""),
-              _buildRow("Venue:", meeting.venue),
-              _buildRow("Attendees:", meeting.attendees.join(", ")),
+              buildRow("${loc?.id ?? "ID"}:", meeting.meetingId ?? ""),
+              buildRow("${loc?.venue ?? "Venue"}:", meeting.venue),
+              buildRow(
+                "${loc?.attendees ?? "Attendees"}:",
+                meeting.attendees.join(", "),
+              ),
               SizedBox(height: 16 * scaleH),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -187,12 +198,14 @@ class CustomListTileForMeetings extends StatelessWidget {
                       onPressed: () {
                         showModalBottomSheet(
                           context: context,
-                          builder: (context) =>
-                              DocumentPreviewBottomSheet(showPhotos: false),
+                          builder: (context) => DocumentPreviewBottomSheet(
+                            showPhotos: false,
+                            urls: meeting.docs ?? [],
+                          ),
                         );
                       },
                       label: Text(
-                        "Docs",
+                        loc?.documents ?? "Documents",
                         style: TextStyle(fontSize: 14 * scaleW),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -212,12 +225,14 @@ class CustomListTileForMeetings extends StatelessWidget {
                       onPressed: () {
                         showModalBottomSheet(
                           context: context,
-                          builder: (context) =>
-                              DocumentPreviewBottomSheet(showPhotos: true),
+                          builder: (context) => DocumentPreviewBottomSheet(
+                            showPhotos: true,
+                            urls: meeting.photos ?? [],
+                          ),
                         );
                       },
                       label: Text(
-                        "Photos",
+                        loc?.photos ?? "Photos",
                         style: TextStyle(fontSize: 14 * scaleW),
                       ),
                       icon: Icon(

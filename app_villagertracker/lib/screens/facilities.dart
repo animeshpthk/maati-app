@@ -1,5 +1,6 @@
 import 'package:app_villagertracker/components/auth_guard.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_facility.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/facilities.dart';
 import 'package:app_villagertracker/screens/verify_facilities.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -34,8 +35,9 @@ class _ViewFacilityScreenState extends State<ViewFacilityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text("Facilities")),
+      appBar: AppBar(title: Text(loc?.facilities ?? "Facilities")),
       body: Padding(
         padding: EdgeInsets.all(30),
         child: FutureBuilder(

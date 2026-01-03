@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
@@ -22,11 +23,10 @@ class _EditPlotFormState extends State<EditPlotForm> {
   AppLogger logger = AppLogger();
 
   DateTime? time;
-  List<File> galleryFiles = [];
   late String name;
   late String typeId;
   late String villageId;
-  String? familyId;
+  List<String> urls = <String>[];
   List<Map<String, String>> buildingTypeIdList = [];
 
   @override
@@ -36,7 +36,7 @@ class _EditPlotFormState extends State<EditPlotForm> {
     name = widget.plot.name;
     typeId = widget.plot.typeId;
     villageId = widget.plot.villageId;
-    familyId = widget.plot.familyId;
+    urls = widget.plot.docs;
     _getTypeIds();
   }
 
@@ -74,7 +74,7 @@ class _EditPlotFormState extends State<EditPlotForm> {
       name: name,
       typeId: typeId,
       villageId: villageId,
-      familyId: familyId == widget.plot.familyId ? null : familyId,
+      docs: urls,
       isEdit: true,
     );
   }
@@ -132,7 +132,6 @@ class _EditPlotFormState extends State<EditPlotForm> {
               name = nameUpdated;
             }),
           ),
-          const Divider(),
           DropdownButtonFormField<String>(
             initialValue: typeId,
             decoration: InputDecoration(
@@ -149,32 +148,36 @@ class _EditPlotFormState extends State<EditPlotForm> {
                 .toList(),
             onChanged: (value) {
               setState(() {
-                typeId = value ?? "btype_V001_1";
+                typeId = value ?? "";
               });
             },
           ),
 
-          const Divider(),
-          DropdownButtonFormField<String>(
-            initialValue: familyId,
-            decoration: InputDecoration(
-              labelText: "Choose Family",
-              border: OutlineInputBorder(),
-            ),
-            items: ["fam_V001_1", "fam_V001_2"]
-                .map(
-                  (option) => DropdownMenuItem(
-                    value: option,
-                    child: Text("Family ${option.split("_").last}: $option"),
-                  ),
-                )
-                .toList(),
-            onChanged: (value) {
-              setState(() {
-                familyId = familyId == value ? null : value;
-              });
-            },
-            validator: (value) => null,
+          // DropdownButtonFormField<String>(
+          //   initialValue: familyId,
+          //   decoration: InputDecoration(
+          //     labelText: "Choose Family",
+          //     border: OutlineInputBorder(),
+          //   ),
+          //   items: <String>[]
+          //       .map(
+          //         (option) => DropdownMenuItem(
+          //           value: option,
+          //           child: Text("Family ${option.split("_").last}: $option"),
+          //         ),
+          //       )
+          //       .toList(),
+          //   onChanged: (value) {
+          //     setState(() {
+          //       familyId = familyId == value ? null : value;
+          //     });
+          //   },
+          //   validator: (value) => null,
+          // ),
+          DocumentsField(
+            onChanged: (changedUrls) => setState(() {
+              urls = changedUrls;
+            }),
           ),
           SizedBox(height: 20),
           ElevatedButton(onPressed: _submitForm, child: const Text("Save")),

@@ -1,4 +1,5 @@
 import 'package:app_villagertracker/components/custom_list_tile_for_homes.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/house.dart';
 import 'package:app_villagertracker/services/logger.dart';
@@ -28,6 +29,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final size = MediaQuery.of(context).size;
     final scaleW = size.width / 400; // baseline width
     final scaleH = size.height / 800; // baseline height
@@ -43,14 +45,20 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
         child: ListView(
           children: [
             if (!isLoading && !isError) ...[
-              _buildRow("Mukhiya Name:", widget.house.mukhiyaName),
-              _buildRow("Family ID:", widget.house.familyId),
+              _buildRow(
+                "${loc?.mukhiyaName ?? "Mukhiya Name"}:",
+                widget.house.mukhiyaName,
+              ),
+              _buildRow(
+                "${loc?.familyId ?? "Family ID"}:",
+                widget.house.familyId,
+              ),
               SizedBox(height: 20 * scaleH),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      "Homes",
+                      loc?.homes ?? "Homes",
                       style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         fontSize: 24 * scaleW,
                         fontWeight: FontWeight.bold,

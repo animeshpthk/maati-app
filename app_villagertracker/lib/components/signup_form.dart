@@ -20,7 +20,7 @@ class FormWidget extends StatefulWidget {
 class _FormWidgetState extends State<FormWidget> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   AppLogger logger = AppLogger();
-  bool _obscureText = true;
+  final bool _obscureText = true;
   Rank _selectedRole = Rank.forestGuard;
   String _mobilenumber = "";
   String _officerId = "";
@@ -76,7 +76,7 @@ class _FormWidgetState extends State<FormWidget> {
   Widget build(BuildContext context) {
     final List<DropdownMenuEntry<Rank>> dropdownMenuEntries = [
       for (final rank in Rank.values)
-        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName),
+        DropdownMenuEntry<Rank>(value: rank, label: rank.displayName(context)),
     ];
 
     return LayoutBuilder(

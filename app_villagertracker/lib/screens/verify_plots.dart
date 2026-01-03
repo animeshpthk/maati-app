@@ -2,7 +2,6 @@ import 'package:app_villagertracker/components/add_plot_verification_form.dart';
 import 'package:app_villagertracker/components/custom_list_tile_for_plot_verifications.dart';
 import 'package:app_villagertracker/main.dart';
 import 'package:app_villagertracker/models/plot_verification.dart';
-import 'package:app_villagertracker/screens/add_plot_verification.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:app_villagertracker/services/logger.dart';
 import 'package:dio/dio.dart';

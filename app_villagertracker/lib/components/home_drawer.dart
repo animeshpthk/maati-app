@@ -23,7 +23,9 @@ class ProfileDrawer extends StatefulWidget {
 }
 
 class _ProfileDrawerState extends State<ProfileDrawer> {
+  bool reauthing = false;
   AppLogger logger = AppLogger();
+
   Widget _buildDetail(BuildContext context, String label, String value) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -35,14 +37,11 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
             label,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: scheme.onSurface, // heading text
+              color: scheme.onSurface,
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(color: scheme.onSurfaceVariant), // value text
-          ),
+          Text(value, style: TextStyle(color: scheme.onSurfaceVariant)),
           Divider(color: scheme.outlineVariant),
         ],
       ),
@@ -74,12 +73,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
       final payloadMap = json.decode(utf8.decode(base64Url.decode(normalized)));
 
       if (payloadMap is Map<String, dynamic> && payloadMap.containsKey('exp')) {
-        // 'iat' is usually seconds since epoch
         return DateTime.fromMillisecondsSinceEpoch(payloadMap['exp'] * 1000);
       }
-    } catch (_) {
-      // invalid token format
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -97,7 +93,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     final now = DateTime.now();
     setState(() {
       _remaining = dt.difference(now);
-      if (_remaining.isNegative) _remaining = Duration.zero; // expired
+      if (_remaining.isNegative) _remaining = Duration.zero;
     });
   }
 
@@ -126,107 +122,198 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     });
   }
 
+  Future<void> _handleReauth() async {
+    setState(() => reauthing = true);
+
+    try {
+      final response = await SingletonApiClient.apiClient.refresh();
+      if (response.token != null && response.token!.isNotEmpty) {
+        await AuthStorage.instance.setAccessToken(response.token!);
+        await AuthStorage.instance.setUser(response.user!);
+      } else {
+        await AuthStorage.instance.clearAll();
+        if (context.mounted) {
+          context.pushReplacement(
+            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+          );
+        }
+      }
+    } catch (error) {
+      if (error is DioException) {
+        if (error.response?.statusCode == 401 ||
+            error.response?.statusCode == 403) {
+          await AuthStorage.instance.clearAll();
+        } else {
+          logger.e(error: error, error.error);
+        }
+      } else {
+        logger.e(error, error: error);
+      }
+
+      if (context.mounted) {
+        context.pushReplacement(
+          "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => reauthing = false);
+      }
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final localizations = AppLocalizations.of(context);
 
     return Drawer(
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const SizedBox(height: 10),
+      child: Stack(
+        children: [
+          SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SizedBox(height: 10),
 
-            _buildDetail(context, "User Name", user?.name ?? "Loading"),
-            _buildDetail(context, "User Id", user?.userId ?? "Loading"),
-            _buildDetail(
-              context,
-              "User Rank",
-              user?.role.displayName ?? "Loading",
-            ),
-            _buildDetail(context, "Mobile", user?.mobile ?? "Loading"),
-            _buildDetail(context, "Email", user?.email ?? "Loading"),
-            _buildDetail(
-              context,
-              "Villages",
-              user?.villageID.join(', ') ?? "Loading",
-            ),
+                _buildDetail(
+                  context,
+                  localizations?.userName ?? "User Name",
+                  user?.name ?? "Loading",
+                ),
+                _buildDetail(
+                  context,
+                  localizations?.userId ?? "User Id",
+                  user?.userId ?? "Loading",
+                ),
+                _buildDetail(
+                  context,
+                  localizations?.userRank ?? "User Rank",
+                  user?.role.displayName(context) ?? "Loading",
+                ),
+                _buildDetail(
+                  context,
+                  localizations?.mobile ?? "Mobile",
+                  user?.mobile ?? "Loading",
+                ),
+                _buildDetail(
+                  context,
+                  localizations?.email ?? "Email",
+                  user?.email ?? "Loading",
+                ),
+                _buildDetail(
+                  context,
+                  localizations?.villages ?? "Villages",
+                  user?.villageID.join(', ') ?? "Loading",
+                ),
 
-            // _buildDetail(context, "Last Login IP", "1.6.29.197"),
-            // _buildDetail(context, "Last Login Device", "MAATI/1.0 (Android)"),
-            const SizedBox(height: 12),
-            Text(
-              _remaining > Duration.zero
-                  ? 'Session expires in: ${_formatDuration(_remaining)}'
-                  : 'Session expired',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurfaceVariant,
+                const SizedBox(height: 12),
+                Text(
+                  _remaining > Duration.zero
+                      ? '${localizations?.sessionExpiresIn ?? "Session expires in"}: ${_formatDuration(_remaining)}'
+                      : 'Session expired',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: reauthing ? null : _handleReauth,
+                  child: Text(
+                    localizations?.reAuthenticateEmployee ??
+                        "Re-Authenticate Employee",
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: _logoutConfirmation,
+                  child: Text(localizations?.logout ?? "Logout"),
+                ),
+                const SizedBox(height: 10),
+
+                ElevatedButton(
+                  onPressed: widget.toggleTheme,
+                  child: Text(localizations?.changeTheme ?? "Change Theme"),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: widget.toggleLocale,
+                  child: Text(
+                    AppLocalizations.of(context)?.switchToHindi ??
+                        "Switch to English",
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Loading overlay
+          if (reauthing)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withOpacity(0.7),
+                child: SafeArea(
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 50,
+                            height: 50,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            //localizations?.reAuthenticating ??
+                            "Re-authenticating...",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            //localizations?.pleaseWait ??
+                            "Please wait a moment",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await SingletonApiClient.apiClient
-                    .refresh()
-                    .then((response) async {
-                      if (response.token != null &&
-                          response.token!.isNotEmpty) {
-                        await AuthStorage.instance.setAccessToken(
-                          response.token!,
-                        );
-                        await AuthStorage.instance.setUser(response.user!);
-                      } else {
-                        AuthStorage.instance.clearAll();
-                        if (context.mounted) {
-                          context.pushReplacement(
-                            "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                          );
-                        }
-                      }
-                    })
-                    .catchError((error) {
-                      if (error is DioException &&
-                          (error.response!.statusCode == 401 ||
-                              error.response!.statusCode == 403)) {
-                        AuthStorage.instance.clearAll();
-                      } else if (error is DioException) {
-                        logger.e(error: error, error.error);
-                      } else {
-                        logger.e(error, error: error);
-                      }
-                      if (context.mounted) {
-                        context.pushReplacement(
-                          "/home?refresh=${DateTime.now().millisecondsSinceEpoch.toString()}",
-                        );
-                      }
-                    });
-              },
-              child: const Text("Re-Authenticate Employee"),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: _logoutConfirmation,
-              child: const Text("Logout"),
-            ),
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              onPressed: widget.toggleTheme,
-              child: const Text("Change Theme"),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: widget.toggleLocale,
-              child: Text(
-                AppLocalizations.of(context)?.languageToggle ??
-                    "Switch to English",
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -235,15 +322,18 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     showDialog(
       context: context,
       builder: (context) {
+        final localizations = AppLocalizations.of(context);
         return AlertDialog(
-          title: Text("Log Out"),
-          content: Text("Are you sure you want to logout?"),
+          title: Text(localizations?.logout ?? "Log Out"),
+          content: Text(
+            localizations?.logoutCnf ?? "Are you sure you want to logout?",
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
               },
-              child: Text("Cancel"),
+              child: Text(localizations?.cancel ?? "Cancel"),
             ),
             ElevatedButton(
               onPressed: () {
@@ -254,7 +344,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 });
               },
               style: context.buttons.delete,
-              child: Text("Log Out"),
+              child: Text(localizations?.logout ?? "Log Out"),
             ),
           ],
         );

@@ -1,6 +1,5 @@
 import 'package:app_villagertracker/components/heroes.dart';
 import 'package:app_villagertracker/components/signup_form.dart';
-import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

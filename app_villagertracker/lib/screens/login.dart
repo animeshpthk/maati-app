@@ -36,12 +36,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isSquareish = (size.height / size.width) < 1.3;
+    final loc = AppLocalizations.of(context);
     return Stack(
       children: [
         PopScope(
           canPop: !_isLoading,
           child: Scaffold(
-            appBar: AppBar(title: const Text("Login")),
+            appBar: AppBar(title: Text(loc?.login ?? "Login")),
             body: LayoutBuilder(
               builder: (context, constraints) {
                 final height = constraints.maxHeight;
@@ -79,13 +80,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               TextButton(
                                 onPressed: () {},
-                                child: const Text("Forgot Password?"),
+                                child: Text(
+                                  loc?.forgotPassword ?? "Forgot Password?",
+                                ),
                               ),
                               TextButton(
                                 onPressed: () {
                                   context.push('/welcome/signup');
                                 },
-                                child: const Text("Sign Up"),
+                                child: Text(loc?.signUp ?? "Sign Up"),
                               ),
                             ],
                           ),

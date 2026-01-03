@@ -60,7 +60,7 @@ class _PhotosFieldState extends State<PhotosField> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              "Max Size: ${MAXFILESIZE} MB per image",
+              "Max Size: $MAXFILESIZE MB per image",
               style: TextStyle(fontSize: screenWidth * 0.035),
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -116,10 +116,11 @@ class _PhotosFieldState extends State<PhotosField> {
                             child: FutureBuilder<Uint8List>(
                               future: photo.readAsBytes(),
                               builder: (context, snapshot) {
-                                if (!snapshot.hasData)
+                                if (!snapshot.hasData) {
                                   return Center(
                                     child: CircularProgressIndicator(),
                                   );
+                                }
                                 return Image.memory(
                                   snapshot.data!,
                                   width: itemWidth,
@@ -322,10 +323,11 @@ class _PhotosFieldState extends State<PhotosField> {
       });
 
       logger.i("Uploaded Photos: $newUrls");
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text("Photos Uploaded Successfully")));
+      }
     } catch (error, st) {
       logger.e("uploadPhotos error", error: error, stackTrace: st);
       if (mounted) {
@@ -364,15 +366,17 @@ class _PhotosFieldState extends State<PhotosField> {
 
                 setState(() {
                   pickedPhotos.removeAt(index);
-                  if (url != null && urlList.length > index)
+                  if (url != null && urlList.length > index) {
                     urlList.removeAt(index);
+                  }
                   widget.onChanged(List<String>.from(urlList));
                 });
 
-                if (parentContext.mounted)
+                if (parentContext.mounted) {
                   ScaffoldMessenger.of(parentContext).showSnackBar(
                     const SnackBar(content: Text("Photo deleted successfully")),
                   );
+                }
                 setState(() {
                   _isLoading = false;
                 });
