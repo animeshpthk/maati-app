@@ -1,3 +1,4 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class NameField extends StatelessWidget {
@@ -7,11 +8,12 @@ class NameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return TextFormField(
       maxLength: 30,
       initialValue: initialValue,
       decoration: InputDecoration(
-        hintText: "Enter Name",
+        hintText: loc?.name ?? "Name",
         border: OutlineInputBorder(),
       ),
       validator: (value) {

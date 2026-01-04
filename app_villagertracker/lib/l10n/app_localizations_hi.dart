@@ -9,6 +9,78 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get approved => 'सही पाया गया';
+
+  @override
+  String get rejected => 'अस्वीकार करें';
+
+  @override
+  String get takeAction => 'कदम उठाएं';
+
+  @override
+  String get time => 'समय';
+
+  @override
+  String get verifier => 'जाँचकर्ता';
+
+  @override
+  String get status => 'स्टेटस';
+
+  @override
+  String get currentStatus => 'मौजूदा स्टेटस';
+
+  @override
+  String get statusHistory => 'पुराना रिकॉर्ड';
+
+  @override
+  String get feedbackDetails => 'फीडबैक विवरण';
+
+  @override
+  String get justNow => 'अभी';
+
+  @override
+  String get pleaseWait => 'कृपया कुछ देर इंतज़ार करें';
+
+  @override
+  String get notAvailable => 'उपलब्ध नहीं है';
+
+  @override
+  String get viewFeedbacks => 'फीडबैक देखें';
+
+  @override
+  String get maxSize => 'अधिकतम';
+
+  @override
+  String get perFile => 'प्रति फ़ाइल';
+
+  @override
+  String get name => 'नाम';
+
+  @override
+  String get feedbackType => 'फीडबैक का प्रकार';
+
+  @override
+  String get plot => 'प्लॉट';
+
+  @override
+  String get family => 'परिवार';
+
+  @override
+  String get village => 'गांव';
+
+  @override
+  String get other => 'अन्य';
+
+  @override
+  String get feedback => 'फीडबैक';
+
+  @override
+  String get complaint => 'कंप्लेंट';
+
+  @override
+  String get feedbackOrComplete => 'फीडबैक या कंप्लेंट';
+
+  @override
   String get viewDocs => 'डॉक्यूमेंट देखें';
 
   @override
@@ -180,6 +252,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get submit => 'सबमिट करें';
 
   @override
+  String get searchFeedbacks => 'फीडबैक खोजें';
+
+  @override
   String get searchMeetings => 'बैठक खोजें';
 
   @override
@@ -225,6 +300,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showMore => 'और देखें';
 
   @override
+  String get showLess => 'कम दिखाएँ';
+
+  @override
   String get created => 'बनाया गया';
 
   @override
@@ -244,9 +322,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get villageId => 'गाँव आईडी';
-
-  @override
-  String get family => 'परिवार';
 
   @override
   String get newVerification => 'नया चेक';

@@ -1,5 +1,6 @@
 // feedback_widgets.dart
 import 'package:app_villagertracker/components/custom_list_tile_for_feedback_status.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/user.dart';
 import 'package:app_villagertracker/services/secure_storage.dart';
 import 'package:flutter/material.dart';
@@ -43,8 +44,9 @@ class FeedbackDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text("Feedback Details")),
+      appBar: AppBar(title: Text(loc?.feedbackDetails ?? "Feedback Details")),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: FutureBuilder<fb.Feedback>(
@@ -82,21 +84,37 @@ class FeedbackDetailsScreen extends StatelessWidget {
             final fbModel = snapshot.data!;
             return ListView(
               children: [
-                _detailRow(context, "Feedback ID", fbModel.feedbackId),
+                _detailRow(context, loc?.id ?? "ID", fbModel.feedbackId),
                 _detailRow(
                   context,
-                  "Feedback Type",
-                  fbModel.feedbackType.displayName,
+                  loc?.feedbackType ?? "Feedback Type",
+                  fbModel.feedbackType.displayName(context),
                 ),
-                _detailRow(context, "Category", fbModel.type.displayName),
-                _detailRow(context, "Name", fbModel.name),
-                _detailRow(context, "Mobile", fbModel.mobile),
-                _detailRow(context, "Email", fbModel.email),
-                _detailRow(context, "Village ID", fbModel.villageId),
-                _detailRow(context, "Plot ID", fbModel.plotId ?? "Invalid"),
+                _detailRow(
+                  context,
+                  loc?.type ?? "Type",
+                  fbModel.type.displayName(context),
+                ),
+                _detailRow(context, loc?.name ?? "Name", fbModel.name),
+                _detailRow(context, loc?.mobile ?? "Mobile", fbModel.mobile),
+                _detailRow(
+                  context,
+                  loc?.email ?? "Email",
+                  fbModel.email ?? loc?.notAvailable ?? "Not Available",
+                ),
+                _detailRow(
+                  context,
+                  loc?.villageId ?? "Village ID",
+                  fbModel.villageId,
+                ),
+                _detailRow(
+                  context,
+                  "${loc?.plot ?? "Plot"} ${loc?.id ?? "ID"}",
+                  fbModel.plotId ?? loc?.notAvailable ?? "Not Available",
+                ),
                 const SizedBox(height: 20),
                 Text(
-                  "Comments:",
+                  "${loc?.comments ?? "Comments"}:",
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -105,11 +123,11 @@ class FeedbackDetailsScreen extends StatelessWidget {
                 Text(
                   fbModel.comments.isNotEmpty
                       ? fbModel.comments
-                      : "No comments provided",
+                      : loc?.notAvailable ?? "Not Available",
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  "Status History",
+                  loc?.statusHistory ?? "Status History",
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 12),
@@ -127,19 +145,23 @@ class FeedbackDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _detailRow(
                   context,
-                  "Current Status",
+                  loc?.currentStatus ?? "Current Status",
                   fbModel.currentStatus.toString(),
                 ),
                 _detailRow(
                   context,
-                  "Inserted At",
+                  loc?.created ?? "Created",
                   fbModel.insertedAt.toString(),
                 ),
-                _detailRow(context, "Updated At", fbModel.updatedAt.toString()),
+                _detailRow(
+                  context,
+                  loc?.verified ?? "Verified",
+                  fbModel.updatedAt.toString(),
+                ),
 
                 SizedBox(height: 30),
                 ElevatedButton(
-                  child: Text("Take Action"),
+                  child: Text(loc?.takeAction ?? "Take Action"),
                   onPressed: () {
                     _openFeedbackActionForm(context, feedbackId);
                   },
@@ -158,7 +180,7 @@ class FeedbackDetailsScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text("$label:", style: const TextStyle(fontWeight: FontWeight.bold)),
           Flexible(child: Text(value, textAlign: TextAlign.end)),
         ],
       ),
@@ -169,6 +191,7 @@ class FeedbackDetailsScreen extends StatelessWidget {
 void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
   final formKey = GlobalKey<FormState>();
   final TextEditingController commentsController = TextEditingController();
+  final loc = AppLocalizations.of(context);
   int status = 1; // default status
 
   User? user = await AuthStorage.instance.getUser();
@@ -190,7 +213,7 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                "Submit Feedback Action",
+                loc?.takeAction ?? "Take Action",
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 40),
@@ -202,8 +225,8 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                     TextFormField(
                       controller: commentsController,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: "Comments",
+                      decoration: InputDecoration(
+                        labelText: loc?.comments ?? "Comments",
                         border: OutlineInputBorder(),
                       ),
                       validator: (val) =>
@@ -212,9 +235,15 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
                       initialValue: status,
-                      items: const [
-                        DropdownMenuItem(value: -1, child: Text("Rejected")),
-                        DropdownMenuItem(value: 1, child: Text("Approved")),
+                      items: [
+                        DropdownMenuItem(
+                          value: -1,
+                          child: Text(loc?.rejected ?? "Rejected"),
+                        ),
+                        DropdownMenuItem(
+                          value: 1,
+                          child: Text(loc?.approved ?? "Approved"),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) status = val;
@@ -232,11 +261,14 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                             userId: user!.userId,
                             comments: commentsController.text,
                             status: status,
+                            verifier: user.name,
                           );
 
+                          alogger.i(action.toJson());
                           try {
                             await SingletonApiClient.apiClient.updateFeedback(
                               action,
+                              feedbackId,
                             );
                             if (context.mounted) {
                               Navigator.pop(context);
@@ -247,6 +279,7 @@ void _openFeedbackActionForm(BuildContext context, String feedbackId) async {
                               );
                             }
                           } catch (err) {
+                            alogger.e(err, error: err);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text("Error: $err")),

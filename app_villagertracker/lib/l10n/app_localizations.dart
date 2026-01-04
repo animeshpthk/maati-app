@@ -95,6 +95,150 @@ abstract class AppLocalizations {
     Locale('hi')
   ];
 
+  /// No description provided for @approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get approved;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
+  /// No description provided for @takeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Action'**
+  String get takeAction;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @verifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifier'**
+  String get verifier;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @currentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Status'**
+  String get currentStatus;
+
+  /// No description provided for @statusHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Status History'**
+  String get statusHistory;
+
+  /// No description provided for @feedbackDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback Details'**
+  String get feedbackDetails;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @pleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment'**
+  String get pleaseWait;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Available'**
+  String get notAvailable;
+
+  /// No description provided for @viewFeedbacks.
+  ///
+  /// In en, this message translates to:
+  /// **'View Feedbacks'**
+  String get viewFeedbacks;
+
+  /// No description provided for @maxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Size'**
+  String get maxSize;
+
+  /// No description provided for @perFile.
+  ///
+  /// In en, this message translates to:
+  /// **'per file'**
+  String get perFile;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @feedbackType.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback Type'**
+  String get feedbackType;
+
+  /// No description provided for @plot.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot'**
+  String get plot;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @village.
+  ///
+  /// In en, this message translates to:
+  /// **'Village'**
+  String get village;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get other;
+
+  /// No description provided for @feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get feedback;
+
+  /// No description provided for @complaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint'**
+  String get complaint;
+
+  /// No description provided for @feedbackOrComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback or Complaint'**
+  String get feedbackOrComplete;
+
   /// No description provided for @viewDocs.
   ///
   /// In en, this message translates to:
@@ -437,6 +581,12 @@ abstract class AppLocalizations {
   /// **'submit'**
   String get submit;
 
+  /// No description provided for @searchFeedbacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Feedbacks'**
+  String get searchFeedbacks;
+
   /// No description provided for @searchMeetings.
   ///
   /// In en, this message translates to:
@@ -527,6 +677,12 @@ abstract class AppLocalizations {
   /// **'show more'**
   String get showMore;
 
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'show less'**
+  String get showLess;
+
   /// No description provided for @created.
   ///
   /// In en, this message translates to:
@@ -568,12 +724,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'villageId'**
   String get villageId;
-
-  /// No description provided for @family.
-  ///
-  /// In en, this message translates to:
-  /// **'Family'**
-  String get family;
 
   /// No description provided for @newVerification.
   ///

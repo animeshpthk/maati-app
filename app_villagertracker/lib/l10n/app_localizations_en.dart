@@ -9,6 +9,78 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get approved => 'Approved';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get takeAction => 'Take Action';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get verifier => 'Verifier';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get currentStatus => 'Current Status';
+
+  @override
+  String get statusHistory => 'Status History';
+
+  @override
+  String get feedbackDetails => 'Feedback Details';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String get pleaseWait => 'Please wait a moment';
+
+  @override
+  String get notAvailable => 'Not Available';
+
+  @override
+  String get viewFeedbacks => 'View Feedbacks';
+
+  @override
+  String get maxSize => 'Max Size';
+
+  @override
+  String get perFile => 'per file';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get feedbackType => 'Feedback Type';
+
+  @override
+  String get plot => 'Plot';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get village => 'Village';
+
+  @override
+  String get other => 'Others';
+
+  @override
+  String get feedback => 'Feedback';
+
+  @override
+  String get complaint => 'Complaint';
+
+  @override
+  String get feedbackOrComplete => 'Feedback or Complaint';
+
+  @override
   String get viewDocs => 'View Docs';
 
   @override
@@ -180,6 +252,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submit => 'submit';
 
   @override
+  String get searchFeedbacks => 'Search Feedbacks';
+
+  @override
   String get searchMeetings => 'search meetings';
 
   @override
@@ -225,6 +300,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showMore => 'show more';
 
   @override
+  String get showLess => 'show less';
+
+  @override
   String get created => 'created';
 
   @override
@@ -244,9 +322,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get villageId => 'villageId';
-
-  @override
-  String get family => 'Family';
 
   @override
   String get newVerification => 'New verification';

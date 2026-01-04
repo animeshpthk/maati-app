@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app_villagertracker/components/add_meeting_form/documents_field.dart';
 import 'package:app_villagertracker/components/add_plot_form/name_field.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/feedback.dart';
 import 'package:app_villagertracker/models/villages.dart';
 import 'package:app_villagertracker/services/api.dart';
@@ -72,7 +73,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
         type: selectedType,
         name: _name,
         mobile: _mobile!,
-        email: _emailId!,
+        email: _emailId == null
+            ? null
+            : _emailId!.isEmpty
+            ? null
+            : _emailId,
         villageId: _villageId!,
         comments: _comment!,
         docs: _uploadedDocs,
@@ -127,6 +132,7 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return SingleChildScrollView(
       child: Form(
         key: _formKey,
@@ -135,7 +141,7 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
           spacing: 10,
           children: [
             _rowBuilder(
-              "Feedback or Complaint:",
+              loc?.feedbackOrComplete ?? "Feedback or Complaint:",
               DropdownMenuFormField<FeedbackType>(
                 width: double.infinity,
                 menuStyle: MenuStyle(
@@ -146,8 +152,10 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
                 inputDecorationTheme: Theme.of(context).inputDecorationTheme,
                 dropdownMenuEntries: FeedbackType.values
                     .map(
-                      (ft) =>
-                          DropdownMenuEntry(value: ft, label: ft.displayName),
+                      (ft) => DropdownMenuEntry(
+                        value: ft,
+                        label: ft.displayName(context),
+                      ),
                     )
                     .toList(),
                 onSelected: (value) {
@@ -157,7 +165,7 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "Feedback Type",
+              loc?.feedbackType ?? "Feedback Type",
               DropdownMenuFormField<Type>(
                 width: double.infinity,
                 menuStyle: MenuStyle(
@@ -168,8 +176,10 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
                 inputDecorationTheme: Theme.of(context).inputDecorationTheme,
                 dropdownMenuEntries: Type.values
                     .map(
-                      (ft) =>
-                          DropdownMenuEntry(value: ft, label: ft.displayName),
+                      (ft) => DropdownMenuEntry(
+                        value: ft,
+                        label: ft.displayName(context),
+                      ),
                     )
                     .toList(),
                 onSelected: (value) {
@@ -183,7 +193,7 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "Village:",
+              loc?.village ?? "Village",
               DropdownMenuFormField<String>(
                 initialSelection: null,
                 menuStyle: MenuStyle(
@@ -214,7 +224,7 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "Name:",
+              loc?.name ?? "Name",
               NameField(
                 onSaved: (name) => setState(() {
                   _name = name;
@@ -222,9 +232,9 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "E-mail",
+              loc?.email ?? "E-mail",
               TextFormField(
-                decoration: InputDecoration(hintText: "Enter E-mail"),
+                decoration: InputDecoration(hintText: loc?.email ?? "E-mail"),
                 validator: (value) => emailValidator(value),
                 onSaved: (email) => setState(() {
                   _emailId = email ?? "";
@@ -232,9 +242,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "Mobile",
+              loc?.mobile ?? "Mobile",
               TextFormField(
-                decoration: InputDecoration(hintText: "Enter Mobile Number"),
+                decoration: InputDecoration(
+                  hintText: loc?.mobile ?? "Mobile Number",
+                ),
                 validator: (value) => mobileValidator(value),
                 onSaved: (mobile) => setState(() {
                   _mobile = mobile ?? "";
@@ -242,9 +254,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ),
             _rowBuilder(
-              "Comment:",
+              loc?.comments ?? "Comment",
               TextFormField(
-                decoration: InputDecoration(hintText: "Enter Comment"),
+                decoration: InputDecoration(
+                  hintText: loc?.comments ?? "Comment",
+                ),
                 validator: (value) => requiredValidator(value),
                 onSaved: (comment) => setState(() {
                   _comment = comment ?? "";
@@ -253,9 +267,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
             ),
             if (selectedType == Type.plot) ...[
               _rowBuilder(
-                "Plot ID:",
+                "${loc?.plot ?? "Plot"} ${loc?.id ?? "ID"}",
                 TextFormField(
-                  decoration: InputDecoration(hintText: "Enter Plot Id"),
+                  decoration: InputDecoration(
+                    hintText: "${loc?.plot ?? "Plot"} ${loc?.id ?? "ID"}",
+                  ),
                   validator: (value) => requiredValidator(value),
                   onSaved: (plotId) => setState(() {
                     _plotId = plotId ?? "";
@@ -264,9 +280,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               ),
             ] else if (selectedType == Type.family) ...[
               _rowBuilder(
-                "Family ID:",
+                loc?.familyId ?? "Family ID",
                 TextFormField(
-                  decoration: InputDecoration(hintText: "Enter Family Id"),
+                  decoration: InputDecoration(
+                    hintText: loc?.familyId ?? "Family ID",
+                  ),
                   validator: (value) => requiredValidator(value),
                   onSaved: (familyId) => setState(() {
                     _familyId = familyId ?? "";
@@ -283,7 +301,10 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
               },
             ),
             SizedBox(height: 20),
-            ElevatedButton(onPressed: _submitForm, child: Text("Submit")),
+            ElevatedButton(
+              onPressed: _submitForm,
+              child: Text(loc?.submit ?? "Submit"),
+            ),
           ],
         ),
       ),
@@ -295,7 +316,7 @@ Widget _rowBuilder(String desc, Widget formW) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Expanded(child: Text(desc)),
+      Expanded(child: Text("$desc:")),
       Expanded(flex: 3, child: formW),
     ],
   );
@@ -308,7 +329,7 @@ String? requiredValidator(dynamic value) {
 
 String? emailValidator(String? value) {
   if (value == null || value.isEmpty) {
-    return "Required";
+    return null;
   } else if (!isEmail(value)) {
     return "Invalid E-mail";
   }

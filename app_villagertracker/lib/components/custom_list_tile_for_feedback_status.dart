@@ -1,4 +1,5 @@
 // feedback_widgets.dart
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/status_history.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ class FeedbackListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timeAgo = _formatTimeAgo(feedback.insertedAt);
+    final loc = AppLocalizations.of(context);
 
     return InkWell(
       onTap: () {
@@ -40,7 +42,7 @@ class FeedbackListTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    feedback.feedbackType.displayName,
+                    feedback.feedbackType.displayName(context),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.black.withValues(alpha: 0.6),
@@ -68,10 +70,13 @@ class FeedbackListTile extends StatelessWidget {
               const SizedBox(height: 20),
 
               // info rows
-              _buildRow("Category:", feedback.type.displayName),
+              _buildRow("Category:", feedback.type.displayName(context)),
               _buildRow("Name:", feedback.name),
               _buildRow("Mobile:", feedback.mobile),
-              _buildRow("Email:", feedback.email),
+              _buildRow(
+                "Email:",
+                feedback.email ?? loc?.notAvailable ?? "Not Available",
+              ),
               const SizedBox(height: 10),
 
               const Divider(height: 10, color: Colors.white),
@@ -176,6 +181,7 @@ class FeedbackDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text("Feedback Details")),
       body: Padding(
@@ -219,12 +225,20 @@ class FeedbackDetailsScreen extends StatelessWidget {
                 _detailRow(
                   context,
                   "Feedback Type",
-                  fbModel.feedbackType.displayName,
+                  fbModel.feedbackType.displayName(context),
                 ),
-                _detailRow(context, "Category", fbModel.type.displayName),
+                _detailRow(
+                  context,
+                  "Category",
+                  fbModel.type.displayName(context),
+                ),
                 _detailRow(context, "Name", fbModel.name),
                 _detailRow(context, "Mobile", fbModel.mobile),
-                _detailRow(context, "Email", fbModel.email),
+                _detailRow(
+                  context,
+                  "Email",
+                  fbModel.email ?? loc?.notAvailable ?? "Not Available",
+                ),
                 _detailRow(context, "Village ID", fbModel.villageId),
                 _detailRow(context, "Plot ID", fbModel.plotId ?? "Invalid"),
                 const SizedBox(height: 20),
@@ -298,6 +312,7 @@ class FeedbackStatusTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Card(
       elevation: 2,
       color: Theme.of(context).colorScheme.secondaryContainer,
@@ -308,12 +323,15 @@ class FeedbackStatusTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _statusRow("Status (code):", history.status.toString()),
-            _statusRow("Verifier:", history.verifier),
-            _statusRow("Time:", history.time.toString().substring(0, 16)),
+            _statusRow(loc?.status ?? "Status", history.status.toString()),
+            _statusRow(loc?.verifier ?? "Verifier", history.verifier),
+            _statusRow(
+              loc?.time ?? "Time",
+              history.time.toString().substring(0, 16),
+            ),
             const SizedBox(height: 10),
             Text(
-              "Comments:",
+              "${loc?.comments ?? "Comments"}:",
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -322,7 +340,7 @@ class FeedbackStatusTile extends StatelessWidget {
             Text(
               history.comments.isNotEmpty
                   ? history.comments
-                  : "No comments provided",
+                  : loc?.notAvailable ?? "Not Available",
             ),
           ],
         ),
@@ -336,7 +354,7 @@ class FeedbackStatusTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text("$label:", style: const TextStyle(fontWeight: FontWeight.bold)),
           Flexible(child: Text(value)),
         ],
       ),
