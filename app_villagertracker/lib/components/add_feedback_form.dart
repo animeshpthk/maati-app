@@ -72,7 +72,11 @@ class _AddFeedbackFormState extends State<AddFeedbackForm> {
         type: selectedType,
         name: _name,
         mobile: _mobile!,
-        email: _emailId!,
+        email: _emailId == null
+            ? null
+            : _emailId!.isEmpty
+            ? null
+            : _emailId,
         villageId: _villageId!,
         comments: _comment!,
         docs: _uploadedDocs,
@@ -308,7 +312,7 @@ String? requiredValidator(dynamic value) {
 
 String? emailValidator(String? value) {
   if (value == null || value.isEmpty) {
-    return "Required";
+    return null;
   } else if (!isEmail(value)) {
     return "Invalid E-mail";
   }

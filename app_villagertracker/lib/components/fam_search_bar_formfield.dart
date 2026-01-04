@@ -10,7 +10,7 @@ class FamilySearchDropdownField extends StatefulWidget {
   final Function(FamilySmall?) onSelected;
   final String? label;
 
-  /// NEW — mukhiyaName string
+  /// Initial mukhiyaName string to pre-select
   final String? initialValue;
 
   const FamilySearchDropdownField({

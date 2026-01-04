@@ -96,7 +96,7 @@ class FeedbackPayload {
   final Type type;
   final String name;
   final String mobile;
-  final String email;
+  final String? email;
   final String villageId;
   final String? familyId;
   final String? plotId;
@@ -108,7 +108,7 @@ class FeedbackPayload {
     required this.type,
     required this.name,
     required this.mobile,
-    required this.email,
+    this.email,
     required this.villageId,
     this.familyId,
     this.plotId,

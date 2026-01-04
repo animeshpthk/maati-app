@@ -12,7 +12,7 @@ FeedbackPayload _$FeedbackPayloadFromJson(Map<String, dynamic> json) =>
       type: typeFromJson(json['type'] as String),
       name: json['name'] as String,
       mobile: json['mobile'] as String,
-      email: json['email'] as String,
+      email: json['email'] as String?,
       villageId: json['villageId'] as String,
       familyId: json['familyId'] as String?,
       plotId: json['plotId'] as String?,
