@@ -286,19 +286,19 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Text(
-                            //localizations?.reAuthenticating ??
-                            "Re-authenticating...",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
+                          // Text(
+                          //   //localizations?.reAuthenticating ??
+                          //   "Re-authenticating...",
+                          //   style: TextStyle(
+                          //     fontSize: 16,
+                          //     fontWeight: FontWeight.w600,
+                          //     color: Theme.of(context).colorScheme.onSurface,
+                          //   ),
+                          // ),
+                          // const SizedBox(height: 8),
                           Text(
                             //localizations?.pleaseWait ??
-                            "Please wait a moment",
+                            localizations?.pleaseWait ?? "Please wait a moment",
                             style: TextStyle(
                               fontSize: 14,
                               color: Theme.of(

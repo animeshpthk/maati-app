@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:app_villagertracker/components/document_previewer.dart';
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/services/api.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
@@ -40,6 +41,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
@@ -56,7 +58,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              "Max Size: $MAXFILESIZE MB per file",
+              "${loc?.maxSize ?? "Max Size"}: $MAXFILESIZE MB ${loc?.perFile ?? "per file"}",
               style: TextStyle(
                 fontSize: screenWidth * 0.035,
               ), // responsive text
@@ -88,7 +90,7 @@ class _DocumentsFieldState extends State<DocumentsField> {
                             ),
                             SizedBox(height: itemHeight * 0.05),
                             Text(
-                              "Add Doc",
+                              loc?.addDocs ?? "add docs",
                               style: TextStyle(fontSize: textFontSize),
                               textAlign: TextAlign.center,
                             ),

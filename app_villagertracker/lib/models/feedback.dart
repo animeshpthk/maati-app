@@ -1,17 +1,20 @@
+import 'package:app_villagertracker/l10n/app_localizations.dart';
 import 'package:app_villagertracker/models/status_history.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:flutter/material.dart';
 
 part 'feedback.g.dart';
 
 enum FeedbackType { feedback, complaint }
 
 extension FeedbackTypeExtension on FeedbackType {
-  String get displayName {
+  String displayName(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     switch (this) {
       case FeedbackType.feedback:
-        return 'Feedback';
+        return loc?.feedback ?? 'Feedback';
       case FeedbackType.complaint:
-        return 'Complaint';
+        return loc?.complaint ?? 'Complaint';
     }
   }
 
@@ -43,16 +46,17 @@ String feedbackTypeToJson(FeedbackType feedbackType) => feedbackType.outputName;
 enum Type { plot, family, village, others }
 
 extension TypeExtension on Type {
-  String get displayName {
+  String displayName(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     switch (this) {
       case Type.plot:
-        return 'Plot';
+        return loc?.plot ?? 'Plot';
       case Type.family:
-        return 'Family';
+        return loc?.family ?? 'Family';
       case Type.village:
-        return 'Village';
+        return loc?.village ?? 'Village';
       case Type.others:
-        return 'Others';
+        return loc?.other ?? 'Others';
     }
   }
 
@@ -146,12 +150,11 @@ class FeedbackShort {
   final Type type;
   final String name;
   final String mobile;
-  final String email;
+  final String? email;
   final String villageId;
   final String? plotId;
   final String? familyId;
   final String comments;
-  final List<String> docs;
   final DateTime insertedAt;
   final DateTime updatedAt;
   FeedbackShort({
@@ -160,12 +163,11 @@ class FeedbackShort {
     required this.type,
     required this.name,
     required this.mobile,
-    required this.email,
+    this.email,
     required this.villageId,
     this.plotId,
     this.familyId,
     required this.comments,
-    required this.docs,
     required this.insertedAt,
     required this.updatedAt,
   });
@@ -190,7 +192,7 @@ class Feedback {
   final Type type;
   final String name;
   final String mobile;
-  final String email;
+  final String? email;
   final String villageId;
   final String? plotId;
   final String? familyId;
@@ -206,7 +208,7 @@ class Feedback {
     required this.type,
     required this.name,
     required this.mobile,
-    required this.email,
+    this.email,
     required this.villageId,
     this.plotId,
     this.familyId,

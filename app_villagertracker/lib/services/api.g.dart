@@ -1657,7 +1657,10 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<dynamic>> updateFeedback(FeedbackAction action) async {
+  Future<ApiResponse<dynamic>> updateFeedback(
+    FeedbackAction action,
+    String feedbackId,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -1667,7 +1670,7 @@ class _ApiClient implements ApiClient {
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/feedback/{id1}/action',
+            '/feedback/${feedbackId}/action',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -1688,32 +1691,33 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>> getFeedbacks(
-    String? villageId,
+  Future<ApiResponse<ResultWithCount<FeedbackShort>>> getFeedbacks(
+    String villageId,
     String? plotId,
     String? familyId,
     String? feedbackType,
-    String? limit,
-    int? skip,
+    String? name,
+    int? page,
+    int? limit,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
-      r'villageId': villageId,
       r'plotId': plotId,
       r'familyId': familyId,
       r'feedbackType': feedbackType,
+      r'name': name,
+      r'page': page,
       r'limit': limit,
-      r'skip': skip,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options =
-        _setStreamType<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>>(
+        _setStreamType<ApiResponse<ResultWithCount<FeedbackShort>>>(
           Options(method: 'GET', headers: _headers, extra: _extra)
               .compose(
                 _dio.options,
-                '/feedbacks',
+                '/feedbacks/${villageId}',
                 queryParameters: queryParameters,
                 data: _data,
               )
@@ -1722,11 +1726,11 @@ class _ApiClient implements ApiClient {
               ),
         );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<ResultWithCountAndFilters<FeedbackShort>> _value;
+    late ApiResponse<ResultWithCount<FeedbackShort>> _value;
     try {
-      _value = ApiResponse<ResultWithCountAndFilters<FeedbackShort>>.fromJson(
+      _value = ApiResponse<ResultWithCount<FeedbackShort>>.fromJson(
         _result.data!,
-        (json) => ResultWithCountAndFilters<FeedbackShort>.fromJson(
+        (json) => ResultWithCount<FeedbackShort>.fromJson(
           json as Map<String, dynamic>,
           (json) => FeedbackShort.fromJson(json as Map<String, dynamic>),
         ),

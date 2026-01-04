@@ -62,7 +62,7 @@ class Tile extends StatelessWidget {
         route = '/families';
         break;
       case TileType.getFeedback:
-        title = "Get Feedback";
+        title = localizations?.viewFeedbacks ?? "View Feedbacks";
         route = "/view_feedbacks";
         break;
     }

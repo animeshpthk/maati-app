@@ -281,15 +281,19 @@ abstract class ApiClient {
   @POST('/feedback')
   Future<ApiResponse> submitFeedback(@Body() FeedbackPayload feedback);
   @PUT('/feedback/{id1}/action')
-  Future<ApiResponse> updateFeedback(@Body() FeedbackAction action);
-  @GET('/feedbacks')
-  Future<ApiResponse<ResultWithCountAndFilters<FeedbackShort>>> getFeedbacks(
-    @Query('villageId') String? villageId,
+  Future<ApiResponse> updateFeedback(
+    @Body() FeedbackAction action,
+    @Path('id1') String feedbackId,
+  );
+  @GET('/feedbacks/{villageId}')
+  Future<ApiResponse<ResultWithCount<FeedbackShort>>> getFeedbacks(
+    @Path('villageId') String villageId,
     @Query('plotId') String? plotId,
     @Query('familyId') String? familyId,
     @Query('feedbackType') String? feedbackType,
-    @Query('limit') String? limit,
-    @Query('skip') int? skip,
+    @Query('name') String? name,
+    @Query('page') int? page,
+    @Query('limit') int? limit,
   );
   @GET('/feedback/{id}')
   Future<ApiResponse<FeedbackWrapper>> getFeedbackById(
