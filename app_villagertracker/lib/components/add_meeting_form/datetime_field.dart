@@ -54,10 +54,10 @@ class _DateTimeFieldState extends State<DateTimeField> {
       pickedTime.minute,
     );
 
-    if (newDateTime.isBefore(now)) {
+    if (newDateTime.isAfter(now)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please select a future time")),
+          const SnackBar(content: Text("Please select a past time")),
         );
       }
       return;
