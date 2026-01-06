@@ -41,74 +41,67 @@ class _AddMeetingFormState extends State<AddMeetingForm> {
   AppLogger logger = AppLogger();
 
   // Store controllers for dynamic fields
-  final List<TextEditingController> _controllers = [TextEditingController()];
   // Store picked documents
   List<String> pickedDocs = [];
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
-      setState(() {
-        _attendees = _controllers
-            .map((controller) => controller.text.trim())
-            .toList();
-      });
-      Meeting meeting = Meeting.create(
-        villageId: widget.villageId,
-        attendees: _attendees,
-        venue: _venue,
-        time: _selectedDateTime ?? DateTime.now(),
-        heldBy: widget.heldBy,
-        notes: _note,
-        photos: galleryFiles.isEmpty ? null : galleryFiles,
-        docs: pickedDocs,
-      );
-      logger.i(jsonEncode(meeting.toJson()));
-      await SingletonApiClient.apiClient
-          .insertMeeting(meeting)
-          .then(
-            (response) => {
-              if (mounted)
-                {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        "${response.message}, Meeting ID: ${response.result?.meetingId}",
+      if (_attendees.isEmpty) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Atleast 1 Attendee should be Added.")),
+          );
+        }
+      } else {
+        _formKey.currentState!.save();
+        Meeting meeting = Meeting.create(
+          villageId: widget.villageId,
+          attendees: _attendees,
+          venue: _venue,
+          time: _selectedDateTime ?? DateTime.now(),
+          heldBy: widget.heldBy,
+          notes: _note,
+          photos: galleryFiles.isEmpty ? null : galleryFiles,
+          docs: pickedDocs,
+        );
+        logger.i(jsonEncode(meeting.toJson()));
+        await SingletonApiClient.apiClient
+            .insertMeeting(meeting)
+            .then(
+              (response) => {
+                if (mounted)
+                  {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "${response.message}, Meeting ID: ${response.result?.meetingId}",
+                        ),
                       ),
                     ),
-                  ),
-                  Navigator.pop(context),
-                },
-            },
-          )
-          .catchError((error) {
-            if (error is DioException) {
-              logger.e(error.toString(), error: error);
-              if (mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(error.error.toString())));
+                    Navigator.pop(context),
+                  },
+              },
+            )
+            .catchError((error) {
+              if (error is DioException) {
+                logger.e(error.toString(), error: error);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(error.error.toString())),
+                  );
+                }
+              } else {
+                logger.e("Unexpected Error", error: error);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Unexpected Error Occured.")),
+                  );
+                }
               }
-            } else {
-              logger.e("Unexpected Error", error: error);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Unexpected Error Occured.")),
-                );
-              }
-            }
-            throw error;
-          });
+              throw error;
+            });
+      }
     }
-  }
-
-  @override
-  void dispose() {
-    // Clean up all controllers
-    for (var c in _controllers) {
-      c.dispose();
-    }
-    super.dispose();
   }
 
   @override
