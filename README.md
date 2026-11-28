@@ -1,7 +1,7 @@
 # MAATI — Village Data Management App
 
 [![Android Release](https://github.com/animeshpthk/maati-app/actions/workflows/release.yaml/badge.svg)](https://github.com/animeshpthk/maati-app/actions/workflows/release.yaml)
-[![Latest release](https://img.shields.io/github/v/release/animeshpthk/maati-app?display_name=tag)](https://github.com/animeshpthk/maati-app/releases/latest)
+[![Releases](https://img.shields.io/badge/releases-latest-blue)](https://github.com/animeshpthk/maati-app/releases/latest)
 
 A Flutter client used by field officers to record and verify village relocation data: houses, plots, families, community facilities, materials, meetings, and feedback.
 
